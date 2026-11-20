@@ -99,7 +99,10 @@ function Onboarding() {
       </div>
 
       {!isLast && current && StepIcon ? (
-        <main key={step} className="animate-onboarding-step flex flex-1 flex-col justify-center py-10">
+        <main
+          key={step}
+          className="animate-onboarding-step flex flex-1 flex-col justify-center py-10"
+        >
           <div className="gold-card relative mx-auto mb-10 flex size-48 items-center justify-center rounded-[2.5rem]">
             <div className="absolute inset-5 rounded-full bg-primary/10 blur-2xl" />
             <StepIcon

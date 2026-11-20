@@ -67,7 +67,9 @@ function Welcome() {
       utterance.volume = 0.88;
       const voices = synth.getVoices();
       const preferred =
-        voices.find((voice) => /female|woman|samantha|victoria|zira|aria|jenny|susan/i.test(voice.name)) ??
+        voices.find((voice) =>
+          /female|woman|samantha|victoria|zira|aria|jenny|susan/i.test(voice.name),
+        ) ??
         voices.find((voice) => /en[-_](GB|US|NG)/i.test(voice.lang)) ??
         voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
       if (preferred) utterance.voice = preferred;
@@ -177,7 +179,9 @@ function Welcome() {
             </p>
           )}
           {voiceAvailable && !settings.sound && (
-            <p className="text-[10px] text-muted-foreground">Turn on game sound in Profile to hear the greeting.</p>
+            <p className="text-[10px] text-muted-foreground">
+              Turn on game sound in Profile to hear the greeting.
+            </p>
           )}
         </div>
       </main>
