@@ -14,6 +14,11 @@ export type TaskCampaign = {
   taskIds: string[];
 };
 
+export type CampaignCatalogueIssue = {
+  code: "duplicate-campaign-id" | "duplicate-task-id" | "empty-campaign" | "duplicate-campaign-task" | "missing-task";
+  message: string;
+};
+
 export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
   {
     id: "training-ground",
@@ -41,6 +46,59 @@ export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
     taskIds: ["task-first-touch", "daily-training-20", "weekly-training-250"],
   },
 ];
+
+/** Validate configuration before a future admin-published catalogue is activated. */
+export function validateCampaignCatalogue(
+  campaigns: TaskCampaign[],
+  tasks: TaskDefinition[],
+): CampaignCatalogueIssue[] {
+  const issues: CampaignCatalogueIssue[] = [];
+  const taskIds = new Set<string>();
+  const campaignIds = new Set<string>();
+
+  for (const task of tasks) {
+    if (taskIds.has(task.id)) {
+      issues.push({ code: "duplicate-task-id", message: `Duplicate task id: ${task.id}` });
+    }
+    taskIds.add(task.id);
+  }
+
+  for (const campaign of campaigns) {
+    if (campaignIds.has(campaign.id)) {
+      issues.push({
+        code: "duplicate-campaign-id",
+        message: `Duplicate campaign id: ${campaign.id}`,
+      });
+    }
+    campaignIds.add(campaign.id);
+
+    if (campaign.taskIds.length === 0) {
+      issues.push({
+        code: "empty-campaign",
+        message: `Campaign ${campaign.id} has no objectives.`,
+      });
+    }
+
+    const seenTaskIds = new Set<string>();
+    for (const taskId of campaign.taskIds) {
+      if (seenTaskIds.has(taskId)) {
+        issues.push({
+          code: "duplicate-campaign-task",
+          message: `Campaign ${campaign.id} repeats task ${taskId}.`,
+        });
+      }
+      seenTaskIds.add(taskId);
+      if (!taskIds.has(taskId)) {
+        issues.push({
+          code: "missing-task",
+          message: `Campaign ${campaign.id} references unknown task ${taskId}.`,
+        });
+      }
+    }
+  }
+
+  return issues;
+}
 
 export function campaignForWeek(weekStartKey: string) {
   const start = Date.parse(weekStartKey + "T00:00:00Z");
