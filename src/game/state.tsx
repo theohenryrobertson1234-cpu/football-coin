@@ -8,7 +8,7 @@ import { canTap, regenerate } from "./logic";
  */
 export type Balances = { fc: number; xp: number; ep: number };
 export type Settings = { sound: boolean; reducedMotion: boolean };
-export type GameState = Balances & { energy: number; lastRegenTs: number; taps: number; visitedMatches: boolean };
+export type GameState = Balances & { energy: number; lastRegenTs: number; taps: number; visitedMatches: boolean; unlockedBallSkins: string[]; equippedBallSkin: string };
 
 type Ctx = {
   state: GameState;
@@ -16,6 +16,7 @@ type Ctx = {
   ready: boolean;
   tap: () => boolean;
   awardXp: (amount: number) => void;
+  equipBallSkin: (skinId: string) => void;
   setSettings: (s: Partial<Settings>) => void;
   markVisitedMatches: () => void;
   resetDemo: () => void;
@@ -23,7 +24,7 @@ type Ctx = {
 
 const KEY = "fc-prototype-v1";
 const SKEY = "fc-prototype-settings-v1";
-const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false });
+const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false, unlockedBallSkins: ["classic-gold"], equippedBallSkin: "classic-gold" });
 
 const GameContext = createContext<Ctx | null>(null);
 
@@ -40,7 +41,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (raw) setState({ ...fresh(), ...JSON.parse(raw) });
       const sr = localStorage.getItem(SKEY);
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setS(sr ? JSON.parse(sr) : { sound: false, reducedMotion: prefersReduced });
+      setS(sr ? JSON.parse(sr) : { sound: true, reducedMotion: prefersReduced });
     } catch { /* corrupted demo state: keep defaults */ }
     setReady(true);
   }, []);
@@ -87,9 +88,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!Number.isFinite(amount) || amount <= 0) return;
       setState((s) => ({ ...s, xp: s.xp + Math.floor(amount) }));
     },
+    equipBallSkin: (skinId) => setState((s) => s.unlockedBallSkins.includes(skinId) ? { ...s, equippedBallSkin: skinId } : s),
     setSettings: (p) => setS((s) => ({ ...s, ...p })),
     // First-time discovery reward. The persistent flag prevents repeat farming on re-entry.
-    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 10 })),
+    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 })),
     resetDemo: () => setState(fresh()),
   };
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
