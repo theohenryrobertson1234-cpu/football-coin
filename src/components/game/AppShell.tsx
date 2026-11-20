@@ -1,6 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, Users, CalendarDays, Trophy, Share2, UserRound, Zap } from "lucide-react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { playGameSound } from "@/game/sound";
+import { useGame } from "@/game/state";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
@@ -14,9 +16,33 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const { settings } = useGame();
   const isIntro = pathname === "/welcome" || pathname === "/onboarding";
+
+  const handleUiSound = (event: MouseEvent<HTMLDivElement>) => {
+    if (!settings.sound) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const control = target.closest<HTMLElement>(
+      "button, a[href], [role='button'], [data-game-sound]",
+    );
+    if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
+    // The pitch has its own success-gated touch sound; don't double-play it here.
+    if (control.getAttribute("aria-label")?.startsWith("Tap the football")) return;
+    const requested = control.dataset.gameSound;
+    if (requested === "off") return;
+    if (requested === "reward" || requested === "warning" || requested === "confirm") {
+      playGameSound(requested);
+    } else {
+      playGameSound(control.tagName === "A" ? "navigate" : "tap");
+    }
+  };
+
   return (
-    <div className="gold-world mx-auto flex min-h-dvh w-full max-w-md flex-col">
+    <div
+      className="gold-world mx-auto flex min-h-dvh w-full max-w-md flex-col"
+      onClickCapture={handleUiSound}
+    >
       <main
         key={pathname}
         className={`animate-page-in flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}
