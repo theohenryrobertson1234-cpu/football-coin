@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
 import { useGame } from "@/game/state";
@@ -25,7 +25,7 @@ export function Football() {
   };
 
   const onPointerDown = () => setPressed(true);
-  const onActivate = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const onActivate = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const x = e.clientX > 0 ? e.clientX - r.left : r.width / 2;
     const y = e.clientY > 0 ? e.clientY - r.top : r.height / 2;
