@@ -188,6 +188,7 @@ export type SocialTask = {
 export const SOCIAL_TASKS: SocialTask[] = [
   {
     id: "community-telegram-channel",
+    cadence: "One-time",
     platform: "Telegram",
     title: "Join our Telegram channel",
     description: "Get official Football Coin announcements, updates and event news.",
@@ -198,6 +199,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
   },
   {
     id: "community-telegram-group",
+    cadence: "One-time",
     platform: "Telegram",
     title: "Join our Telegram community",
     description: "Meet other players and take part in moderated community discussions.",
@@ -208,6 +210,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
   },
   {
     id: "community-whatsapp-channel",
+    cadence: "One-time",
     platform: "WhatsApp",
     title: "Follow our WhatsApp Channel",
     description: "Receive important announcements and community highlights on WhatsApp.",
@@ -218,6 +221,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
   },
   {
     id: "community-youtube-subscribe",
+    cadence: "One-time",
     platform: "YouTube",
     title: "Visit our YouTube channel",
     description: "Watch tutorials, match highlights and Football Coin videos.",
@@ -228,6 +232,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
   },
   {
     id: "community-x-follow",
+    cadence: "One-time",
     platform: "X",
     title: "Follow Football Coin on X",
     description: "Keep up with product news, announcements and community posts.",
