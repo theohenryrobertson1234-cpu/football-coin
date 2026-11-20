@@ -154,7 +154,9 @@ function Home() {
           <h2 className="flex items-center gap-1.5 text-sm font-semibold">
             <Target className="size-4 text-primary" /> Starter missions
           </h2>
-          <Link to="/missions" className="text-[10px] font-bold text-primary">Mission board →</Link>
+          <Link to="/missions" className="text-[10px] font-bold text-primary">
+            Mission board →
+          </Link>
         </div>
         <ul className="space-y-3">
           {DEMO_MISSIONS.map((m) => {
@@ -169,7 +171,9 @@ function Home() {
               <li key={m.id}>
                 <div className="mb-1.5 flex justify-between text-xs">
                   <span>{m.title}</span>
-                  <span className={claimed ? "text-muted-foreground" : "text-ep"}>{claimed ? "Claimed" : "+" + m.rewardEp + " EP"}</span>
+                  <span className={claimed ? "text-muted-foreground" : "text-ep"}>
+                    {claimed ? "Claimed" : "+" + m.rewardEp + " EP"}
+                  </span>
                 </div>
                 <Meter value={prog / m.target} className="bg-ep" label={m.title} />
               </li>
