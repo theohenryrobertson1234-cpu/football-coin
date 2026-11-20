@@ -8,27 +8,29 @@ import { canTap, regenerate } from "./logic";
  */
 export type Balances = { fc: number; xp: number; ep: number };
 export type Settings = { sound: boolean; reducedMotion: boolean };
-export type GameState = Balances & { energy: number; lastRegenTs: number; taps: number; visitedMatches: boolean };
+export type GameState = Balances & { energy: number; lastRegenTs: number; taps: number; visitedMatches: boolean; unlockedBallSkins: string[]; equippedBallSkin: string };
 
 type Ctx = {
   state: GameState;
   settings: Settings;
   ready: boolean;
   tap: () => boolean;
+  awardXp: (amount: number) => void;
+  equipBallSkin: (skinId: string) => void;
   setSettings: (s: Partial<Settings>) => void;
   markVisitedMatches: () => void;
   resetDemo: () => void;
 };
 
 const KEY = "fc-prototype-v1";
-const SKEY = "fc-prototype-settings-v1";
-const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false });
+const SKEY = "fc-prototype-settings-v2";
+const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false, unlockedBallSkins: ["classic-gold"], equippedBallSkin: "classic-gold" });
 
 const GameContext = createContext<Ctx | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(fresh);
-  const [settings, setS] = useState<Settings>({ sound: false, reducedMotion: false });
+  const [settings, setS] = useState<Settings>({ sound: true, reducedMotion: false });
   const [ready, setReady] = useState(false);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -38,8 +40,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(KEY);
       if (raw) setState({ ...fresh(), ...JSON.parse(raw) });
       const sr = localStorage.getItem(SKEY);
+      const legacy = localStorage.getItem("fc-prototype-settings-v1");
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setS(sr ? JSON.parse(sr) : { sound: false, reducedMotion: prefersReduced });
+      const oldReducedMotion = legacy ? JSON.parse(legacy).reducedMotion : undefined;
+      setS(sr ? JSON.parse(sr) : { sound: true, reducedMotion: oldReducedMotion ?? prefersReduced });
     } catch { /* corrupted demo state: keep defaults */ }
     setReady(true);
   }, []);
@@ -66,13 +70,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!canTap(stateRef.current.energy, costPerTap)) return false;
     setState((s) => {
       if (!canTap(s.energy, costPerTap)) return s;
+      const nextTapCount = s.taps + 1;
+      const earnsXp = nextTapCount % GAME_CONFIG.progression.tapsPerXp === 0;
       return {
         ...s,
         energy: s.energy - costPerTap,
         lastRegenTs: s.energy >= max ? Date.now() : s.lastRegenTs,
         fc: s.fc + GAME_CONFIG.rewards.fcPerTap,
-        xp: s.xp + GAME_CONFIG.rewards.xpPerTap,
-        taps: s.taps + 1,
+        xp: s.xp + (earnsXp ? GAME_CONFIG.progression.xpPerTapMilestone : 0),
+        taps: nextTapCount,
       };
     });
     return true;
@@ -80,8 +86,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     state, settings, ready, tap,
+    awardXp: (amount) => {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      setState((s) => ({ ...s, xp: s.xp + Math.floor(amount) }));
+    },
+    equipBallSkin: (skinId) => setState((s) => s.unlockedBallSkins.includes(skinId) ? { ...s, equippedBallSkin: skinId } : s),
     setSettings: (p) => setS((s) => ({ ...s, ...p })),
-    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true })),
+    // First-time discovery reward. The persistent flag prevents repeat farming on re-entry.
+    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 })),
     resetDemo: () => setState(fresh()),
   };
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
