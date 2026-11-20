@@ -90,7 +90,7 @@ function Tasks() {
   const streakAge = state.dailyStreak.lastActiveDayKey
     ? dayDistance(state.dailyStreak.lastActiveDayKey, todayKey)
     : Number.POSITIVE_INFINITY;
-  const activeStreak = streakAge <= 1 ? state.dailyStreak.current : 0;
+  const activeStreak = streakAge >= 0 && streakAge <= 1 ? state.dailyStreak.current : 0;
   const streakStatus =
     streakAge === 0
       ? "Today’s session is counted. Come back tomorrow to extend your streak."
