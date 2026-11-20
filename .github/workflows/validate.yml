@@ -42,7 +42,9 @@ jobs:
           fi
       - name: Run lint
         run: bun run lint
+      - name: Build application (also regenerates TanStack file routes)
+        run: bun run build
+      - name: Run TypeScript checks
+        run: bun run typecheck
       - name: Run tests
         run: bun run test
-      - name: Build application
-        run: bun run build
