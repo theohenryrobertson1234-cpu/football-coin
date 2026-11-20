@@ -54,7 +54,10 @@ export function Football() {
           <span
             className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""}`}
           >
-            <span key={idRef.current} className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}>
+            <span
+              key={idRef.current}
+              className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
+            >
               <BallPreview skin={skin} />
             </span>
           </span>
@@ -66,7 +69,12 @@ export function Football() {
             className="pointer-events-none absolute"
             style={{ left: p.x, top: p.y }}
           >
-            {!settings.reducedMotion && <span aria-hidden className="animate-impact-ring absolute left-0 top-0 size-12 rounded-full border-2 border-primary/80" />}
+            {!settings.reducedMotion && (
+              <span
+                aria-hidden
+                className="animate-impact-ring absolute left-0 top-0 size-12 rounded-full border-2 border-primary/80"
+              />
+            )}
             <span className="animate-float-up font-display text-gold absolute left-0 top-0 text-2xl font-bold">
               +{GAME_CONFIG.rewards.fcPerTap}
             </span>
