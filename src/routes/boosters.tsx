@@ -9,6 +9,7 @@ import {
   Gauge,
   Lock,
   Sparkles,
+  ShieldCheck,
   TrendingUp,
   Zap,
 } from "lucide-react";
