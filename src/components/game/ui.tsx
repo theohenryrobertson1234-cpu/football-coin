@@ -16,7 +16,7 @@ export function Meter({ value, className = "bg-gold", label }: { value: number; 
 
 export function PageTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <header className="mb-5 pt-2">
+    <header className="mb-5 pt-2">\n      <div className="mb-2 h-px w-16 bg-gradient-to-r from-primary via-accent to-transparent shadow-[0_0_10px_var(--gold-line)]" />
       <h1 className="font-display text-3xl font-bold uppercase tracking-wide">{title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
     </header>
@@ -26,15 +26,15 @@ export function PageTitle({ title, subtitle }: { title: string; subtitle: string
 export function ComingSoon({ icon: Icon, title, body, items, note }: { icon: LucideIcon; title: string; body: string; items: { icon: LucideIcon; label: string; desc: string }[]; note: string }) {
   return (
     <div className="space-y-4">
-      <section className="surface rounded-2xl p-6 text-center">
-        <div className="shadow-gold mx-auto flex size-14 items-center justify-center rounded-2xl bg-secondary"><Icon className="size-7 text-primary" strokeWidth={1.6} /></div>
+      <section className="gold-card rounded-2xl p-6 text-center">
+        <div className="gold-icon mx-auto flex size-16 items-center justify-center rounded-2xl"><Icon className="size-7 text-primary" strokeWidth={1.6} /></div>
         <h2 className="font-display mt-4 text-xl font-semibold uppercase tracking-wide">{title}</h2>
         <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{body}</p>
         <div className="mt-3"><DemoBadge>Coming soon</DemoBadge></div>
       </section>
       <ul className="space-y-2">
         {items.map(({ icon: I, label, desc }) => (
-          <li key={label} className="surface flex items-center gap-3 rounded-xl p-3.5 opacity-80">
+          <li key={label} className="gold-card flex items-center gap-3 rounded-xl p-3.5 opacity-90">
             <I className="size-5 shrink-0 text-primary" strokeWidth={1.7} />
             <div className="min-w-0"><p className="text-sm font-semibold">{label}</p><p className="text-xs text-muted-foreground">{desc}</p></div>
           </li>
