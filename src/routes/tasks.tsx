@@ -123,49 +123,8 @@ function Tasks() {
     <div className="gold-world space-y-4">
       <PageTitle
         title="Task centre"
-        subtitle="Daily challenges, weekly goals, career milestones and official community links."
+        subtitle="Small goals. Extra EP. Back to the pitch."
       />
-
-      <section className="gold-card relative overflow-hidden rounded-3xl p-5">
-        <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-primary/15 blur-3xl" />
-        <div className="relative flex items-center gap-3">
-          <div className="gold-icon flex size-12 items-center justify-center rounded-2xl">
-            <ClipboardList className="size-6 text-primary" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
-              Player objectives
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-bold uppercase">
-              Make every session count.
-            </h2>
-          </div>
-          <DemoBadge>Prototype</DemoBadge>
-        </div>
-        <div className="relative mt-5 grid grid-cols-3 gap-2">
-          <div className="surface rounded-xl p-3">
-            <p className="font-display text-xl font-bold text-gold">
-              {completed}/{DEMO_TASKS.length}
-            </p>
-            <p className="text-[10px] text-muted-foreground">Completed now</p>
-          </div>
-          <div className="surface rounded-xl p-3">
-            <p className="font-display text-xl font-bold text-ep">{fmt(available)}</p>
-            <p className="text-[10px] text-muted-foreground">EP to collect</p>
-          </div>
-          <div className="surface rounded-xl p-3">
-            <p className="font-display text-xl font-bold">{claimed}</p>
-            <p className="text-[10px] text-muted-foreground">Claims this cycle</p>
-          </div>
-        </div>
-        <div className="relative mt-4">
-          <div className="mb-2 flex justify-between text-[10px] text-muted-foreground">
-            <span>Current objective completion</span>
-            <span>{Math.round((completed / DEMO_TASKS.length) * 100)}%</span>
-          </div>
-          <Meter value={completed / DEMO_TASKS.length} label="Current objective completion" />
-        </div>
-      </section>
 
       <section className="gold-card relative overflow-hidden rounded-2xl p-4">
         <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-primary/10 blur-2xl" />
@@ -252,18 +211,6 @@ function Tasks() {
         <p className="relative mt-3 text-[9px] leading-relaxed text-muted-foreground">
           Spotlight rotates each Monday. Complete the listed objectives in their normal task cards;
           campaign display does not create duplicate rewards.
-        </p>
-      </section>
-
-      <section className="gold-card rounded-2xl p-4">
-        <div className="flex items-center gap-2">
-          <CalendarDays className="size-4 text-primary" />
-          <h3 className="text-sm font-bold">Task cycles</h3>
-        </div>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Daily objectives reset at local midnight. Weekly objectives reset every Monday. Career
-          milestones never reset. The prototype tracks taps locally; production resets and reward
-          claims must use trusted server time.
         </p>
       </section>
 
