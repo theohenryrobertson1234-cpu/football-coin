@@ -51,6 +51,7 @@ function Matches() {
   const { markVisitedMatches } = useGame();
   const [picks, setPicks] = useState<Record<number, string>>({});
   const [saved, setSaved] = useState(false);
+  const [previewMatch, setPreviewMatch] = useState<number | null>(null);
   useEffect(() => {
     markVisitedMatches();
   }, [markVisitedMatches]);
@@ -81,7 +82,7 @@ function Matches() {
         <DemoBadge>Fictional league</DemoBadge>
       </div>
       {fixtures.map((f) => (
-        <section key={f.id} className="gold-card overflow-hidden rounded-2xl">
+        <section key={f.id} className="gold-card overflow-hidden rounded-2xl animate-fixture-arrive" style={{ animationDelay: `${(f.id - 1) * 90}ms` }}>
           <div className={`bg-gradient-to-r ${f.accent} to-transparent p-4`}>
             <div className="flex items-center justify-between text-[10px] text-muted-foreground">
               <span className="flex items-center gap-1.5">
@@ -131,6 +132,7 @@ function Matches() {
                 <button
                   key={o}
                   type="button"
+                  data-game-sound="confirm"
                   onClick={() => choose(f.id, o)}
                   className={`gold-button min-h-10 rounded-lg px-2 text-xs font-bold ${picks[f.id] === o ? "ring-2 ring-primary" : "opacity-75"}`}
                 >
@@ -138,6 +140,18 @@ function Matches() {
                 </button>
               ))}
             </div>
+            <button type="button" className="mt-3 flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-primary/25 bg-primary/5 text-[10px] font-bold text-primary" aria-expanded={previewMatch === f.id} onClick={() => setPreviewMatch((current) => current === f.id ? null : f.id)}>
+              <Sparkles className="size-3.5" /> {previewMatch === f.id ? "Close matchday preview" : "Open matchday preview"}
+            </button>
+            {previewMatch === f.id && (
+              <div className="animate-match-intro mt-3 rounded-xl border border-primary/20 bg-background/60 p-3 text-center">
+                <p className="text-[9px] font-bold uppercase tracking-[.24em] text-primary">Tunnel presentation</p>
+                <p className="mt-2 font-display text-lg font-bold">{f.home.toUpperCase()}</p>
+                <p className="my-1 text-[10px] font-black tracking-[.3em] text-muted-foreground">VS</p>
+                <p className="font-display text-lg font-bold">{f.away.toUpperCase()}</p>
+                <p className="mt-2 text-[10px] text-muted-foreground">The teams are ready. Make your free prediction before kickoff.</p>
+              </div>
+            )}
             {picks[f.id] && (
               <p className="mt-2 text-[10px] text-primary">Selected: {picks[f.id]} win</p>
             )}
@@ -146,6 +160,7 @@ function Matches() {
       ))}
       <button
         type="button"
+        data-game-sound="confirm"
         disabled={!Object.keys(picks).length}
         onClick={() => setSaved(true)}
         className="gold-button flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold disabled:opacity-40"
