@@ -27,12 +27,12 @@ function Matches() {
       <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Upcoming fixtures</h2><DemoBadge>Demo fixtures</DemoBadge></div>
       <ul className="space-y-2">
         {DEMO_FIXTURES.map((f) => (
-          <li key={f.id} className="surface rounded-2xl p-4">
+          <li key={f.id} className="gold-card rounded-2xl p-4">
             <p className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground"><CalendarDays className="size-3.5" /> {f.when}</p>
             <div className="flex items-center justify-between font-display text-lg font-semibold uppercase"><span>{f.home}</span><span className="text-xs text-muted-foreground">vs</span><span className="text-right">{f.away}</span></div>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {["Home", "Draw", "Away"].map((o) => (
-                <button key={o} disabled className="rounded-lg border border-border py-2 text-xs font-semibold text-muted-foreground">{o}</button>
+                <button key={o} disabled className="gold-button min-h-10 px-2 py-2 text-xs font-bold">{o}</button>
               ))}
             </div>
           </li>
