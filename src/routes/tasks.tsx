@@ -9,7 +9,6 @@ import {
   Flag,
   Target,
   Trophy,
-  CalendarDays,
   ExternalLink,
   MessageCircle,
   Youtube,
