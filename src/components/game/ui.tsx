@@ -9,7 +9,7 @@ export function Meter({ value, className = "bg-gold", label }: { value: number; 
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="h-2 w-full overflow-hidden rounded-full bg-muted">
-      <div className={`h-full rounded-full transition-[width] duration-300 ${className}`} style={{ width: `${pct}%` }} />
+      <div className={`gold-meter transition-[width] duration-300 ${className === "bg-ep" ? "ep-meter" : ""}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }
