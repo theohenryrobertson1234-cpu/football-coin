@@ -15,5 +15,6 @@ describe("energy", () => {
   });
 });
 describe("levels", () => {
-  it("100 XP reaches level 2", () => expect(levelFor(100).level).toBe(2));
+  it("keeps 599 XP in level 1", () => expect(levelFor(599).level).toBe(1));
+  it("600 XP reaches level 2", () => expect(levelFor(600).level).toBe(2));
 });
