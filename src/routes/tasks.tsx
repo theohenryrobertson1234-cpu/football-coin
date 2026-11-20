@@ -120,10 +120,7 @@ function Tasks() {
 
   return (
     <div className="gold-world space-y-4">
-      <PageTitle
-        title="Task centre"
-        subtitle="Small goals. Extra EP. Back to the pitch."
-      />
+      <PageTitle title="Task centre" subtitle="Small goals. Extra EP. Back to the pitch." />
 
       <section className="gold-card relative overflow-hidden rounded-2xl p-4">
         <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-primary/10 blur-2xl" />
