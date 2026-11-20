@@ -1,0 +1,96 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { GAME_CONFIG } from "./config";
+import { canTap, regenerate } from "./logic";
+
+/**
+ * PROTOTYPE STATE ONLY. Balances live in the browser and are trivially editable.
+ * Replace this provider's internals with server calls (e.g. Supabase) — the shape is the contract.
+ */
+export type Balances = { fc: number; xp: number; ep: number };
+export type Settings = { sound: boolean; reducedMotion: boolean };
+export type GameState = Balances & { energy: number; lastRegenTs: number; taps: number; visitedMatches: boolean };
+
+type Ctx = {
+  state: GameState;
+  settings: Settings;
+  ready: boolean;
+  tap: () => boolean;
+  setSettings: (s: Partial<Settings>) => void;
+  markVisitedMatches: () => void;
+  resetDemo: () => void;
+};
+
+const KEY = "fc-prototype-v1";
+const SKEY = "fc-prototype-settings-v1";
+const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false });
+
+const GameContext = createContext<Ctx | null>(null);
+
+export function GameProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<GameState>(fresh);
+  const [settings, setS] = useState<Settings>({ sound: false, reducedMotion: false });
+  const [ready, setReady] = useState(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) setState({ ...fresh(), ...JSON.parse(raw) });
+      const sr = localStorage.getItem(SKEY);
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setS(sr ? JSON.parse(sr) : { sound: false, reducedMotion: prefersReduced });
+    } catch { /* corrupted demo state: keep defaults */ }
+    setReady(true);
+  }, []);
+
+  useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(state)); }, [state, ready]);
+  useEffect(() => {
+    if (!ready) return;
+    localStorage.setItem(SKEY, JSON.stringify(settings));
+    document.documentElement.classList.toggle("reduce-motion", settings.reducedMotion);
+  }, [settings, ready]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setState((s) => {
+        const r = regenerate(s.energy, s.lastRegenTs, Date.now());
+        return r.energy === s.energy && r.lastTs === s.lastRegenTs ? s : { ...s, energy: r.energy, lastRegenTs: r.lastTs };
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const tap = useCallback(() => {
+    const { costPerTap, max } = GAME_CONFIG.energy;
+    if (!canTap(stateRef.current.energy, costPerTap)) return false;
+    setState((s) => {
+      if (!canTap(s.energy, costPerTap)) return s;
+      return {
+        ...s,
+        energy: s.energy - costPerTap,
+        lastRegenTs: s.energy >= max ? Date.now() : s.lastRegenTs,
+        fc: s.fc + GAME_CONFIG.rewards.fcPerTap,
+        xp: s.xp + GAME_CONFIG.rewards.xpPerTap,
+        taps: s.taps + 1,
+      };
+    });
+    return true;
+  }, []);
+
+  const value: Ctx = {
+    state, settings, ready, tap,
+    setSettings: (p) => setS((s) => ({ ...s, ...p })),
+    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true })),
+    resetDemo: () => setState(fresh()),
+  };
+  return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
+}
+
+export function useGame() {
+  const c = useContext(GameContext);
+  if (!c) throw new Error("useGame must be used inside GameProvider");
+  return c;
+}
+
+export const fmt = (n: number) => n.toLocaleString("en-US");

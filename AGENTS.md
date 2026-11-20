@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All gameplay numbers live in `src/game/config.ts`; pure rules in `src/game/logic.ts`; state only via `useGame()` from `src/game/state.tsx` — so the backend can later replace the provider without touching screens.
+- Frontend balances are prototype-only (localStorage); never treat them as authoritative.
