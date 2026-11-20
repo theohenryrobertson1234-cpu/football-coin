@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { DEMO_MISSIONS, GAME_CONFIG } from "./config";
+import { DEMO_MISSIONS, DEMO_TASKS, GAME_CONFIG } from "./config";
 import { canTap, regenerate } from "./logic";
 
 /**
@@ -33,6 +33,7 @@ export type GameState = Balances & {
   unlockedBallSkins: string[];
   equippedBallSkin: string;
   claimedMissionIds: string[];
+  claimedTaskIds: string[];
   activityLog: ActivityEntry[];
 };
 
@@ -46,6 +47,7 @@ type Ctx = {
   setSettings: (s: Partial<Settings>) => void;
   markVisitedMatches: () => void;
   claimMission: (missionId: string) => void;
+  claimTask: (taskId: string) => void;
   resetDemo: () => void;
 };
 
@@ -60,6 +62,7 @@ const fresh = (): GameState => ({
   unlockedBallSkins: ["classic-gold"],
   equippedBallSkin: "classic-gold",
   claimedMissionIds: [],
+  claimedTaskIds: [],
   activityLog: [],
 });
 
@@ -90,6 +93,9 @@ function normalizeState(value: unknown): GameState {
     equippedBallSkin: equipped,
     claimedMissionIds: Array.isArray(raw.claimedMissionIds)
       ? raw.claimedMissionIds.filter((id): id is string => typeof id === "string")
+      : [],
+    claimedTaskIds: Array.isArray(raw.claimedTaskIds)
+      ? raw.claimedTaskIds.filter((id): id is string => typeof id === "string")
       : [],
     activityLog: Array.isArray(raw.activityLog)
       ? raw.activityLog
@@ -267,6 +273,38 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const claimTask = useCallback((taskId: string) => {
+    const task = DEMO_TASKS.find((item) => item.id === taskId);
+    if (!task) return;
+    setState((s) => {
+      if (s.claimedTaskIds.includes(task.id)) return s;
+      const progress =
+        task.progressKey === "taps"
+          ? Math.min(s.taps, task.target)
+          : task.progressKey === "matches"
+            ? (s.visitedMatches ? 1 : 0)
+            : s.claimedMissionIds.length;
+      if (progress < task.target) return s;
+      const now = Date.now();
+      return {
+        ...s,
+        ep: s.ep + task.rewardEp,
+        claimedTaskIds: [...s.claimedTaskIds, task.id],
+        activityLog: [
+          {
+            id: "task-" + task.id + "-" + now,
+            title: "Task reward",
+            detail: task.title,
+            amount: task.rewardEp,
+            currency: "EP",
+            createdAt: now,
+          },
+          ...s.activityLog,
+        ].slice(0, 50),
+      };
+    });
+  }, []);
+
   const value: Ctx = {
     state,
     settings,
@@ -284,6 +322,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // First-time discovery reward. The persistent flag prevents repeat farming on re-entry.
     markVisitedMatches,
     claimMission,
+    claimTask,
     resetDemo: () => setState(fresh()),
   };
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
