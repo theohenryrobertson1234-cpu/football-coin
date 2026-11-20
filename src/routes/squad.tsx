@@ -126,12 +126,44 @@ function Squad() {
               />
             ))}
             <path d="M0 118 Q320 72 640 118 L640 230 H0Z" fill="#171d17" />
-            <path d="M65 230 L575 230 L500 112 L140 112Z" fill="url(#stadium-pitch)" stroke="#d8c27d" strokeOpacity=".45" strokeWidth="2" />
-            <path d="M320 112 V230 M140 112 L65 230 M500 112 L575 230" stroke="#d8e2c4" strokeOpacity=".42" strokeWidth="2" fill="none" />
-            <path d="M230 112 L205 164 L435 164 L410 112 M205 164 L190 230 M435 164 L450 230" stroke="#d8e2c4" strokeOpacity=".38" strokeWidth="2" fill="none" />
-            <ellipse cx="320" cy="177" rx="42" ry="15" fill="none" stroke="#d8e2c4" strokeOpacity=".42" strokeWidth="2" />
+            <path
+              d="M65 230 L575 230 L500 112 L140 112Z"
+              fill="url(#stadium-pitch)"
+              stroke="#d8c27d"
+              strokeOpacity=".45"
+              strokeWidth="2"
+            />
+            <path
+              d="M320 112 V230 M140 112 L65 230 M500 112 L575 230"
+              stroke="#d8e2c4"
+              strokeOpacity=".42"
+              strokeWidth="2"
+              fill="none"
+            />
+            <path
+              d="M230 112 L205 164 L435 164 L410 112 M205 164 L190 230 M435 164 L450 230"
+              stroke="#d8e2c4"
+              strokeOpacity=".38"
+              strokeWidth="2"
+              fill="none"
+            />
+            <ellipse
+              cx="320"
+              cy="177"
+              rx="42"
+              ry="15"
+              fill="none"
+              stroke="#d8e2c4"
+              strokeOpacity=".42"
+              strokeWidth="2"
+            />
             <path d="M140 112 L320 230 L500 112" fill="none" stroke="#d8e2c4" strokeOpacity=".12" />
-            <path d="M0 42 L80 58 M640 42 L560 58" stroke="#e8d38a" strokeOpacity=".6" strokeWidth="3" />
+            <path
+              d="M0 42 L80 58 M640 42 L560 58"
+              stroke="#e8d38a"
+              strokeOpacity=".6"
+              strokeWidth="3"
+            />
             <ellipse cx="82" cy="63" rx="95" ry="75" fill="url(#stadium-light)" />
             <ellipse cx="558" cy="63" rx="95" ry="75" fill="url(#stadium-light)" />
             <g fill="#f4df9a">
@@ -142,7 +174,13 @@ function Squad() {
                 <circle key={i} cx={532 + i * 15} cy={48 + (i % 2) * 3} r="2.2" />
               ))}
             </g>
-            <path d="M0 130 Q320 82 640 130" stroke="#e0c77c" strokeOpacity=".45" strokeWidth="2" fill="none" />
+            <path
+              d="M0 130 Q320 82 640 130"
+              stroke="#e0c77c"
+              strokeOpacity=".45"
+              strokeWidth="2"
+              fill="none"
+            />
           </svg>
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-7">
             <span className="text-[9px] font-semibold uppercase tracking-wider text-white/75">
