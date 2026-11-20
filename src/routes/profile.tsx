@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   Volume2,
   Accessibility,
@@ -17,6 +18,16 @@ import { Switch } from "@/components/ui/switch";
 import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
 import { BALL_SKINS } from "@/game/ballSkins";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -34,6 +45,7 @@ export const Route = createFileRoute("/profile")({
 
 function Profile() {
   const { state, settings, setSettings, resetDemo, equipBallSkin } = useGame();
+  const [resetOpen, setResetOpen] = useState(false);
   const lvl = levelFor(state.xp);
   const achievements = [
     {
@@ -243,11 +255,35 @@ function Profile() {
           <DemoBadge>Soon</DemoBadge>
         </Row>
         <Row icon={RotateCcw} label="Reset demo" desc="Restore starting demo balances">
-          <button onClick={resetDemo} className="gold-button px-4 py-2 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => setResetOpen(true)}
+            className="gold-button px-4 py-2 text-xs font-bold"
+          >
             Reset
           </button>
         </Row>
       </section>
+      <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
+        <AlertDialogContent className="gold-card border-primary/25 sm:rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset your demo progress?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will restore your starting FC, XP, EP, energy, task progress, achievements and
+              activity history on this device. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl">Keep my progress</AlertDialogCancel>
+            <AlertDialogAction
+              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={resetDemo}
+            >
+              Reset demo
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <p className="px-2 text-center text-[11px] text-muted-foreground">
         Prototype only. Balances here are not secure, not final and have no cash value.
       </p>
