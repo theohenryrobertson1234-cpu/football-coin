@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Zap, Sparkles, Target, CalendarClock, ChevronRight, Hexagon, Loader2 } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { DemoBadge, Meter } from "@/components/game/ui";
@@ -27,6 +28,14 @@ function fmtTime(s: number) {
 
 function Home() {
   const { state, ready } = useGame();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      const onboarding = localStorage.getItem("fc-onboarding-v1");
+      if (!onboarding || !JSON.parse(onboarding).completed) void navigate({ to: "/welcome", replace: true });
+    } catch { void navigate({ to: "/welcome", replace: true }); }
+  }, [ready, navigate]);
   const lvl = levelFor(state.xp);
   const { max } = GAME_CONFIG.energy;
   const empty = state.energy < GAME_CONFIG.energy.costPerTap;
