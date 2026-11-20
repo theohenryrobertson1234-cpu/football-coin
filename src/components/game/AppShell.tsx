@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
     // The pitch has its own success-gated touch sound; don't double-play it here.
     if (control.getAttribute("aria-label")?.startsWith("Tap the football")) return;
-    const requested = control.dataset.gameSound;
+    const requested = control.dataset["gameSound"];
     if (requested === "off") return;
     if (requested === "reward" || requested === "warning" || requested === "confirm") {
       playGameSound(requested);
