@@ -314,7 +314,8 @@ function Compete() {
             </button>
             {registered && (
               <p className="mt-2 text-center text-[10px] text-primary">
-                Your session preview score is currently {playerScore} points. This is not a global ranking.
+                Your session preview score is currently {playerScore} points. This is not a global
+                ranking.
               </p>
             )}
           </section>
