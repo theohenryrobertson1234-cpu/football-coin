@@ -191,6 +191,22 @@ function Home() {
         </ul>
       </section>
 
+      <Link
+        to="/tasks"
+        className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
+      >
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
+          <ClipboardList className="size-5 text-primary" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold">Task centre</p>
+          <p className="text-[10px] text-muted-foreground">
+            Complete club objectives and collect EP rewards
+          </p>
+        </div>
+        <ChevronRight className="size-4 text-muted-foreground" />
+      </Link>
+
       <Link to="/compete" className="surface flex items-center gap-3 rounded-2xl p-4">
         <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
           <CalendarClock className="size-5 text-primary" />
