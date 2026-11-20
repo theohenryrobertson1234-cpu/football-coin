@@ -27,20 +27,20 @@ function Profile() {
   return (
     <div className="space-y-4">
       <PageTitle title="Profile" subtitle="Demo fan · stats stored on this device" />
-      <section className="surface flex items-center gap-4 rounded-2xl p-4">
+      <section className="gold-card flex items-center gap-4 rounded-2xl p-4">
         <div className="bg-gold flex size-14 items-center justify-center rounded-2xl font-display text-2xl font-bold text-primary-foreground">{lvl.level}</div>
         <div><p className="font-semibold">Fan #0001</p><p className="text-xs text-muted-foreground">Level {lvl.level} · {lvl.rank}</p></div>
         <div className="ml-auto"><DemoBadge /></div>
       </section>
       <section className="grid grid-cols-4 gap-2">
         {stats.map((s) => (
-          <div key={s.label} className="surface rounded-xl p-3 text-center">
+          <div key={s.label} className="gold-card rounded-xl p-3 text-center">
             <p className="font-display text-lg font-semibold tabular-nums">{s.value}</p>
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{s.label}</p>
           </div>
         ))}
       </section>
-      <section className="surface rounded-2xl p-4">
+      <section className="gold-card rounded-2xl p-4">
         <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold"><Award className="size-4 text-primary" /> Achievements</h2>
         <ul className="grid grid-cols-4 gap-2">
           {ACHIEVEMENTS.map((a) => (
@@ -62,13 +62,13 @@ function Profile() {
             const unlocked = state.unlockedBallSkins.includes(skin.id);
             const equipped = state.equippedBallSkin === skin.id;
             return (
-              <div key={skin.id} className="rounded-xl border border-border bg-background/50 p-3">
+              <div key={skin.id} className="gold-card rounded-xl p-3">
                 <div className="mx-auto mb-2 flex size-14 items-center justify-center rounded-full shadow-lg" style={{ backgroundColor: skin.base, border: "4px solid " + skin.accent }}>
                   <span className="size-5 rounded-full" style={{ backgroundColor: skin.panel, boxShadow: "0 0 0 3px " + skin.accent }} />
                 </div>
                 <p className="text-center text-xs font-semibold">{skin.name}</p>
                 <p className="mt-1 text-center text-[10px] text-muted-foreground">{unlocked ? skin.description : skin.unlockLabel}</p>
-                <button type="button" disabled={!unlocked || equipped} onClick={() => equipBallSkin(skin.id)} className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold disabled:opacity-60">
+                <button type="button" disabled={!unlocked || equipped} onClick={() => equipBallSkin(skin.id)} className="gold-button mt-3 min-h-9 w-full px-2 py-1.5 text-[10px] font-bold disabled:opacity-60">
                   {equipped ? <><Check className="size-3" /> Equipped</> : unlocked ? "Equip" : <><Lock className="size-3" /> Locked</>}
                 </button>
               </div>
@@ -87,7 +87,7 @@ function Profile() {
         <Row icon={Receipt} label="Activity history" desc="Coming soon"><DemoBadge>Soon</DemoBadge></Row>
         <Row icon={LifeBuoy} label="Support" desc="Coming soon"><DemoBadge>Soon</DemoBadge></Row>
         <Row icon={RotateCcw} label="Reset demo" desc="Restore starting demo balances">
-          <button onClick={resetDemo} className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold">Reset</button>
+          <button onClick={resetDemo} className="gold-button px-4 py-2 text-xs font-bold">Reset</button>
         </Row>
       </section>
       <p className="px-2 text-center text-[11px] text-muted-foreground">Prototype only. Balances here are not secure, not final and have no cash value.</p>
