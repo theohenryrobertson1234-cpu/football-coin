@@ -120,10 +120,7 @@ function normalizeState(value: unknown): GameState {
     },
     dailyStreak: {
       current: finite(raw.dailyStreak?.current, 0),
-      best: Math.max(
-        finite(raw.dailyStreak?.best, 0),
-        finite(raw.dailyStreak?.current, 0),
-      ),
+      best: Math.max(finite(raw.dailyStreak?.best, 0), finite(raw.dailyStreak?.current, 0)),
       lastActiveDayKey:
         typeof raw.dailyStreak?.lastActiveDayKey === "string"
           ? raw.dailyStreak.lastActiveDayKey
