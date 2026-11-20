@@ -289,3 +289,86 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .animate-ball-gloss { animation: none !important; }
 }
+
+
+/* Responsive, controller-like interaction feedback for the whole game. */
+.gold-world button,
+.gold-world a[href],
+.gold-world [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+.gold-world button:focus-visible,
+.gold-world a[href]:focus-visible,
+.gold-world [role="button"]:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 5px oklch(0.82 0.14 88 / .16);
+}
+.gold-world button:not(:disabled),
+.gold-world a[href],
+.gold-world [role="button"] {
+  transition:
+    transform 150ms cubic-bezier(.2,.8,.2,1),
+    filter 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+.gold-world button:not(:disabled):active,
+.gold-world a[href]:active,
+.gold-world [role="button"]:active {
+  transform: translateY(1px) scale(.975);
+  filter: brightness(1.08);
+}
+.gold-world .gold-button:not(:disabled):active {
+  transform: translateY(3px) scale(.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gold-world button:not(:disabled):hover,
+  .gold-world a[href]:hover,
+  .gold-world [role="button"]:hover {
+    filter: brightness(1.08);
+  }
+  .gold-world .gold-button:not(:disabled):hover {
+    box-shadow: 0 2px 0 oklch(0.43 0.1 65), 0 5px 0 oklch(0.22 0.04 58),
+      0 12px 24px -8px oklch(0.8 0.14 86 / .82), 0 1px 0 #fff8 inset;
+  }
+}
+@keyframes welcome-light-breathe {
+  0%, 100% { opacity: .55; transform: translate(-50%, 0) scale(.92); }
+  50% { opacity: .95; transform: translate(-50%, -7px) scale(1.08); }
+}
+@keyframes welcome-ring-pulse {
+  0%, 100% { transform: scale(.98); opacity: .5; }
+  50% { transform: scale(1.035); opacity: .95; }
+}
+@keyframes welcome-sparkle {
+  0%, 100% { opacity: .45; transform: scale(.8) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(18deg); }
+}
+.welcome-light {
+  background: radial-gradient(circle, oklch(0.78 0.13 86 / .28), transparent 68%);
+  filter: blur(22px);
+  animation: welcome-light-breathe 5s ease-in-out infinite;
+}
+.welcome-floor {
+  background: radial-gradient(ellipse at 50% 100%, oklch(0.75 0.12 82 / .14), transparent 66%);
+}
+.welcome-ring {
+  border: 1px solid oklch(0.82 0.14 88 / .38);
+  box-shadow: 0 0 38px -18px oklch(0.86 0.14 88 / .72), inset 0 0 26px -20px oklch(0.86 0.14 88 / .8);
+}
+.welcome-ring-outer { animation: welcome-ring-pulse 5.8s ease-in-out infinite; }
+.welcome-ring-inner { border-style: dashed; opacity: .65; }
+.welcome-orbit { animation: gold-orbit 24s linear infinite; }
+.welcome-emblem-core {
+  background: radial-gradient(circle at 35% 25%, oklch(0.37 0.05 82), oklch(0.12 0.01 265) 72%);
+  box-shadow: 0 1px 0 #fff3 inset, 0 0 48px -16px oklch(0.86 0.14 88 / .8), 0 24px 46px -24px #000;
+}
+.welcome-spark { animation: welcome-sparkle 3.2s ease-in-out infinite; }
+.welcome-spark-two { animation-delay: 1.2s; }
+.welcome-voice-button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .welcome-light, .welcome-ring-outer, .welcome-orbit, .welcome-spark {
+    animation: none !important;
+  }
+}
