@@ -234,6 +234,7 @@ function Compete() {
         ).map((item) => (
           <button
             key={item.id}
+            aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
             className={`rounded-lg py-2.5 text-[11px] font-bold ${tab === item.id ? "gold-button" : "text-muted-foreground"}`}
           >
