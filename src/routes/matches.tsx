@@ -169,8 +169,7 @@ function Matches() {
       </button>
       {saved && (
         <div className="surface flex items-center gap-2 rounded-xl p-3 text-xs text-primary">
-          <CheckCircle2 className="size-4" /> Your selections are saved for this screen only. They
-          do not affect balances or rewards.
+          <CheckCircle2 className="size-4" /> {Object.keys(picks).length} prediction{Object.keys(picks).length === 1 ? "" : "s"} saved for this screen only. They do not affect balances or rewards.
         </div>
       )}
       <p className="flex items-start gap-2 px-1 text-[10px] leading-relaxed text-muted-foreground">
