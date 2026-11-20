@@ -15,7 +15,7 @@ function Referrals() {
   return (
     <div className="space-y-4">
       <PageTitle title="Referrals" subtitle="Grow the community. Two programmes, kept separate." />
-      <section className="surface rounded-2xl p-4">
+      <section className="gold-card rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-sm font-semibold"><Share2 className="size-4 text-primary" /> Free player referrals</h2>
           <DemoBadge>Coming soon</DemoBadge>
@@ -33,7 +33,7 @@ function Referrals() {
           <DemoBadge>Planned separately</DemoBadge>
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">A future, optional programme for approved partners who refer genuine purchases of eligible products or services. It will not pay people simply for recruiting other affiliates.</p>
-        <div className="mt-4 rounded-xl border border-border bg-background/40 p-3">
+        <div className="gold-card mt-4 rounded-xl p-3">
           <p className="flex items-center gap-2 text-xs font-semibold"><ShieldCheck className="size-4 text-primary" /> Not active — no cash commissions are being earned or paid.</p>
           <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Eligibility, commission rates, verification, payout thresholds, age requirements and terms must be published and legally reviewed before launch. No purchase or unlock fee is being requested here.</p>
         </div>
