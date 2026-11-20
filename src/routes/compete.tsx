@@ -150,7 +150,7 @@ function Compete() {
           {
             competitionId: competition.id,
             playerId,
-            displayName: "You · this device",
+            displayName: "You · session preview",
             level: playerLevel.level,
             registeredAt: entries.find((entry) => entry.playerId === playerId)!.registeredAt,
             score: playerScore,
@@ -163,7 +163,7 @@ function Compete() {
     const result = registerCompetitionPlayer(
       competition,
       entries,
-      { playerId, displayName: "You · this device", level: playerLevel.level },
+      { playerId, displayName: "You · session preview", level: playerLevel.level },
       Date.now(),
     );
     if (result.ok) setEntries((current) => [...current, result.entry]);
@@ -302,7 +302,7 @@ function Compete() {
             >
               {registered ? (
                 <>
-                  <CheckCircle2 className="size-4" /> Registered on this device
+                  <CheckCircle2 className="size-4" /> Registered in this session
                 </>
               ) : status === "registration" ? (
                 "Register for demo tournament"
@@ -314,7 +314,7 @@ function Compete() {
             </button>
             {registered && (
               <p className="mt-2 text-center text-[10px] text-primary">
-                Your local score is currently {playerScore} points. This is not a global ranking.
+                Your session preview score is currently {playerScore} points. This is not a global ranking.
               </p>
             )}
           </section>
