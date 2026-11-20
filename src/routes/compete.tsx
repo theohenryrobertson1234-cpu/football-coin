@@ -124,6 +124,7 @@ function Compete() {
   const { state } = useGame();
   const [tab, setTab] = useState<"events" | "leaderboard" | "clubs">("events");
   const [followed, setFollowed] = useState<string[]>([]);
+  const [registrationPulse, setRegistrationPulse] = useState(false);
   const now = Date.now();
   const competition = useMemo(() => createDemoCompetition(Date.now()), []);
   const [entries, setEntries] = useState<CompetitionEntry[]>(() =>
@@ -166,7 +167,11 @@ function Compete() {
       { playerId, displayName: "You · session preview", level: playerLevel.level },
       Date.now(),
     );
-    if (result.ok) setEntries((current) => [...current, result.entry]);
+    if (result.ok) {
+      setEntries((current) => [...current, result.entry]);
+      setRegistrationPulse(true);
+      window.setTimeout(() => setRegistrationPulse(false), 1500);
+    }
   };
   const toggleFollow = (id: string) =>
     setFollowed((old) => (old.includes(id) ? old.filter((item) => item !== id) : [...old, id]));
@@ -187,7 +192,7 @@ function Compete() {
         subtitle="Compete, improve your standing and represent your club."
       />
 
-      <section className="gold-card relative overflow-hidden rounded-3xl p-5">
+      <section className={`gold-card relative overflow-hidden rounded-3xl p-5 ${registrationPulse ? "animate-arena-celebrate" : ""}`}>
         <div className="pointer-events-none absolute -right-12 -top-10 size-48 rounded-full bg-primary/15 blur-3xl" />
         <div className="relative flex items-center gap-4">
           <div className="gold-icon flex size-14 items-center justify-center rounded-2xl">
@@ -296,6 +301,7 @@ function Compete() {
               </div>
             </div>
             <button
+              data-game-sound="confirm"
               onClick={register}
               disabled={registrationDisabled}
               className="gold-button mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-xs font-bold disabled:opacity-50"
