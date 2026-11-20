@@ -132,6 +132,7 @@ export const DEMO_TASKS: TaskDefinition[] = [
 export type SocialTask = {
   id: string;
   platform: "Telegram" | "WhatsApp" | "YouTube" | "X";
+  cadence: "One-time" | "Weekly";
   title: string;
   description: string;
   actionLabel: string;
