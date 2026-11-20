@@ -64,6 +64,15 @@ function Home() {
 
       <Football />
 
+      <Link to="/boosters" className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]">
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><Zap className="size-5 text-primary" /></div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold">Power Lab</p>
+          <p className="text-[10px] text-muted-foreground">Explore all 24 booster levels and their benefits</p>
+        </div>
+        <ChevronRight className="size-4 text-muted-foreground" />
+      </Link>
+
       <section className="gold-card rounded-2xl p-4">
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="flex items-center gap-1.5 font-semibold"><Zap className="size-4 text-energy" fill="currentColor" /> Energy</span>
