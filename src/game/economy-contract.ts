@@ -1,4 +1,4 @@
-import type { BoosterRankId } from "./config";
+import { BOOSTER_RANKS, type BoosterRankId, type BoosterRankName } from "./config";
 
 /**
  * Contract for the future authoritative game service.
@@ -92,7 +92,7 @@ function isNonNegativeInteger(value: unknown): value is number {
 }
 
 function isTimestamp(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && Number.isFinite(Date.parse(value));
+  return (\n    typeof value === "string" &&\n    /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) &&\n    Number.isFinite(Date.parse(value))\n  );
 }
 
 function isRankId(value: unknown): value is BoosterRankId {
@@ -107,7 +107,7 @@ export function isActiveBoosterSnapshot(value: unknown): value is ActiveBoosterS
     typeof value.boosterId === "string" &&
     value.boosterId.length > 0 &&
     isRankId(value.rankId) &&
-    [1, 2, 3].includes(Number(value.sublevel)) &&
+    typeof value.sublevel === "number" && Number.isInteger(value.sublevel) && [1, 2, 3].includes(value.sublevel) &&
     isTimestamp(value.activatedAt) &&
     isTimestamp(value.expiresAt) &&
     Date.parse(value.expiresAt) > Date.parse(value.activatedAt)
@@ -137,7 +137,7 @@ export function isServerWalletSnapshot(value: unknown): value is ServerWalletSna
     isRecord(progression) &&
     isNonNegativeInteger(progression.level) &&
     progression.level > 0 &&
-    typeof progression.rank === "string" &&
+    isRankName(progression.rank) &&
     (progression.xpToNext === null ||
       (isNonNegativeInteger(progression.xpToNext) && progression.xpToNext >= balances.xp)) &&
     Array.isArray(value.activeBoosters) &&

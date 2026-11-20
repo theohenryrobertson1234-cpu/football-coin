@@ -54,7 +54,14 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
-## Current gameplay baseline\n\n- Six player ranks and six booster ranks: Rookie, Amateur, Professional, Elite, Champion and Legendary. Each booster rank has I, II and III sublevels (18 total).\n- FC is a virtual in-game balance, not a cash or cryptocurrency promise. XP is progression-only and EP is a separate engagement balance.\n- Free-play energy: 120 maximum, 1 energy per tap, 1 energy regenerated every 90 seconds, and 1 FC per successful tap. Passive offline mining is reserved for server-verified booster effects and is not enabled for free play.\n- Competition registration and leaderboards are local preview functionality with fictional sample entries; they are not global or persistent.\n\n## Development
+## Current gameplay baseline
+
+- Six player ranks and six booster ranks: Rookie, Amateur, Professional, Elite, Champion and Legendary. Each booster rank has I, II and III sublevels (18 total).
+- FC is a virtual in-game balance, not a cash or cryptocurrency promise. XP is progression-only and EP is a separate engagement balance.
+- Free-play energy: 120 maximum, 1 energy per tap, 1 energy regenerated every 90 seconds, and 1 FC per successful tap. Passive offline mining is reserved for server-verified booster effects and is not enabled for free play.
+- Competition registration and leaderboards are local preview functionality with fictional sample entries; they are not global or persistent.
+
+## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 

@@ -46,7 +46,7 @@ describe("authoritative economy contract", () => {
     );
   });
 
-  it("rejects malformed active booster windows", () => {
+  it("rejects unknown booster ranks and string sublevels", () => {\n    expect(\n      isServerWalletSnapshot({\n        ...wallet,\n        activeBoosters: [{ ...wallet.activeBoosters[0], rankId: "master" }],\n      }),\n    ).toBe(false);\n    expect(\n      isServerWalletSnapshot({\n        ...wallet,\n        activeBoosters: [{ ...wallet.activeBoosters[0], sublevel: "1" }],\n      }),\n    ).toBe(false);\n  });\n\n  it("rejects malformed active booster windows", () => {
     expect(
       isServerWalletSnapshot({
         ...wallet,
