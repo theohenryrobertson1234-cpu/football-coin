@@ -73,6 +73,7 @@ function Home() {
             <span className="tabular-nums text-muted-foreground">{fmt(state.xp)}{lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP</span>
           </div>
           <Meter value={lvl.progress} className="bg-accent" label="XP progress" />
+          <p className="mt-2 text-[10px] text-muted-foreground">Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.</p>
         </section>
         <section className="surface flex flex-col justify-center rounded-2xl px-4" aria-label="Engagement points">
           <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="size-3 text-ep" /> EP</span>
