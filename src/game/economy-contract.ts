@@ -15,7 +15,7 @@ export type ServerWalletSnapshot = {
     regenIntervalSeconds: number;
     updatedAt: string;
   };
-  progression: { level: number; rank: string; xpToNext: number | null };
+  progression: { level: number; rank: BoosterRankName; xpToNext: number | null };
   activeBoosters: ActiveBoosterSnapshot[];
   serverTime: string;
   version: number;
@@ -78,7 +78,7 @@ export type EconomyGateway = {
 
 export class InvalidEconomyPayloadError extends Error {
   constructor(payloadName: string) {
-    super(`The game service returned an invalid ${payloadName} payload.`);
+    super("The game service returned an invalid " + payloadName + " payload.");
     this.name = "InvalidEconomyPayloadError";
   }
 }
@@ -91,14 +91,23 @@ function isNonNegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+const ISO_TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
 function isTimestamp(value: unknown): value is string {
-  return (\n    typeof value === "string" &&\n    /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value) &&\n    Number.isFinite(Date.parse(value))\n  );
+  return (
+    typeof value === "string" &&
+    ISO_TIMESTAMP.test(value) &&
+    Number.isFinite(Date.parse(value))
+  );
 }
 
 function isRankId(value: unknown): value is BoosterRankId {
-  return ["rookie", "amateur", "professional", "elite", "champion", "legendary"].includes(
-    String(value),
-  );
+  return typeof value === "string" && BOOSTER_RANKS.some((rank) => rank.id === value);
+}
+
+function isRankName(value: unknown): value is BoosterRankName {
+  return typeof value === "string" && BOOSTER_RANKS.some((rank) => rank.name === value);
 }
 
 export function isActiveBoosterSnapshot(value: unknown): value is ActiveBoosterSnapshot {
@@ -107,7 +116,9 @@ export function isActiveBoosterSnapshot(value: unknown): value is ActiveBoosterS
     typeof value.boosterId === "string" &&
     value.boosterId.length > 0 &&
     isRankId(value.rankId) &&
-    typeof value.sublevel === "number" && Number.isInteger(value.sublevel) && [1, 2, 3].includes(value.sublevel) &&
+    typeof value.sublevel === "number" &&
+    Number.isInteger(value.sublevel) &&
+    [1, 2, 3].includes(value.sublevel) &&
     isTimestamp(value.activatedAt) &&
     isTimestamp(value.expiresAt) &&
     Date.parse(value.expiresAt) > Date.parse(value.activatedAt)
