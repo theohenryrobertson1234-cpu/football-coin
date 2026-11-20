@@ -26,6 +26,65 @@ export const DEMO_MISSIONS = [
   { id: "m2", title: "Open the Matches tab", progressKey: "visit", target: 1, rewardEp: 5 },
 ] as const;
 
+export type TaskDefinition = {
+  id: string;
+  title: string;
+  description: string;
+  category: "Training" | "Matchday" | "Club";
+  progressKey: "taps" | "matches" | "missions";
+  target: number;
+  rewardEp: number;
+  actionLabel: string;
+  actionTo: "/" | "/matches" | "/missions";
+};
+
+export const DEMO_TASKS: TaskDefinition[] = [
+  {
+    id: "task-first-touch",
+    title: "First touch",
+    description: "Make 50 successful touches on the pitch.",
+    category: "Training",
+    progressKey: "taps",
+    target: 50,
+    rewardEp: 5,
+    actionLabel: "Play now",
+    actionTo: "/",
+  },
+  {
+    id: "task-training-session",
+    title: "Dedicated session",
+    description: "Reach 200 successful touches in your career.",
+    category: "Training",
+    progressKey: "taps",
+    target: 200,
+    rewardEp: 10,
+    actionLabel: "Continue training",
+    actionTo: "/",
+  },
+  {
+    id: "task-match-centre",
+    title: "Know the fixtures",
+    description: "Visit the Match Centre and explore the fixture board.",
+    category: "Matchday",
+    progressKey: "matches",
+    target: 1,
+    rewardEp: 5,
+    actionLabel: "Open matches",
+    actionTo: "/matches",
+  },
+  {
+    id: "task-first-contract",
+    title: "Complete an objective",
+    description: "Claim your first completed starter mission.",
+    category: "Club",
+    progressKey: "missions",
+    target: 1,
+    rewardEp: 8,
+    actionLabel: "View missions",
+    actionTo: "/missions",
+  },
+];
+
 export const DEMO_EVENT = {
   title: "Derby Week Warm-up",
   subtitle: "Demo event · virtual EP rewards only",
