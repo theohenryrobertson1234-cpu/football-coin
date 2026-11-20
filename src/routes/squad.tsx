@@ -64,7 +64,7 @@ export const Route = createFileRoute("/squad")({
 
 function Squad() {
   const [selected, setSelected] = useState("coach");
-  const active = upgrades.find((item) => item.id === selected) ?? upgrades[0];
+  const active = upgrades.find((item) => item.id === selected) ?? upgrades[0]!;
   const Icon = active.icon;
   return (
     <div className="gold-world space-y-4">
