@@ -268,7 +268,7 @@ function Tasks() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-bold">{task.title}</p>
-                    <DemoBadge>{task.platform}</DemoBadge>
+                    <DemoBadge>{task.platform}</DemoBadge><DemoBadge>{task.cadence}</DemoBadge>
                   </div>
                   <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
                     {task.description}
