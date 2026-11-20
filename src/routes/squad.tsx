@@ -109,6 +109,7 @@ function Squad() {
             <button
               key={item.id}
               type="button"
+              aria-pressed={selected === item.id}
               onClick={() => setSelected(item.id)}
               className={`gold-card rounded-2xl p-3 text-left transition-all active:scale-[0.98] ${selected === item.id ? "border-primary/70 ring-1 ring-primary/40" : ""}`}
             >
