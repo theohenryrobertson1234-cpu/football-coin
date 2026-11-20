@@ -282,7 +282,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
         task.progressKey === "taps"
           ? Math.min(s.taps, task.target)
           : task.progressKey === "matches"
-            ? (s.visitedMatches ? 1 : 0)
+            ? s.visitedMatches
+              ? 1
+              : 0
             : s.claimedMissionIds.length;
       if (progress < task.target) return s;
       const now = Date.now();

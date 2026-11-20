@@ -1,6 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Zap, Sparkles, Target, CalendarClock, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
+import {
+  Zap,
+  Sparkles,
+  Target,
+  CalendarClock,
+  ChevronRight,
+  Hexagon,
+  Loader2,
+  ClipboardList,
+} from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
 import { DEMO_EVENT, DEMO_MISSIONS, GAME_CONFIG } from "@/game/config";
