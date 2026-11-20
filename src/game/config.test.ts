@@ -26,8 +26,8 @@ describe("game catalogue contracts", () => {
   it("keeps community actions uniquely identified with an explicit cadence", () => {
     const ids = SOCIAL_TASKS.map((task) => task.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(SOCIAL_TASKS.every((task) => task.cadence === "One-time" || task.cadence === "Weekly")).toBe(
-      true,
-    );
+    expect(
+      SOCIAL_TASKS.every((task) => task.cadence === "One-time" || task.cadence === "Weekly"),
+    ).toBe(true);
   });
 });
