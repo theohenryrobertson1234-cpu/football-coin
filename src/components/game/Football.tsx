@@ -26,7 +26,13 @@ export function Football() {
   const fire = (x: number, y: number) => {
     if (!tap()) return;
     if (settings.sound) playTapSound();
-    if (navigator.vibrate) navigator.vibrate(8);
+    if (!settings.reducedMotion && typeof navigator !== "undefined" && "vibrate" in navigator) {
+      try {
+        navigator.vibrate(8);
+      } catch {
+        // Haptics are optional; a device/browser error must never interrupt a tap.
+      }
+    }
     const id = ++idRef.current;
     setPops((p) => [...p.slice(-8), { id, x, y }]);
     const timer = setTimeout(() => {
