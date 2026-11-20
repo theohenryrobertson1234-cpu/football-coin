@@ -85,7 +85,73 @@ function Squad() {
             <Users className="size-7 text-primary" />
           </div>
         </div>
-        <div className="relative mt-5 grid grid-cols-3 gap-2">
+        <div className="relative mt-5 overflow-hidden rounded-2xl border border-primary/25 bg-[#10150f]">
+          <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-3 py-2">
+            <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-primary">
+              Home ground
+            </span>
+            <span className="rounded-full border border-primary/30 bg-black/45 px-2 py-1 text-[8px] font-semibold uppercase tracking-wider text-primary">
+              Season Zero
+            </span>
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 640 230"
+            className="block h-auto w-full"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <linearGradient id="stadium-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#273126" />
+                <stop offset="1" stopColor="#10150f" />
+              </linearGradient>
+              <linearGradient id="stadium-pitch" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#41633c" />
+                <stop offset="1" stopColor="#172d20" />
+              </linearGradient>
+              <radialGradient id="stadium-light">
+                <stop offset="0" stopColor="#f5d77a" stopOpacity=".45" />
+                <stop offset="1" stopColor="#f5d77a" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="640" height="230" fill="url(#stadium-sky)" />
+            <path d="M0 45 Q320 -20 640 45 L640 132 Q320 76 0 132Z" fill="#30372c" />
+            <path d="M0 60 Q320 2 640 60 L640 78 Q320 20 0 78Z" fill="#596044" opacity=".55" />
+            {Array.from({ length: 24 }, (_, i) => (
+              <path
+                key={i}
+                d={`M${i * 28} 65 l20 -2 v38 l-20 2Z`}
+                fill={i % 2 ? "#c5a85b" : "#e5d9a8"}
+                opacity=".14"
+              />
+            ))}
+            <path d="M0 118 Q320 72 640 118 L640 230 H0Z" fill="#171d17" />
+            <path d="M65 230 L575 230 L500 112 L140 112Z" fill="url(#stadium-pitch)" stroke="#d8c27d" strokeOpacity=".45" strokeWidth="2" />
+            <path d="M320 112 V230 M140 112 L65 230 M500 112 L575 230" stroke="#d8e2c4" strokeOpacity=".42" strokeWidth="2" fill="none" />
+            <path d="M230 112 L205 164 L435 164 L410 112 M205 164 L190 230 M435 164 L450 230" stroke="#d8e2c4" strokeOpacity=".38" strokeWidth="2" fill="none" />
+            <ellipse cx="320" cy="177" rx="42" ry="15" fill="none" stroke="#d8e2c4" strokeOpacity=".42" strokeWidth="2" />
+            <path d="M140 112 L320 230 L500 112" fill="none" stroke="#d8e2c4" strokeOpacity=".12" />
+            <path d="M0 42 L80 58 M640 42 L560 58" stroke="#e8d38a" strokeOpacity=".6" strokeWidth="3" />
+            <ellipse cx="82" cy="63" rx="95" ry="75" fill="url(#stadium-light)" />
+            <ellipse cx="558" cy="63" rx="95" ry="75" fill="url(#stadium-light)" />
+            <g fill="#f4df9a">
+              {Array.from({ length: 6 }, (_, i) => (
+                <circle key={i} cx={42 + i * 15} cy={48 + (i % 2) * 3} r="2.2" />
+              ))}
+              {Array.from({ length: 6 }, (_, i) => (
+                <circle key={i} cx={532 + i * 15} cy={48 + (i % 2) * 3} r="2.2" />
+              ))}
+            </g>
+            <path d="M0 130 Q320 82 640 130" stroke="#e0c77c" strokeOpacity=".45" strokeWidth="2" fill="none" />
+          </svg>
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-7">
+            <span className="text-[9px] font-semibold uppercase tracking-wider text-white/75">
+              The Founders Stadium
+            </span>
+            <span className="text-[9px] font-bold text-primary">01 / 01</span>
+          </div>
+        </div>
+        <div className="relative mt-3 grid grid-cols-3 gap-2">
           {[
             ["01", "Manager"],
             ["01", "Stadium"],
