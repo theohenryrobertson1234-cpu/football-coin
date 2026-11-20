@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Volume2, Accessibility, Award, Receipt, LifeBuoy, RotateCcw, Lock } from "lucide-react";
+import { Volume2, Accessibility, Award, Receipt, LifeBuoy, RotateCcw, Lock, Check } from "lucide-react";
 import { DemoBadge, PageTitle } from "@/components/game/ui";
 import { Switch } from "@/components/ui/switch";
 import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
+import { BALL_SKINS } from "@/game/ballSkins";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/profile")({
 const ACHIEVEMENTS = ["First Touch", "Hat-trick", "Iron Lungs", "Captain's Armband"];
 
 function Profile() {
-  const { state, settings, setSettings, resetDemo } = useGame();
+  const { state, settings, setSettings, resetDemo, equipBallSkin } = useGame();
   const lvl = levelFor(state.xp);
   const stats = [
     { label: "FC", value: fmt(state.fc) }, { label: "XP", value: fmt(state.xp) },
@@ -50,8 +51,34 @@ function Profile() {
           ))}
         </ul>
       </section>
+
+      <section className="surface rounded-2xl p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <div><h2 className="text-sm font-semibold">Ball collection</h2><p className="text-xs text-muted-foreground">Equip an unlocked design.</p></div>
+          <DemoBadge>{state.unlockedBallSkins.length} / {BALL_SKINS.length} owned</DemoBadge>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {BALL_SKINS.map((skin) => {
+            const unlocked = state.unlockedBallSkins.includes(skin.id);
+            const equipped = state.equippedBallSkin === skin.id;
+            return (
+              <div key={skin.id} className="rounded-xl border border-border bg-background/50 p-3">
+                <div className="mx-auto mb-2 flex size-14 items-center justify-center rounded-full shadow-lg" style={{ backgroundColor: skin.base, border: "4px solid " + skin.accent }}>
+                  <span className="size-5 rounded-full" style={{ backgroundColor: skin.panel, boxShadow: "0 0 0 3px " + skin.accent }} />
+                </div>
+                <p className="text-center text-xs font-semibold">{skin.name}</p>
+                <p className="mt-1 text-center text-[10px] text-muted-foreground">{unlocked ? skin.description : skin.unlockLabel}</p>
+                <button type="button" disabled={!unlocked || equipped} onClick={() => equipBallSkin(skin.id)} className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-border px-2 py-1.5 text-[10px] font-semibold disabled:opacity-60">
+                  {equipped ? <><Check className="size-3" /> Equipped</> : unlocked ? "Equip" : <><Lock className="size-3" /> Locked</>}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">Event skins are previewed here. Unlocking them will be connected to verified event participation when the events backend is ready.</p>
+      </section>
       <section className="surface divide-y divide-border rounded-2xl">
-        <Row icon={Volume2} label="Tap sound" desc="Subtle kick sound on each tap">
+        <Row icon={Volume2} label="Tap sound" desc="On by default; turn off whenever you like">
           <Switch checked={settings.sound} onCheckedChange={(v) => setSettings({ sound: v })} aria-label="Tap sound" />
         </Row>
         <Row icon={Accessibility} label="Reduced motion" desc="Calmer animations, lighter on older phones">
