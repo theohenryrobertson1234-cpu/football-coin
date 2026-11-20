@@ -16,6 +16,14 @@ import { canTap, regenerate } from "./logic";
  */
 export type Balances = { fc: number; xp: number; ep: number };
 export type Settings = { sound: boolean; reducedMotion: boolean };
+export type ActivityEntry = {
+  id: string;
+  title: string;
+  detail: string;
+  amount: number;
+  currency: "FC" | "XP" | "EP";
+  createdAt: number;
+};
 export type GameState = Balances & {
   energy: number;
   lastRegenTs: number;
@@ -24,6 +32,7 @@ export type GameState = Balances & {
   unlockedBallSkins: string[];
   equippedBallSkin: string;
   claimedMissionIds: string[];
+  activityLog: ActivityEntry[];
 };
 
 type Ctx = {
@@ -50,6 +59,7 @@ const fresh = (): GameState => ({
   unlockedBallSkins: ["classic-gold"],
   equippedBallSkin: "classic-gold",
   claimedMissionIds: [],
+  activityLog: [],
 });
 
 // Older prototype saves may predate newer fields. Normalize them before the UI
@@ -79,6 +89,24 @@ function normalizeState(value: unknown): GameState {
     equippedBallSkin: equipped,
     claimedMissionIds: Array.isArray(raw.claimedMissionIds)
       ? raw.claimedMissionIds.filter((id): id is string => typeof id === "string")
+      : [],
+    activityLog: Array.isArray(raw.activityLog)
+      ? raw.activityLog
+          .filter((entry): entry is ActivityEntry => {
+            if (!entry || typeof entry !== "object") return false;
+            const item = entry as ActivityEntry;
+            return (
+              typeof item.id === "string" &&
+              typeof item.title === "string" &&
+              typeof item.detail === "string" &&
+              typeof item.amount === "number" &&
+              Number.isFinite(item.amount) &&
+              ["FC", "XP", "EP"].includes(item.currency) &&
+              typeof item.createdAt === "number" &&
+              Number.isFinite(item.createdAt)
+            );
+          })
+          .slice(0, 50)
       : [],
   };
 }
@@ -150,20 +178,60 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!canTap(s.energy, costPerTap)) return s;
       const nextTapCount = s.taps + 1;
       const earnsXp = nextTapCount % GAME_CONFIG.progression.tapsPerXp === 0;
+      const now = Date.now();
+      const xpEarned = earnsXp ? GAME_CONFIG.progression.xpPerTapMilestone : 0;
+      const tapEntry: ActivityEntry = {
+        id: "tap-" + nextTapCount + "-" + now,
+        title: "Ball tap",
+        detail: "Successful touch reward",
+        amount: GAME_CONFIG.rewards.fcPerTap,
+        currency: "FC",
+        createdAt: now,
+      };
+      const xpEntry: ActivityEntry | null = xpEarned > 0
+        ? {
+            id: "tap-xp-" + nextTapCount + "-" + now,
+            title: "Tap milestone",
+            detail: "Slow progression milestone",
+            amount: xpEarned,
+            currency: "XP",
+            createdAt: now,
+          }
+        : null;
       return {
         ...s,
         energy: s.energy - costPerTap,
-        lastRegenTs: s.energy >= max ? Date.now() : s.lastRegenTs,
+        lastRegenTs: s.energy >= max ? now : s.lastRegenTs,
         fc: s.fc + GAME_CONFIG.rewards.fcPerTap,
-        xp: s.xp + (earnsXp ? GAME_CONFIG.progression.xpPerTapMilestone : 0),
+        xp: s.xp + xpEarned,
         taps: nextTapCount,
+        activityLog: [tapEntry, ...(xpEntry ? [xpEntry] : []), ...s.activityLog].slice(0, 50),
       };
     });
     return true;
   }, []);
 
   const markVisitedMatches = useCallback(() => {
-    setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 }));
+    setState((s) => {
+      if (s.visitedMatches) return s;
+      const now = Date.now();
+      return {
+        ...s,
+        visitedMatches: true,
+        xp: s.xp + 5,
+        activityLog: [
+          {
+            id: "matches-discovery-" + now,
+            title: "Match Centre discovered",
+            detail: "First-visit progression reward",
+            amount: 5,
+            currency: "XP",
+            createdAt: now,
+          },
+          ...s.activityLog,
+        ].slice(0, 50),
+      };
+    });
   }, []);
 
   const claimMission = useCallback((missionId: string) => {
@@ -182,6 +250,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
         ...s,
         ep: s.ep + mission.rewardEp,
         claimedMissionIds: [...s.claimedMissionIds, mission.id],
+        activityLog: [
+          {
+            id: "mission-" + mission.id + "-" + Date.now(),
+            title: "Mission reward",
+            detail: mission.title,
+            amount: mission.rewardEp,
+            currency: "EP",
+            createdAt: Date.now(),
+          },
+          ...s.activityLog,
+        ].slice(0, 50),
       };
     });
   }, []);
