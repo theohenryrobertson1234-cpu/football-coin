@@ -18,11 +18,11 @@ describe("weekly campaign catalogue", () => {
   it("detects duplicate campaigns, repeated objectives and missing task references", () => {
     const invalid: TaskCampaign[] = [
       {
-        ...WEEKLY_CAMPAIGNS[0],
+        ...WEEKLY_CAMPAIGNS[0]!,
         id: "duplicate",
         taskIds: ["daily-training-20", "daily-training-20", "unknown-task"],
       },
-      { ...WEEKLY_CAMPAIGNS[1], id: "duplicate", taskIds: [] },
+      { ...WEEKLY_CAMPAIGNS[1]!, id: "duplicate", taskIds: [] },
     ];
     expect(validateCampaignCatalogue(invalid, DEMO_TASKS).map((issue) => issue.code)).toEqual([
       "duplicate-campaign-task",
@@ -45,13 +45,13 @@ describe("weekly campaign catalogue", () => {
   });
 
   it("resolves only configured objectives in campaign order", () => {
-    const campaign = WEEKLY_CAMPAIGNS[0];
+    const campaign = WEEKLY_CAMPAIGNS[0]!;
     expect(campaignTasks(campaign, DEMO_TASKS).map((task) => task.id)).toEqual(campaign.taskIds);
   });
 
   it("classifies UTC event windows at their exact boundaries", () => {
     const scheduled: TaskCampaign = {
-      ...WEEKLY_CAMPAIGNS[0],
+      ...WEEKLY_CAMPAIGNS[0]!,
       schedule: { startsAt: "2026-12-01T10:00:00Z", endsAt: "2026-12-03T10:00:00Z" },
     };
     expect(campaignStatus(scheduled, Date.parse("2026-12-01T09:59:59Z"))).toBe("scheduled");
@@ -61,7 +61,7 @@ describe("weekly campaign catalogue", () => {
 
   it("excludes ended and future scheduled events from the available list", () => {
     const make = (id: string, startsAt: string, endsAt: string): TaskCampaign => ({
-      ...WEEKLY_CAMPAIGNS[0],
+      ...WEEKLY_CAMPAIGNS[0]!,
       id,
       schedule: { startsAt, endsAt },
     });
@@ -78,7 +78,7 @@ describe("weekly campaign catalogue", () => {
   it("rejects invalid schedule windows and bonus reward configuration", () => {
     const invalid: TaskCampaign[] = [
       {
-        ...WEEKLY_CAMPAIGNS[0],
+        ...WEEKLY_CAMPAIGNS[0]!,
         schedule: { startsAt: "not-a-date", endsAt: "2026-12-01T00:00:00Z" },
         rewardPolicy: { mode: "task-claims-only", bonusEp: 10 },
       },
