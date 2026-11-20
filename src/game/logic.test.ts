@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GAME_CONFIG } from "./config";
-import { canTap, levelFor, regenerate } from "./logic";
+import { canTap, levelFor, regenerate, secondsToFull } from "./logic";
 
 const cfg = { max: 500, regenAmount: 1, regenIntervalMs: 5000 };
 describe("energy", () => {
@@ -19,6 +19,11 @@ describe("energy", () => {
       energy: 0,
       lastTs: 15_000,
     });
+  });
+  it("includes partial regeneration in the full-energy countdown", () => {
+    expect(secondsToFull(499, cfg, 4_000, 0)).toBe(1);
+    expect(secondsToFull(500, cfg, 4_000, 0)).toBe(0);
+    expect(secondsToFull(499, cfg, 0, 0)).toBe(5);
   });
   it("blocks tapping at zero energy", () => {
     expect(canTap(0, 1)).toBe(false);
