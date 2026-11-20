@@ -212,11 +212,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(state));
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      // Gameplay remains usable when browser storage is unavailable or full.
+    }
   }, [state, ready]);
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(SKEY, JSON.stringify(settings));
+    try {
+      localStorage.setItem(SKEY, JSON.stringify(settings));
+    } catch {
+      // Settings fall back to in-memory values for this session.
+    }
     document.documentElement.classList.toggle("reduce-motion", settings.reducedMotion);
   }, [settings, ready]);
 
