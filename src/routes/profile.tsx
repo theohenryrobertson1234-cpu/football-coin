@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Volume2, Accessibility, Award, Receipt, LifeBuoy, RotateCcw, Lock, Check } from "lucide-react";
 import { DemoBadge, PageTitle } from "@/components/game/ui";
 import { Switch } from "@/components/ui/switch";
@@ -77,6 +77,7 @@ function Profile() {
         </div>
         <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">Event skins are previewed here. Unlocking them will be connected to verified event participation when the events backend is ready.</p>
       </section>
+      <Link to="/welcome" className="gold-card flex items-center justify-between rounded-2xl p-4 text-sm font-semibold transition-transform active:scale-[0.99]"><span>Replay welcome & tutorial</span><span className="text-gold">Open →</span></Link>
       <section className="surface divide-y divide-border rounded-2xl">
         <Row icon={Volume2} label="Tap sound" desc="On by default; turn off whenever you like">
           <Switch checked={settings.sound} onCheckedChange={(v) => setSettings({ sound: v })} aria-label="Tap sound" />
