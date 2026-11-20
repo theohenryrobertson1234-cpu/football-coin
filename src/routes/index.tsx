@@ -33,7 +33,7 @@ function Home() {
   const regenSecs = GAME_CONFIG.energy.regenIntervalMs / 1000;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="gold-world flex flex-col gap-4">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="bg-gold flex size-8 items-center justify-center rounded-lg"><Hexagon className="size-4 text-primary-foreground" strokeWidth={2.4} /></div>
@@ -45,9 +45,9 @@ function Home() {
         </Link>
       </header>
 
-      <section aria-live="polite" className="text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">FC Balance</p>
-        <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums">
+      <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">Club Assets · FC Balance</p>
+        <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums drop-shadow-[0_0_18px_oklch(0.8_0.14_86_/_0.35)]">
           {ready ? fmt(state.fc) : <Loader2 className="mx-auto size-8 animate-spin text-primary" />}
         </p>
         <p className="mt-1 text-[10px] text-muted-foreground">Prototype balance · stored on this device only</p>
@@ -55,7 +55,7 @@ function Home() {
 
       <Football />
 
-      <section className="surface rounded-2xl p-4">
+      <section className="gold-card rounded-2xl p-4">
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="flex items-center gap-1.5 font-semibold"><Zap className="size-4 text-energy" fill="currentColor" /> Energy</span>
           <span className="tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{state.energy}</span> / {max}</span>
@@ -75,7 +75,7 @@ function Home() {
           <Meter value={lvl.progress} className="bg-accent" label="XP progress" />
           <p className="mt-2 text-[10px] text-muted-foreground">Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.</p>
         </section>
-        <section className="surface flex flex-col justify-center rounded-2xl px-4" aria-label="Engagement points">
+        <section className="gold-card flex flex-col justify-center rounded-2xl px-4" aria-label="Engagement points">
           <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="size-3 text-ep" /> EP</span>
           <span className="font-display text-xl font-semibold tabular-nums text-ep">{fmt(state.ep)}</span>
         </section>
@@ -100,7 +100,7 @@ function Home() {
       </section>
 
       <Link to="/compete" className="surface flex items-center gap-3 rounded-2xl p-4">
-        <div className="shadow-gold flex size-10 items-center justify-center rounded-xl bg-secondary"><CalendarClock className="size-5 text-primary" /></div>
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><CalendarClock className="size-5 text-primary" /></div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{DEMO_EVENT.title}</p>
           <p className="text-xs text-muted-foreground">{DEMO_EVENT.subtitle} · ends in {DEMO_EVENT.endsInHours}h</p>
