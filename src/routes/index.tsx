@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Zap, Sparkles, Target, CalendarClock, ChevronRight, Hexagon, Loader2 } from "lucide-react";
 import { Football } from "@/components/game/Football";
-import { DemoBadge, Meter } from "@/components/game/ui";
+import { Meter } from "@/components/game/ui";
 import { DEMO_EVENT, DEMO_MISSIONS, GAME_CONFIG } from "@/game/config";
 import { levelFor, secondsToFull } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
@@ -152,9 +152,9 @@ function Home() {
       <section className="gold-card rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-            <Target className="size-4 text-primary" /> Daily missions
+            <Target className="size-4 text-primary" /> Starter missions
           </h2>
-          <DemoBadge />
+          <Link to="/missions" className="text-[10px] font-bold text-primary">Mission board →</Link>
         </div>
         <ul className="space-y-3">
           {DEMO_MISSIONS.map((m) => {
@@ -164,11 +164,12 @@ function Home() {
                 : state.visitedMatches
                   ? 1
                   : 0;
+            const claimed = state.claimedMissionIds.includes(m.id);
             return (
               <li key={m.id}>
                 <div className="mb-1.5 flex justify-between text-xs">
                   <span>{m.title}</span>
-                  <span className="text-ep">+{m.rewardEp} EP</span>
+                  <span className={claimed ? "text-muted-foreground" : "text-ep"}>{claimed ? "Claimed" : "+" + m.rewardEp + " EP"}</span>
                 </div>
                 <Meter value={prog / m.target} className="bg-ep" label={m.title} />
               </li>
