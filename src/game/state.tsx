@@ -188,16 +188,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
         currency: "FC",
         createdAt: now,
       };
-      const xpEntry: ActivityEntry | null = xpEarned > 0
-        ? {
-            id: "tap-xp-" + nextTapCount + "-" + now,
-            title: "Tap milestone",
-            detail: "Slow progression milestone",
-            amount: xpEarned,
-            currency: "XP",
-            createdAt: now,
-          }
-        : null;
+      const xpEntry: ActivityEntry | null =
+        xpEarned > 0
+          ? {
+              id: "tap-xp-" + nextTapCount + "-" + now,
+              title: "Tap milestone",
+              detail: "Slow progression milestone",
+              amount: xpEarned,
+              currency: "XP",
+              createdAt: now,
+            }
+          : null;
       return {
         ...s,
         energy: s.energy - costPerTap,
