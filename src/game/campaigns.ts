@@ -249,12 +249,12 @@ export function campaignsAvailableAt(campaigns: TaskCampaign[], nowMs: number): 
     });
 }
 
-export function campaignForWeek(weekStartKey: string) {
+export function campaignForWeek(weekStartKey: string): TaskCampaign {
   const start = Date.parse(weekStartKey + "T00:00:00Z");
   const weekNumber = Number.isFinite(start) ? Math.floor(start / 604_800_000) : 0;
   const index =
     ((weekNumber % WEEKLY_CAMPAIGNS.length) + WEEKLY_CAMPAIGNS.length) % WEEKLY_CAMPAIGNS.length;
-  return WEEKLY_CAMPAIGNS[index];
+  return WEEKLY_CAMPAIGNS[index] ?? WEEKLY_CAMPAIGNS[0]!;
 }
 
 export function campaignTasks(campaign: TaskCampaign, tasks: TaskDefinition[]) {
