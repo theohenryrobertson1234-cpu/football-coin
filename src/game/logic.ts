@@ -39,7 +39,17 @@ export function levelFor(xp: number) {
   return { level: cur.level, rank: cur.rank, nextXp: next?.xp ?? null, progress };
 }
 
-export function secondsToFull(energy: number, cfg: EnergyCfg = GAME_CONFIG.energy) {
-  const missing = cfg.max - energy;
-  return Math.ceil(missing / cfg.regenAmount) * (cfg.regenIntervalMs / 1000);
+export function secondsToFull(
+  energy: number,
+  cfg: EnergyCfg = GAME_CONFIG.energy,
+  now: number = Date.now(),
+  lastTs?: number,
+) {
+  const safeEnergy = Number.isFinite(energy) ? Math.max(0, Math.min(cfg.max, energy)) : 0;
+  const missing = cfg.max - safeEnergy;
+  if (missing <= 0) return 0;
+  const elapsed = Number.isFinite(lastTs) ? Math.max(0, now - lastTs!) : 0;
+  const progressInInterval = elapsed % cfg.regenIntervalMs;
+  const remainingMs = missing * (cfg.regenIntervalMs / cfg.regenAmount) - progressInInterval;
+  return Math.max(0, Math.ceil(remainingMs / 1000));
 }
