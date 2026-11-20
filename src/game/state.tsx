@@ -34,6 +34,7 @@ export type GameState = Balances & {
   equippedBallSkin: string;
   claimedMissionIds: string[];
   claimedTaskIds: string[];
+  taskCounters: { dayKey: string; dayTaps: number; weekKey: string; weekTaps: number };
   activityLog: ActivityEntry[];
 };
 
@@ -63,6 +64,7 @@ const fresh = (): GameState => ({
   equippedBallSkin: "classic-gold",
   claimedMissionIds: [],
   claimedTaskIds: [],
+  taskCounters: { dayKey: getDayKey(Date.now()), dayTaps: 0, weekKey: getWeekKey(Date.now()), weekTaps: 0 },
   activityLog: [],
 });
 
@@ -97,6 +99,12 @@ function normalizeState(value: unknown): GameState {
     claimedTaskIds: Array.isArray(raw.claimedTaskIds)
       ? raw.claimedTaskIds.filter((id): id is string => typeof id === "string")
       : [],
+    taskCounters: {
+      dayKey: typeof raw.taskCounters?.dayKey === "string" ? raw.taskCounters.dayKey : getDayKey(Date.now()),
+      dayTaps: finite(raw.taskCounters?.dayTaps, 0),
+      weekKey: typeof raw.taskCounters?.weekKey === "string" ? raw.taskCounters.weekKey : getWeekKey(Date.now()),
+      weekTaps: finite(raw.taskCounters?.weekTaps, 0),
+    },
     activityLog: Array.isArray(raw.activityLog)
       ? raw.activityLog
           .filter((entry): entry is ActivityEntry => {
@@ -126,6 +134,18 @@ function normalizeSettings(value: unknown, fallback: Settings): Settings {
     reducedMotion:
       typeof raw.reducedMotion === "boolean" ? raw.reducedMotion : fallback.reducedMotion,
   };
+}
+
+function getDayKey(timestamp: number) {
+  const date = new Date(timestamp);
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}
+
+function getWeekKey(timestamp: number) {
+  const date = new Date(timestamp);
+  const day = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - day);
+  return getDayKey(date.getTime());
 }
 
 const GameContext = createContext<Ctx | null>(null);
@@ -213,6 +233,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         fc: s.fc + GAME_CONFIG.rewards.fcPerTap,
         xp: s.xp + xpEarned,
         taps: nextTapCount,
+        taskCounters: {
+          dayKey: getDayKey(now),
+          dayTaps: (s.taskCounters.dayKey === getDayKey(now) ? s.taskCounters.dayTaps : 0) + 1,
+          weekKey: getWeekKey(now),
+          weekTaps: (s.taskCounters.weekKey === getWeekKey(now) ? s.taskCounters.weekTaps : 0) + 1,
+        },
         activityLog: [tapEntry, ...(xpEntry ? [xpEntry] : []), ...s.activityLog].slice(0, 50),
       };
     });
@@ -277,24 +303,36 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const task = DEMO_TASKS.find((item) => item.id === taskId);
     if (!task) return;
     setState((s) => {
-      if (s.claimedTaskIds.includes(task.id)) return s;
+      const now = Date.now();
+      const dayKey = getDayKey(now);
+      const weekKey = getWeekKey(now);
+      const claimKey =
+        task.cadence === "daily"
+          ? task.id + ":" + dayKey
+          : task.cadence === "weekly"
+            ? task.id + ":" + weekKey
+            : task.id;
+      if (s.claimedTaskIds.includes(claimKey)) return s;
+      const dayTaps = s.taskCounters.dayKey === dayKey ? s.taskCounters.dayTaps : 0;
+      const weekTaps = s.taskCounters.weekKey === weekKey ? s.taskCounters.weekTaps : 0;
       const progress =
         task.progressKey === "taps"
           ? Math.min(s.taps, task.target)
-          : task.progressKey === "matches"
-            ? s.visitedMatches
-              ? 1
-              : 0
-            : s.claimedMissionIds.length;
+          : task.progressKey === "dailyTaps"
+            ? Math.min(dayTaps, task.target)
+            : task.progressKey === "weeklyTaps"
+              ? Math.min(weekTaps, task.target)
+              : task.progressKey === "matches"
+                ? s.visitedMatches ? 1 : 0
+                : s.claimedMissionIds.length;
       if (progress < task.target) return s;
-      const now = Date.now();
       return {
         ...s,
         ep: s.ep + task.rewardEp,
-        claimedTaskIds: [...s.claimedTaskIds, task.id],
+        claimedTaskIds: [...s.claimedTaskIds, claimKey],
         activityLog: [
           {
-            id: "task-" + task.id + "-" + now,
+            id: "task-" + claimKey + "-" + now,
             title: "Task reward",
             detail: task.title,
             amount: task.rewardEp,
