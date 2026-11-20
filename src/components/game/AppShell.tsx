@@ -13,12 +13,13 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const isIntro = pathname === "/welcome" || pathname === "/onboarding";
   return (
     <div className="gold-world mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <main key={pathname} className="animate-page-in flex-1 px-4 pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]">
+      <main key={pathname} className={`animate-page-in flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}>
         {children}
       </main>
-      <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      {!isIntro && <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
         <ul className="gold-nav grid grid-cols-6 rounded-2xl px-1 py-1.5">
           {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to}>
@@ -34,7 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
     </div>
   );
 }
