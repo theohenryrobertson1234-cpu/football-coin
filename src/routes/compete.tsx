@@ -367,6 +367,8 @@ function Compete() {
                   </span>
                 </div>
                 <button
+                  type="button"
+                  aria-pressed={active}
                   onClick={() => toggleFollow(event.id)}
                   disabled={event.id === "rivals"}
                   className="gold-button mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-xs font-bold disabled:opacity-40"
