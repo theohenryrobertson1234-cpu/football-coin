@@ -187,19 +187,46 @@ function Boosters() {
         </div>
         <div className="mt-3 space-y-3">
           <div className="surface flex items-start gap-3 rounded-xl p-3">
-            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg"><CreditCard className="size-4 text-primary" /></span>
-            <div><p className="text-xs font-bold">Inside Telegram</p><p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">Digital booster purchases in the Telegram Mini App will use Telegram Stars (XTR).</p></div>
+            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg">
+              <CreditCard className="size-4 text-primary" />
+            </span>
+            <div>
+              <p className="text-xs font-bold">Inside Telegram</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                Digital booster purchases in the Telegram Mini App will use Telegram Stars (XTR).
+              </p>
+            </div>
           </div>
           <div className="surface flex items-start gap-3 rounded-xl p-3">
-            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg"><Link2 className="size-4 text-primary" /></span>
-            <div><p className="text-xs font-bold">Web & Android</p><p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">A separate local-currency checkout can serve the external game where platform rules allow. One linked player account keeps the same verified booster inventory across platforms.</p></div>
+            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg">
+              <Link2 className="size-4 text-primary" />
+            </span>
+            <div>
+              <p className="text-xs font-bold">Web & Android</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                A separate local-currency checkout can serve the external game where platform rules
+                allow. One linked player account keeps the same verified booster inventory across
+                platforms.
+              </p>
+            </div>
           </div>
           <div className="surface flex items-start gap-3 rounded-xl p-3">
-            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg"><ShieldCheck className="size-4 text-primary" /></span>
-            <div><p className="text-xs font-bold">Verified activation</p><p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">The server must verify each payment, record the transaction and then activate the booster. A phone-side balance change can never count as payment confirmation.</p></div>
+            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg">
+              <ShieldCheck className="size-4 text-primary" />
+            </span>
+            <div>
+              <p className="text-xs font-bold">Verified activation</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+                The server must verify each payment, record the transaction and then activate the
+                booster. A phone-side balance change can never count as payment confirmation.
+              </p>
+            </div>
           </div>
         </div>
-        <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">FC cannot be used to buy boosters. Prices and the final checkout screens will be added only after the booster economy and payment integration are ready.</p>
+        <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
+          FC cannot be used to buy boosters. Prices and the final checkout screens will be added
+          only after the booster economy and payment integration are ready.
+        </p>
       </section>
 
       <section className="space-y-3">

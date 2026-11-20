@@ -80,15 +80,27 @@ function Profile() {
       </section>
       <section className="gold-card rounded-2xl p-4">
         <div className="flex items-center gap-3">
-          <div className="gold-icon flex size-10 items-center justify-center rounded-xl"><Link2 className="size-5 text-primary" /></div>
+          <div className="gold-icon flex size-10 items-center justify-center rounded-xl">
+            <Link2 className="size-5 text-primary" />
+          </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-bold">One Football Coin account</h2>
             <p className="text-[10px] text-primary">Cross-platform linking · planned</p>
           </div>
           <ShieldCheck className="size-5 text-muted-foreground" />
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">The planned account system will let you use one player identity across the Telegram Mini App and the external web or Android game. A secure one-time linking code will connect the accounts and keep verified inventory in sync.</p>
-        <button type="button" disabled className="gold-button mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-bold"><Lock className="size-3.5" /> Account linking is not active yet</button>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          The planned account system will let you use one player identity across the Telegram Mini
+          App and the external web or Android game. A secure one-time linking code will connect the
+          accounts and keep verified inventory in sync.
+        </p>
+        <button
+          type="button"
+          disabled
+          className="gold-button mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-bold"
+        >
+          <Lock className="size-3.5" /> Account linking is not active yet
+        </button>
       </section>
       <section className="grid grid-cols-4 gap-2">
         {stats.map((s) => (
