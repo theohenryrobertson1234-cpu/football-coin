@@ -83,7 +83,8 @@ function ActivityHistory() {
                   <p className="text-xs font-bold">{entry.title}</p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">{entry.detail}</p>
                   <p className="mt-1 text-[9px] text-muted-foreground">
-                    {new Date(entry.createdAt).toISOString().slice(0, 16).replace("T", " ") + " UTC"}
+                    {new Date(entry.createdAt).toISOString().slice(0, 16).replace("T", " ") +
+                      " UTC"}
                   </p>
                 </div>
                 <div
