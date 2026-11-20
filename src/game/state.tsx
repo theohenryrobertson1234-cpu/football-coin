@@ -66,13 +66,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!canTap(stateRef.current.energy, costPerTap)) return false;
     setState((s) => {
       if (!canTap(s.energy, costPerTap)) return s;
+      const nextTapCount = s.taps + 1;
+      const earnsXp = nextTapCount % GAME_CONFIG.progression.tapsPerXp === 0;
       return {
         ...s,
         energy: s.energy - costPerTap,
         lastRegenTs: s.energy >= max ? Date.now() : s.lastRegenTs,
         fc: s.fc + GAME_CONFIG.rewards.fcPerTap,
-        xp: s.xp + GAME_CONFIG.rewards.xpPerTap,
-        taps: s.taps + 1,
+        xp: s.xp + (earnsXp ? GAME_CONFIG.progression.xpPerTapMilestone : 0),
+        taps: nextTapCount,
       };
     });
     return true;
