@@ -92,23 +92,11 @@ function Home() {
         </p>
       </section>
 
+      <div className="text-center">
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-primary">Your pitch</p>
+        <p className="mt-1 text-xs text-muted-foreground">Tap the football · earn FC · build your club</p>
+      </div>
       <Football />
-
-      <Link
-        to="/boosters"
-        className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
-      >
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-          <Zap className="size-5 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">Power Lab</p>
-          <p className="text-[10px] text-muted-foreground">
-            Explore all 18 booster levels and their benefits
-          </p>
-        </div>
-        <ChevronRight className="size-4 text-muted-foreground" />
-      </Link>
 
       <section className="gold-card rounded-2xl p-4">
         <div className="mb-2 flex items-center justify-between text-sm">
@@ -129,6 +117,22 @@ function Home() {
         </p>
       </section>
 
+
+      <Link
+        to="/boosters"
+        className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
+      >
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
+          <Zap className="size-5 text-primary" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold">Power Lab</p>
+          <p className="text-[10px] text-muted-foreground">
+            Increase FC per tap, expand energy and recover faster
+          </p>
+        </div>
+        <ChevronRight className="size-4 text-muted-foreground" />
+      </Link>
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <section className="gold-card rounded-2xl p-4">
           <div className="mb-2 flex items-center justify-between text-xs">
