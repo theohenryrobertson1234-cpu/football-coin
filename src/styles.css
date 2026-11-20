@@ -274,3 +274,18 @@ body::after {
 }
 
 .ep-meter { background: linear-gradient(90deg, oklch(0.48 0.08 205), oklch(0.68 0.1 195), oklch(0.86 0.1 190)); box-shadow: 0 0 12px oklch(0.72 0.1 195 / .4), 0 1px 0 #fff5 inset; }
+
+
+/* Moving specular highlight gives the original vector ball a more dimensional finish. */
+@keyframes ball-gloss {
+  0%, 100% { transform: rotate(-30deg) translateX(-2px); opacity: .24; }
+  50% { transform: rotate(-30deg) translateX(4px); opacity: .42; }
+}
+.animate-ball-gloss {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ball-gloss 5.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-ball-gloss { animation: none !important; }
+}
