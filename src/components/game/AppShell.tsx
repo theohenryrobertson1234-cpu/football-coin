@@ -1,10 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Users, CalendarDays, Trophy, Share2, UserRound } from "lucide-react";
+import { Home, Users, CalendarDays, Trophy, Share2, UserRound, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
   { to: "/squad", label: "Squad", icon: Users },
+  { to: "/boosters", label: "Boosters", icon: Zap },
   { to: "/matches", label: "Matches", icon: CalendarDays },
   { to: "/compete", label: "Compete", icon: Trophy },
   { to: "/referrals", label: "Referrals", icon: Share2 },
@@ -20,13 +21,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       {!isIntro && <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        <ul className="gold-nav grid grid-cols-6 rounded-2xl px-1 py-1.5">
+        <ul className="gold-nav grid grid-cols-7 rounded-2xl px-1 py-1.5">
           {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link
                 to={to}
                 activeOptions={{ exact: true }}
-                className="group flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary"
+                className="group flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[9px] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary"
               >
                 <Icon className="size-5 transition-transform group-data-[status=active]:-translate-y-0.5" strokeWidth={1.8} />
                 <span>{label}</span>
