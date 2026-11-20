@@ -170,17 +170,24 @@ function Tasks() {
             <Flame className="size-5 text-primary" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Training consistency</p>
-            <h3 className="font-display text-xl font-bold">{activeStreak} day{activeStreak === 1 ? "" : "s"} in a row</h3>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+              Training consistency
+            </p>
+            <h3 className="font-display text-xl font-bold">
+              {activeStreak} day{activeStreak === 1 ? "" : "s"} in a row
+            </h3>
           </div>
           <div className="text-right">
             <p className="font-display text-xl font-bold">{state.dailyStreak.best}</p>
             <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Best streak</p>
           </div>
         </div>
-        <p className="relative mt-3 text-xs leading-relaxed text-muted-foreground">{streakStatus}</p>
+        <p className="relative mt-3 text-xs leading-relaxed text-muted-foreground">
+          {streakStatus}
+        </p>
         <p className="relative mt-2 text-[10px] text-muted-foreground">
-          A day counts after at least one successful pitch touch. Streaks use this device’s local calendar. Streak bonuses are not enabled until their reward rules are finalised.
+          A day counts after at least one successful pitch touch. Streaks use this device’s local
+          calendar. Streak bonuses are not enabled until their reward rules are finalised.
         </p>
       </section>
 
