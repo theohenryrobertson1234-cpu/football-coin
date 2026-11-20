@@ -1,44 +1,47 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { CalendarDays, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarDays, Sparkles, ShieldCheck, Trophy, CheckCircle2 } from "lucide-react";
 import { DemoBadge, PageTitle } from "@/components/game/ui";
 import { useGame } from "@/game/state";
 
-const DEMO_FIXTURES = [
-  { id: 1, home: "Northside Lions", away: "Harbour Rovers", when: "Sat · 15:00" },
-  { id: 2, home: "Valley Athletic", away: "Old Town United", when: "Sun · 17:30" },
+const fixtures = [
+  { id: 1, home: "Northside Lions", away: "Harbour Rovers", when: "SAT · 15:00", round: "Matchday 08", form: ["W","D","W","L","W"], accent: "from-amber-500/20" },
+  { id: 2, home: "Valley Athletic", away: "Old Town United", when: "SUN · 17:30", round: "Matchday 08", form: ["D","W","L","W","D"], accent: "from-yellow-500/20" },
+  { id: 3, home: "Metro Stars", away: "Coastal FC", when: "TUE · 19:00", round: "Cup · Quarter-final", form: ["W","W","D","W","L"], accent: "from-orange-500/20" },
 ];
 
 export const Route = createFileRoute("/matches")({
-  head: () => ({ meta: [
-    { title: "Matches — Football Coin" }, { name: "description", content: "Free EP predictions on demo fixtures. Coming soon." },
-    { property: "og:title", content: "Matches — Football Coin" }, { property: "og:description", content: "Free predictions for Engagement Points — coming soon." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => ({ meta: [{ title: "Matches — Football Coin" }, { name: "description", content: "Explore fictional fixtures and save free demo predictions." }] }),
   component: Matches,
 });
 
 function Matches() {
   const { markVisitedMatches } = useGame();
-  useEffect(() => { markVisitedMatches(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [picks, setPicks] = useState<Record<number, string>>({});
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { markVisitedMatches(); }, []);
+  const choose = (id: number, outcome: string) => { setPicks((old) => ({ ...old, [id]: outcome })); setSaved(false); };
   return (
-    <>
-      <PageTitle title="Matches" subtitle="Free predictions for Engagement Points." />
-      <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Upcoming fixtures</h2><DemoBadge>Demo fixtures</DemoBadge></div>
-      <ul className="space-y-2">
-        {DEMO_FIXTURES.map((f) => (
-          <li key={f.id} className="gold-card rounded-2xl p-4">
-            <p className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground"><CalendarDays className="size-3.5" /> {f.when}</p>
-            <div className="flex items-center justify-between font-display text-lg font-semibold uppercase"><span>{f.home}</span><span className="text-xs text-muted-foreground">vs</span><span className="text-right">{f.away}</span></div>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {["Home", "Draw", "Away"].map((o) => (
-                <button key={o} disabled className="gold-button min-h-10 px-2 py-2 text-xs font-bold">{o}</button>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 flex items-start gap-2 px-1 text-[11px] text-muted-foreground"><Sparkles className="mt-0.5 size-3.5 shrink-0 text-ep" /> Predictions open soon. They are free, award EP only, and use fictional demo teams — not live scores.</p>
-    </>
+    <div className="gold-world space-y-4">
+      <PageTitle title="Match centre" subtitle="Follow the fixtures. Make a free prediction." />
+      <section className="gold-card relative overflow-hidden rounded-3xl p-4">
+        <div className="pointer-events-none absolute -right-8 -top-10 size-40 rounded-full bg-primary/15 blur-3xl" />
+        <div className="relative flex items-center justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">This week</p><h2 className="mt-1 font-display text-2xl font-bold">FIXTURE LIST</h2><p className="mt-1 text-xs text-muted-foreground">3 fictional matches · 1 cup tie</p></div><div className="gold-icon flex size-12 items-center justify-center rounded-2xl"><Trophy className="size-6 text-primary" /></div></div>
+      </section>
+      <div className="flex items-center justify-between"><h2 className="text-sm font-bold uppercase tracking-wider">Upcoming games</h2><DemoBadge>Fictional league</DemoBadge></div>
+      {fixtures.map((f) => (
+        <section key={f.id} className="gold-card overflow-hidden rounded-2xl">
+          <div className={`bg-gradient-to-r ${f.accent} to-transparent p-4`}>
+            <div className="flex items-center justify-between text-[10px] text-muted-foreground"><span className="flex items-center gap-1.5"><CalendarDays className="size-3.5 text-primary" /> {f.when}</span><span>{f.round}</span></div>
+            <div className="my-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2"><div><div className="mx-auto mb-2 flex size-11 items-center justify-center rounded-xl border border-primary/25 bg-background/70 font-display text-sm font-black text-gold"> {f.home.split(" ").map(x=>x[0]).join("")} </div><p className="text-center text-xs font-bold">{f.home}</p></div><span className="font-display text-xs font-bold text-muted-foreground">VS</span><div><div className="mx-auto mb-2 flex size-11 items-center justify-center rounded-xl border border-primary/25 bg-background/70 font-display text-sm font-black text-gold">{f.away.split(" ").map(x=>x[0]).join("")}</div><p className="text-center text-xs font-bold">{f.away}</p></div></div>
+            <div className="flex items-center justify-center gap-1.5">{f.form.map((v,i)=><span key={i} className="flex size-5 items-center justify-center rounded-md bg-background/60 text-[9px] font-bold text-muted-foreground">{v}</span>)}</div>
+          </div>
+          <div className="border-t border-border/70 p-3"><p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Your free pick</p><div className="grid grid-cols-3 gap-2">{["Home","Draw","Away"].map((o)=><button key={o} type="button" onClick={()=>choose(f.id,o)} className={`gold-button min-h-10 rounded-lg px-2 text-xs font-bold ${picks[f.id]===o ? "ring-2 ring-primary" : "opacity-75"}`}>{o}</button>)}</div>{picks[f.id]&&<p className="mt-2 text-[10px] text-primary">Selected: {picks[f.id]} win</p>}</div>
+        </section>
+      ))}
+      <button type="button" disabled={!Object.keys(picks).length} onClick={()=>setSaved(true)} className="gold-button flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold disabled:opacity-40"><ShieldCheck className="size-4" /> Save demo predictions</button>
+      {saved&&<div className="surface flex items-center gap-2 rounded-xl p-3 text-xs text-primary"><CheckCircle2 className="size-4" /> Your selections are saved for this screen only. They do not affect balances or rewards.</div>}
+      <p className="flex items-start gap-2 px-1 text-[10px] leading-relaxed text-muted-foreground"><Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" /> These are fictional teams and sample fixtures. No betting, entry fee, cash prize or real-world match result is involved.</p>
+    </div>
   );
 }
