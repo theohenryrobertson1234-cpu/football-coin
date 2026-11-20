@@ -147,7 +147,8 @@ export function isServerWalletSnapshot(value: unknown): value is ServerWalletSna
     progression["level"] > 0 &&
     isRankName(progression["rank"]) &&
     (progression["xpToNext"] === null ||
-      (isNonNegativeInteger(progression["xpToNext"]) && progression["xpToNext"] >= balances["xp"])) &&
+      (isNonNegativeInteger(progression["xpToNext"]) &&
+        progression["xpToNext"] >= balances["xp"])) &&
     Array.isArray(value["activeBoosters"]) &&
     value["activeBoosters"].every(isActiveBoosterSnapshot) &&
     isTimestamp(value["serverTime"]) &&
