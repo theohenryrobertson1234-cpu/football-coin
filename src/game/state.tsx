@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- intentional shared exports */
 import {
   createContext,
   useCallback,
