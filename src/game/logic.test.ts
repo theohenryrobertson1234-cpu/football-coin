@@ -10,6 +10,16 @@ describe("energy", () => {
   it("never exceeds cap of 500", () => {
     expect(regenerate(499, 0, 60000, cfg).energy).toBe(500);
   });
+  it("rebases regeneration when the device clock moves backwards", () => {
+    expect(regenerate(10, 20_000, 10_000, cfg)).toEqual({ energy: 10, lastTs: 10_000 });
+    expect(regenerate(10, 10_000, 15_000, cfg)).toEqual({ energy: 11, lastTs: 15_000 });
+  });
+  it("recovers safely from invalid stored energy and timestamps", () => {
+    expect(regenerate(Number.NaN, Number.NaN, 15_000, cfg)).toEqual({
+      energy: 0,
+      lastTs: 15_000,
+    });
+  });
   it("blocks tapping at zero energy", () => {
     expect(canTap(0, 1)).toBe(false);
     expect(canTap(1, 1)).toBe(true);
