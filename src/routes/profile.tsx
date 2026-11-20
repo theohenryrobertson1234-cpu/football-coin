@@ -15,11 +15,15 @@ export const Route = createFileRoute("/profile")({
   component: Profile,
 });
 
-const ACHIEVEMENTS = ["First Touch", "Hat-trick", "Iron Lungs", "Captain's Armband"];
-
 function Profile() {
   const { state, settings, setSettings, resetDemo, equipBallSkin } = useGame();
   const lvl = levelFor(state.xp);
+  const achievements = [
+    { name: "First Touch", detail: "Make your first tap", progress: Math.min(state.taps, 1), target: 1 },
+    { name: "Hat-trick", detail: "Make 3 taps", progress: Math.min(state.taps, 3), target: 3 },
+    { name: "Iron Lungs", detail: "Reach 1,000 total taps", progress: Math.min(state.taps, 1000), target: 1000 },
+    { name: "Captain Armband", detail: "Reach Captain rank", progress: Math.min(state.xp, 9000), target: 9000 },
+  ];
   const stats = [
     { label: "FC", value: fmt(state.fc) }, { label: "XP", value: fmt(state.xp) },
     { label: "EP", value: fmt(state.ep) }, { label: "Taps", value: fmt(state.taps) },
@@ -42,13 +46,28 @@ function Profile() {
       </section>
       <section className="gold-card rounded-2xl p-4">
         <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold"><Award className="size-4 text-primary" /> Achievements</h2>
-        <ul className="grid grid-cols-4 gap-2">
-          {ACHIEVEMENTS.map((a) => (
-            <li key={a} className="flex flex-col items-center gap-1 text-center">
-              <span className="flex size-11 items-center justify-center rounded-full border border-border bg-secondary"><Lock className="size-4 text-muted-foreground" /></span>
-              <span className="text-[10px] leading-tight text-muted-foreground">{a}</span>
-            </li>
-          ))}
+        <ul className="space-y-3">
+          {achievements.map((achievement) => {
+            const unlocked = achievement.progress >= achievement.target;
+            const percent = (achievement.progress / achievement.target) * 100;
+            return (
+              <li key={achievement.name} className="flex items-center gap-3">
+                <span className={"flex size-10 shrink-0 items-center justify-center rounded-full border " + (unlocked ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-secondary text-muted-foreground")}>
+                  {unlocked ? <Check className="size-4" /> : <Lock className="size-4" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold">{achievement.name}</span>
+                    <span className="text-[10px] tabular-nums text-muted-foreground">{fmt(achievement.progress)} / {fmt(achievement.target)}</span>
+                  </div>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">{unlocked ? "Achievement unlocked" : achievement.detail}</p>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
+                    <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: percent + "%" }} />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
