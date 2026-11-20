@@ -3,6 +3,7 @@ import {
   InvalidEconomyPayloadError,
   isBoosterCheckoutReceipt,
   isServerWalletSnapshot,
+  isTaskClaimReceipt,
   isTapReceipt,
   parseServerWalletSnapshot,
   type ServerWalletSnapshot,
@@ -87,6 +88,21 @@ describe("authoritative economy contract", () => {
     expect(isTapReceipt(receipt)).toBe(true);
     expect(isTapReceipt({ ...receipt, ledgerEntryId: "" })).toBe(false);
     expect(isTapReceipt({ ...receipt, awarded: { fc: -1, xp: 0 } })).toBe(false);
+  });
+
+  it("validates task claim receipts against the server wallet and ledger", () => {
+    const receipt = {
+      idempotencyKey: "task-claim-1",
+      ledgerEntryId: "ledger-task-1",
+      taskId: "daily-training-20",
+      awardedEp: 2,
+      wallet,
+      serverTime: wallet.serverTime,
+    };
+    expect(isTaskClaimReceipt(receipt)).toBe(true);
+    expect(isTaskClaimReceipt({ ...receipt, awardedEp: -1 })).toBe(false);
+    expect(isTaskClaimReceipt({ ...receipt, ledgerEntryId: "" })).toBe(false);
+    expect(isTaskClaimReceipt({ ...receipt, wallet: { ...wallet, playerId: "" } })).toBe(false);
   });
 
   it("accepts pending checkout only and never treats a client response as activation", () => {
