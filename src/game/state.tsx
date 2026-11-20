@@ -156,6 +156,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return true;
   }, []);
 
+  const markVisitedMatches = useCallback(() => {
+    setState((s) =>
+      s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 },
+    );
+  }, []);
+
   const value: Ctx = {
     state,
     settings,
@@ -171,8 +177,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       ),
     setSettings: (p) => setS((s) => ({ ...s, ...p })),
     // First-time discovery reward. The persistent flag prevents repeat farming on re-entry.
-    markVisitedMatches: () =>
-      setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 })),
+    markVisitedMatches,
     resetDemo: () => setState(fresh()),
   };
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
