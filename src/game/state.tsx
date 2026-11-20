@@ -15,6 +15,7 @@ type Ctx = {
   settings: Settings;
   ready: boolean;
   tap: () => boolean;
+  awardXp: (amount: number) => void;
   setSettings: (s: Partial<Settings>) => void;
   markVisitedMatches: () => void;
   resetDemo: () => void;
@@ -82,8 +83,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     state, settings, ready, tap,
+    awardXp: (amount) => {
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      setState((s) => ({ ...s, xp: s.xp + Math.floor(amount) }));
+    },
     setSettings: (p) => setS((s) => ({ ...s, ...p })),
-    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true })),
+    // First-time discovery reward. The persistent flag prevents repeat farming on re-entry.
+    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 10 })),
     resetDemo: () => setState(fresh()),
   };
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
