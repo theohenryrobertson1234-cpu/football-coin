@@ -40,8 +40,6 @@ describe("weekly campaign catalogue", () => {
 
   it("resolves only configured objectives in campaign order", () => {
     const campaign = WEEKLY_CAMPAIGNS[0];
-    expect(campaignTasks(campaign, DEMO_TASKS).map((task) => task.id)).toEqual(
-      campaign.taskIds,
-    );
+    expect(campaignTasks(campaign, DEMO_TASKS).map((task) => task.id)).toEqual(campaign.taskIds);
   });
 });

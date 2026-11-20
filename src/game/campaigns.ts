@@ -15,7 +15,12 @@ export type TaskCampaign = {
 };
 
 export type CampaignCatalogueIssue = {
-  code: "duplicate-campaign-id" | "duplicate-task-id" | "empty-campaign" | "duplicate-campaign-task" | "missing-task";
+  code:
+    | "duplicate-campaign-id"
+    | "duplicate-task-id"
+    | "empty-campaign"
+    | "duplicate-campaign-task"
+    | "missing-task";
   message: string;
 };
 
