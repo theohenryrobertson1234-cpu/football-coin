@@ -99,7 +99,7 @@ function Onboarding() {
       </div>
 
       {!isLast && current && StepIcon ? (
-        <main className="flex flex-1 flex-col justify-center py-10">
+        <main key={step} className="animate-onboarding-step flex flex-1 flex-col justify-center py-10">
           <div className="gold-card relative mx-auto mb-10 flex size-48 items-center justify-center rounded-[2.5rem]">
             <div className="absolute inset-5 rounded-full bg-primary/10 blur-2xl" />
             <StepIcon
@@ -205,6 +205,7 @@ function Onboarding() {
       <footer className="space-y-3">
         <button
           type="button"
+          data-game-sound="confirm"
           onClick={() => (isLast ? finish() : setStep((s) => s + 1))}
           className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em]"
         >
