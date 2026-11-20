@@ -70,15 +70,19 @@ describe("weekly campaign catalogue", () => {
       make("live", "2026-11-19T00:00:00Z", "2026-11-21T00:00:00Z"),
       make("ended", "2026-11-15T00:00:00Z", "2026-11-19T00:00:00Z"),
     ];
-    expect(campaignsAvailableAt(events, Date.parse("2026-11-20T12:00:00Z")).map((event) => event.id)).toEqual(["live"]);
+    expect(
+      campaignsAvailableAt(events, Date.parse("2026-11-20T12:00:00Z")).map((event) => event.id),
+    ).toEqual(["live"]);
   });
 
   it("rejects invalid schedule windows and bonus reward configuration", () => {
-    const invalid: TaskCampaign[] = [{
-      ...WEEKLY_CAMPAIGNS[0],
-      schedule: { startsAt: "not-a-date", endsAt: "2026-12-01T00:00:00Z" },
-      rewardPolicy: { mode: "task-claims-only", bonusEp: 10 },
-    }];
+    const invalid: TaskCampaign[] = [
+      {
+        ...WEEKLY_CAMPAIGNS[0],
+        schedule: { startsAt: "not-a-date", endsAt: "2026-12-01T00:00:00Z" },
+        rewardPolicy: { mode: "task-claims-only", bonusEp: 10 },
+      },
+    ];
     expect(validateCampaignCatalogue(invalid, DEMO_TASKS).map((issue) => issue.code)).toEqual([
       "invalid-schedule",
       "invalid-reward",

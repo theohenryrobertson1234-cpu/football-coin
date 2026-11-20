@@ -55,8 +55,18 @@ export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
     eventType: "weekly-spotlight",
     taskIds: ["daily-training-20", "daily-training-60", "weekly-training-250"],
     objectiveGroups: [
-      { id: "daily-work", title: "Daily work", taskIds: ["daily-training-20", "daily-training-60"], completion: "all" },
-      { id: "weekly-target", title: "Weekly target", taskIds: ["weekly-training-250"], completion: "all" },
+      {
+        id: "daily-work",
+        title: "Daily work",
+        taskIds: ["daily-training-20", "daily-training-60"],
+        completion: "all",
+      },
+      {
+        id: "weekly-target",
+        title: "Weekly target",
+        taskIds: ["weekly-training-250"],
+        completion: "all",
+      },
     ],
     rewardPolicy: { mode: "task-claims-only", bonusEp: 0 },
   },
@@ -64,13 +74,24 @@ export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
     id: "matchday-preparation",
     title: "Matchday Preparation",
     eyebrow: "Weekly spotlight",
-    description: "Prepare for the fixtures, explore the Match Centre and complete your club objectives.",
+    description:
+      "Prepare for the fixtures, explore the Match Centre and complete your club objectives.",
     eventLabel: "Matchday",
     eventType: "weekly-spotlight",
     taskIds: ["task-match-centre", "task-first-contract", "weekly-training-250"],
     objectiveGroups: [
-      { id: "matchday", title: "Matchday essentials", taskIds: ["task-match-centre", "task-first-contract"], completion: "all" },
-      { id: "training", title: "Keep training", taskIds: ["weekly-training-250"], completion: "all" },
+      {
+        id: "matchday",
+        title: "Matchday essentials",
+        taskIds: ["task-match-centre", "task-first-contract"],
+        completion: "all",
+      },
+      {
+        id: "training",
+        title: "Keep training",
+        taskIds: ["weekly-training-250"],
+        completion: "all",
+      },
     ],
     rewardPolicy: { mode: "task-claims-only", bonusEp: 0 },
   },
@@ -83,8 +104,18 @@ export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
     eventType: "weekly-spotlight",
     taskIds: ["task-first-touch", "daily-training-20", "weekly-training-250"],
     objectiveGroups: [
-      { id: "club-start", title: "Club foundations", taskIds: ["task-first-touch"], completion: "all" },
-      { id: "training", title: "Training commitment", taskIds: ["daily-training-20", "weekly-training-250"], completion: "all" },
+      {
+        id: "club-start",
+        title: "Club foundations",
+        taskIds: ["task-first-touch"],
+        completion: "all",
+      },
+      {
+        id: "training",
+        title: "Training commitment",
+        taskIds: ["daily-training-20", "weekly-training-250"],
+        completion: "all",
+      },
     ],
     rewardPolicy: { mode: "task-claims-only", bonusEp: 0 },
   },
@@ -108,22 +139,34 @@ export function validateCampaignCatalogue(
 
   for (const campaign of campaigns) {
     if (campaignIds.has(campaign.id)) {
-      issues.push({ code: "duplicate-campaign-id", message: `Duplicate campaign id: ${campaign.id}` });
+      issues.push({
+        code: "duplicate-campaign-id",
+        message: `Duplicate campaign id: ${campaign.id}`,
+      });
     }
     campaignIds.add(campaign.id);
 
     if (campaign.taskIds.length === 0) {
-      issues.push({ code: "empty-campaign", message: `Campaign ${campaign.id} has no objectives.` });
+      issues.push({
+        code: "empty-campaign",
+        message: `Campaign ${campaign.id} has no objectives.`,
+      });
     }
 
     const seenTaskIds = new Set<string>();
     for (const taskId of campaign.taskIds) {
       if (seenTaskIds.has(taskId)) {
-        issues.push({ code: "duplicate-campaign-task", message: `Campaign ${campaign.id} repeats task ${taskId}.` });
+        issues.push({
+          code: "duplicate-campaign-task",
+          message: `Campaign ${campaign.id} repeats task ${taskId}.`,
+        });
       }
       seenTaskIds.add(taskId);
       if (!taskIds.has(taskId)) {
-        issues.push({ code: "missing-task", message: `Campaign ${campaign.id} references unknown task ${taskId}.` });
+        issues.push({
+          code: "missing-task",
+          message: `Campaign ${campaign.id} references unknown task ${taskId}.`,
+        });
       }
     }
 
@@ -131,29 +174,48 @@ export function validateCampaignCatalogue(
       const start = Date.parse(campaign.schedule.startsAt);
       const end = Date.parse(campaign.schedule.endsAt);
       if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
-        issues.push({ code: "invalid-schedule", message: `Campaign ${campaign.id} has an invalid UTC schedule window.` });
+        issues.push({
+          code: "invalid-schedule",
+          message: `Campaign ${campaign.id} has an invalid UTC schedule window.`,
+        });
       }
     }
 
     if (campaign.rewardPolicy) {
       const { mode, bonusEp } = campaign.rewardPolicy;
-      if (!Number.isInteger(bonusEp) || bonusEp < 0 || (mode === "task-claims-only" && bonusEp !== 0)) {
-        issues.push({ code: "invalid-reward", message: `Campaign ${campaign.id} has an invalid reward policy.` });
+      if (
+        !Number.isInteger(bonusEp) ||
+        bonusEp < 0 ||
+        (mode === "task-claims-only" && bonusEp !== 0)
+      ) {
+        issues.push({
+          code: "invalid-reward",
+          message: `Campaign ${campaign.id} has an invalid reward policy.`,
+        });
       }
     }
 
     const groupIds = new Set<string>();
     for (const group of campaign.objectiveGroups ?? []) {
       if (groupIds.has(group.id)) {
-        issues.push({ code: "duplicate-group-id", message: `Campaign ${campaign.id} repeats group ${group.id}.` });
+        issues.push({
+          code: "duplicate-group-id",
+          message: `Campaign ${campaign.id} repeats group ${group.id}.`,
+        });
       }
       groupIds.add(group.id);
       if (group.taskIds.length === 0) {
-        issues.push({ code: "empty-objective-group", message: `Campaign ${campaign.id} has an empty group ${group.id}.` });
+        issues.push({
+          code: "empty-objective-group",
+          message: `Campaign ${campaign.id} has an empty group ${group.id}.`,
+        });
       }
       for (const taskId of group.taskIds) {
         if (!seenTaskIds.has(taskId)) {
-          issues.push({ code: "missing-group-task", message: `Group ${group.id} references task ${taskId} outside campaign ${campaign.id}.` });
+          issues.push({
+            code: "missing-group-task",
+            message: `Group ${group.id} references task ${taskId} outside campaign ${campaign.id}.`,
+          });
         }
       }
     }
@@ -190,7 +252,8 @@ export function campaignsAvailableAt(campaigns: TaskCampaign[], nowMs: number): 
 export function campaignForWeek(weekStartKey: string) {
   const start = Date.parse(weekStartKey + "T00:00:00Z");
   const weekNumber = Number.isFinite(start) ? Math.floor(start / 604_800_000) : 0;
-  const index = ((weekNumber % WEEKLY_CAMPAIGNS.length) + WEEKLY_CAMPAIGNS.length) % WEEKLY_CAMPAIGNS.length;
+  const index =
+    ((weekNumber % WEEKLY_CAMPAIGNS.length) + WEEKLY_CAMPAIGNS.length) % WEEKLY_CAMPAIGNS.length;
   return WEEKLY_CAMPAIGNS[index];
 }
 
