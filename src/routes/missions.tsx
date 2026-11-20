@@ -115,6 +115,7 @@ function Missions() {
               </div>
               <button
                 type="button"
+                data-game-sound="reward"
                 disabled={!complete || claimed}
                 onClick={() => claimMission(mission.id)}
                 className="gold-button flex min-h-10 min-w-28 items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold disabled:opacity-50"
