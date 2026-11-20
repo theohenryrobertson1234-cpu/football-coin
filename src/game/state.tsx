@@ -157,9 +157,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const markVisitedMatches = useCallback(() => {
-    setState((s) =>
-      s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 },
-    );
+    setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 }));
   }, []);
 
   const value: Ctx = {
