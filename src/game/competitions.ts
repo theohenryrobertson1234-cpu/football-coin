@@ -1,6 +1,11 @@
 export type CompetitionFormat = "individual" | "team" | "knockout";
 export type CompetitionStage =
-  "registration" | "qualifier" | "quarter-final" | "semi-final" | "final" | "completed";
+  | "registration"
+  | "qualifier"
+  | "quarter-final"
+  | "semi-final"
+  | "final"
+  | "completed";
 
 export type CompetitionRules = {
   minLevel: number;
@@ -57,7 +62,8 @@ export type RegistrationResult =
       ok: false;
       reason:
         | "not-open"
-        | "not-started"
+        | "registration-closed"
+        | "already-started"
         | "ended"
         | "level-too-low"
         | "full"
@@ -154,10 +160,20 @@ export function registerCompetitionPlayer(
   if (status !== "registration") {
     return {
       ok: false,
-      reason: status === "upcoming" ? "not-open" : status === "live" ? "not-started" : "ended",
+      reason:
+        status === "upcoming"
+          ? "registration-closed"
+          : status === "live"
+            ? "already-started"
+            : "ended",
     };
   }
-  if (!player.playerId.trim() || !player.displayName.trim() || !Number.isFinite(player.level)) {
+  if (
+    !player.playerId.trim() ||
+    !player.displayName.trim() ||
+    !Number.isInteger(player.level) ||
+    player.level < 1
+  ) {
     return { ok: false, reason: "invalid-player" };
   }
   if (
@@ -168,9 +184,11 @@ export function registerCompetitionPlayer(
     return { ok: false, reason: "already-registered" };
   }
   if (player.level < competition.rules.minLevel) return { ok: false, reason: "level-too-low" };
-  const participants = existingEntries.filter(
-    (entry) => entry.competitionId === competition.id,
-  ).length;
+  const participants = new Set(
+    existingEntries
+      .filter((entry) => entry.competitionId === competition.id)
+      .map((entry) => entry.playerId),
+  ).size;
   if (participants >= competition.rules.maxParticipants) return { ok: false, reason: "full" };
   const registeredAt = new Date(nowMs).toISOString();
   return {
@@ -179,7 +197,7 @@ export function registerCompetitionPlayer(
       competitionId: competition.id,
       playerId: player.playerId,
       displayName: player.displayName.trim(),
-      level: Math.floor(player.level),
+      level: player.level,
       registeredAt,
       score: 0,
       lastScoredAt: registeredAt,
@@ -187,25 +205,33 @@ export function registerCompetitionPlayer(
   };
 }
 
-/** Stable ranking: score, then earlier scoring timestamp, then player ID. */
+/** Stable ranking: best entry per player, then score, timestamp and player ID. */
 export function buildCompetitionLeaderboard(entries: CompetitionEntry[]): CompetitionEntry[] {
   const unique = new Map<string, CompetitionEntry>();
   for (const entry of entries) {
     const key = `${entry.competitionId}:${entry.playerId}`;
     const previous = unique.get(key);
+    const score = Number.isFinite(entry.score) ? Math.max(0, Math.floor(entry.score)) : 0;
+    const candidate = { ...entry, score };
+    const previousScore = previous?.score ?? -1;
+    const candidateTime = timestamp(candidate.lastScoredAt);
+    const previousTime = previous ? timestamp(previous.lastScoredAt) : Number.POSITIVE_INFINITY;
     if (
       !previous ||
-      entry.score > previous.score ||
-      (entry.score === previous.score &&
-        timestamp(entry.lastScoredAt) < timestamp(previous.lastScoredAt))
+      score > previousScore ||
+      (score === previousScore && candidateTime < previousTime)
     ) {
-      unique.set(key, entry);
+      unique.set(key, candidate);
     }
   }
+  const safeTime = (value: string) => {
+    const parsed = timestamp(value);
+    return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
+  };
   return [...unique.values()].sort(
     (a, b) =>
       b.score - a.score ||
-      timestamp(a.lastScoredAt) - timestamp(b.lastScoredAt) ||
+      safeTime(a.lastScoredAt) - safeTime(b.lastScoredAt) ||
       a.playerId.localeCompare(b.playerId),
   );
 }

@@ -104,7 +104,7 @@ function Home() {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold">Power Lab</p>
           <p className="text-[10px] text-muted-foreground">
-            Explore all 24 booster levels and their benefits
+            Explore all 18 booster levels and their benefits
           </p>
         </div>
         <ChevronRight className="size-4 text-muted-foreground" />
@@ -132,91 +132,41 @@ function Home() {
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <section className="gold-card rounded-2xl p-4">
           <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-semibold">
-              Level {lvl.level} · {lvl.rank}
-            </span>
-            <span className="tabular-nums text-muted-foreground">
-              {fmt(state.xp)}
-              {lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP
-            </span>
+            <span className="font-semibold">Level {lvl.level} · {lvl.rank}</span>
+            <span className="tabular-nums text-muted-foreground">{fmt(state.xp)}{lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP</span>
           </div>
           <Meter value={lvl.progress} className="bg-accent" label="XP progress" />
-          <p className="mt-2 text-[10px] text-muted-foreground">
-            Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.
-          </p>
+          <p className="mt-2 text-[10px] text-muted-foreground">Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.</p>
         </section>
-        <section
-          className="gold-card flex flex-col justify-center rounded-2xl px-4"
-          aria-label="Engagement points"
-        >
-          <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <Sparkles className="size-3 text-ep" /> EP
-          </span>
-          <span className="font-display text-xl font-semibold tabular-nums text-ep">
-            {fmt(state.ep)}
-          </span>
+        <section className="gold-card flex flex-col justify-center rounded-2xl px-4" aria-label="Engagement points">
+          <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="size-3 text-ep" /> EP</span>
+          <span className="font-display text-xl font-semibold tabular-nums text-ep">{fmt(state.ep)}</span>
         </section>
       </div>
 
       <section className="gold-card rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-            <Target className="size-4 text-primary" /> Starter missions
-          </h2>
-          <Link to="/missions" className="text-[10px] font-bold text-primary">
-            Mission board →
-          </Link>
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold"><Target className="size-4 text-primary" /> Starter missions</h2>
+          <Link to="/missions" className="text-[10px] font-bold text-primary">Mission board →</Link>
         </div>
         <ul className="space-y-3">
           {DEMO_MISSIONS.map((m) => {
-            const prog =
-              m.progressKey === "taps"
-                ? Math.min(state.taps, m.target)
-                : state.visitedMatches
-                  ? 1
-                  : 0;
+            const prog = m.progressKey === "taps" ? Math.min(state.taps, m.target) : state.visitedMatches ? 1 : 0;
             const claimed = state.claimedMissionIds.includes(m.id);
-            return (
-              <li key={m.id}>
-                <div className="mb-1.5 flex justify-between text-xs">
-                  <span>{m.title}</span>
-                  <span className={claimed ? "text-muted-foreground" : "text-ep"}>
-                    {claimed ? "Claimed" : "+" + m.rewardEp + " EP"}
-                  </span>
-                </div>
-                <Meter value={prog / m.target} className="bg-ep" label={m.title} />
-              </li>
-            );
+            return <li key={m.id}><div className="mb-1.5 flex justify-between text-xs"><span>{m.title}</span><span className={claimed ? "text-muted-foreground" : "text-ep"}>{claimed ? "Claimed" : "+" + m.rewardEp + " EP"}</span></div><Meter value={prog / m.target} className="bg-ep" label={m.title} /></li>;
           })}
         </ul>
       </section>
 
-      <Link
-        to="/tasks"
-        className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
-      >
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-          <ClipboardList className="size-5 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">Task centre</p>
-          <p className="text-[10px] text-muted-foreground">
-            Complete club objectives and collect EP rewards
-          </p>
-        </div>
+      <Link to="/tasks" className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]">
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><ClipboardList className="size-5 text-primary" /></div>
+        <div className="min-w-0 flex-1"><p className="text-sm font-bold">Task centre</p><p className="text-[10px] text-muted-foreground">Complete club objectives and collect EP rewards</p></div>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
 
       <Link to="/compete" className="surface flex items-center gap-3 rounded-2xl p-4">
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-          <CalendarClock className="size-5 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">{DEMO_EVENT.title}</p>
-          <p className="text-xs text-muted-foreground">
-            {DEMO_EVENT.subtitle} · ends in {DEMO_EVENT.endsInHours}h
-          </p>
-        </div>
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><CalendarClock className="size-5 text-primary" /></div>
+        <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{DEMO_EVENT.title}</p><p className="text-xs text-muted-foreground">{DEMO_EVENT.subtitle} · ends in {DEMO_EVENT.endsInHours}h</p></div>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
     </div>

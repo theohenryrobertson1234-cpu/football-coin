@@ -117,6 +117,41 @@ describe("competition engine", () => {
     ).toEqual({ ok: false, reason: "full" });
   });
 
+  it("reports registration closure and event start accurately", () => {
+    expect(
+      registerCompetitionPlayer(
+        competition,
+        [],
+        { playerId: "p1", displayName: "Player One", level: 2 },
+        Date.parse("2026-11-21T12:00:00Z"),
+      ),
+    ).toEqual({ ok: false, reason: "registration-closed" });
+    expect(
+      registerCompetitionPlayer(
+        competition,
+        [],
+        { playerId: "p1", displayName: "Player One", level: 2 },
+        Date.parse("2026-11-22T12:00:00Z"),
+      ),
+    ).toEqual({ ok: false, reason: "already-started" });
+  });
+
+  it("counts unique entrants for capacity even if stale duplicate rows exist", () => {
+    const duplicates = [
+      entry("p1", 0, "2026-11-20T10:00:00Z"),
+      entry("p1", 5, "2026-11-20T11:00:00Z"),
+      entry("p2", 0, "2026-11-20T10:00:00Z"),
+    ];
+    expect(
+      registerCompetitionPlayer(
+        competition,
+        duplicates,
+        { playerId: "p3", displayName: "Player Three", level: 2 },
+        Date.parse("2026-11-20T09:00:00Z"),
+      ),
+    ).toMatchObject({ ok: true });
+  });
+
   it("ranks by score then timestamp then stable player ID", () => {
     const ranked = buildCompetitionLeaderboard([
       entry("z", 100, "2026-11-20T10:00:00Z"),
@@ -125,6 +160,15 @@ describe("competition engine", () => {
       entry("c", 80, "2026-11-20T08:00:00Z"),
     ]);
     expect(ranked.map((item) => item.playerId)).toEqual(["a", "b", "z", "c"]);
+  });
+
+  it("normalizes unsafe scores and still returns a deterministic leaderboard", () => {
+    const ranked = buildCompetitionLeaderboard([
+      entry("a", Number.NaN, "invalid-date"),
+      entry("b", -4, "2026-11-20T10:00:00Z"),
+    ]);
+    expect(ranked.map((item) => item.score)).toEqual([0, 0]);
+    expect(ranked.map((item) => item.playerId)).toEqual(["b", "a"]);
   });
 
   it("deduplicates entries and selects only the requested qualifiers", () => {
