@@ -5,6 +5,7 @@ import {
   BatteryCharging,
   Clock3,
   Coins,
+  ChevronRight,
   CreditCard,
   Link2,
   Gauge,
@@ -225,11 +226,15 @@ function Boosters() {
                 <span className="font-display text-lg font-bold uppercase">{item.name}</span>
                 {rankIndex === index ? (
                   <Sparkles className="size-4 text-primary" />
+                ) : index === 0 ? (
+                  <ChevronRight className="size-4 text-muted-foreground" />
                 ) : (
                   <Lock className="size-3.5 text-muted-foreground" />
                 )}
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground">Levels I · II · III</p>
+              <p className="mt-1 text-[10px] text-muted-foreground">
+                {index === 0 ? "Entry tier · levels I–III" : "Locked until previous rank · preview"}
+              </p>
             </button>
           ))}
         </div>
