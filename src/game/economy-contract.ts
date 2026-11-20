@@ -168,8 +168,8 @@ export function isTapReceipt(value: unknown): value is TapReceipt {
     value["idempotencyKey"].length > 0 &&
     typeof value["ledgerEntryId"] === "string" &&
     value["ledgerEntryId"].length > 0 &&
-    isNonNegativeInteger(value["awarded"].fc) &&
-    isNonNegativeInteger(value["awarded"].xp) &&
+    isNonNegativeInteger(value["awarded"]["fc"]) &&
+    isNonNegativeInteger(value["awarded"]["xp"]) &&
     isServerWalletSnapshot(value["wallet"]) &&
     isTimestamp(value["serverTime"])
   );
