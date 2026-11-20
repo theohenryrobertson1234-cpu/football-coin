@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
 import { useGame } from "@/game/state";
@@ -13,6 +13,14 @@ export function Football() {
   const [pops, setPops] = useState<Pop[]>([]);
   const [pressed, setPressed] = useState(false);
   const idRef = useRef(0);
+  const popTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const timers = popTimers.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
   const empty = state.energy < GAME_CONFIG.energy.costPerTap;
 
   const fire = (x: number, y: number) => {
@@ -21,7 +29,11 @@ export function Football() {
     if (navigator.vibrate) navigator.vibrate(8);
     const id = ++idRef.current;
     setPops((p) => [...p.slice(-8), { id, x, y }]);
-    setTimeout(() => setPops((p) => p.filter((i) => i.id !== id)), 900);
+    const timer = setTimeout(() => {
+      popTimers.current.delete(timer);
+      setPops((p) => p.filter((item) => item.id !== id));
+    }, 900);
+    popTimers.current.add(timer);
   };
 
   const onActivate = (e: MouseEvent<HTMLButtonElement>) => {
@@ -48,6 +60,8 @@ export function Football() {
         onClick={onActivate}
         onPointerUp={() => setPressed(false)}
         onPointerLeave={() => setPressed(false)}
+        onPointerCancel={() => setPressed(false)}
+        onLostPointerCapture={() => setPressed(false)}
         className="relative size-[82%] touch-manipulation select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         <span className={`block size-full ${empty ? "" : "animate-ball-idle"}`}>
