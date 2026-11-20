@@ -2,12 +2,14 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
 import { useGame } from "@/game/state";
+import { BALL_SKINS } from "@/game/ballSkins";
 
 type Pop = { id: number; x: number; y: number };
 const SPARKS = 6;
 
 export function Football() {
   const { tap, state, settings } = useGame();
+  const skin = BALL_SKINS.find((item) => item.id === state.equippedBallSkin) ?? BALL_SKINS[0];
   const [pops, setPops] = useState<Pop[]>([]);
   const [pressed, setPressed] = useState(false);
   const idRef = useRef(0);
@@ -49,7 +51,7 @@ export function Football() {
           <span
             className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""}`}
           >
-            <BallSvg />
+            <BallSvg base={skin.base} panel={skin.panel} accent={skin.accent} />
           </span>
         </span>
         {pops.map((p) => (
@@ -70,7 +72,7 @@ export function Football() {
 }
 
 /** Original stylised football: panel pattern + spherical shading. No external assets. */
-function BallSvg() {
+function BallSvg({ base, panel, accent }: { base: string; panel: string; accent: string }) {
   // pentagon helper
   const pent = (cx: number, cy: number, r: number, rot = -90) =>
     Array.from({ length: 5 }, (_, i) => {
@@ -85,13 +87,13 @@ function BallSvg() {
     <svg viewBox="0 0 200 200" className="size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.6)]" aria-hidden>
       <defs>
         <radialGradient id="leather" cx="38%" cy="32%" r="75%">
-          <stop offset="0%" stopColor="#FBF7EC" />
-          <stop offset="55%" stopColor="#D9D4C8" />
-          <stop offset="100%" stopColor="#6E6A62" />
+          <stop offset="0%" stopColor={base} />
+          <stop offset="55%" stopColor={base} />
+          <stop offset="100%" stopColor={panel} />
         </radialGradient>
         <radialGradient id="panel" cx="38%" cy="32%" r="80%">
-          <stop offset="0%" stopColor="#2A2C31" />
-          <stop offset="100%" stopColor="#0A0B0D" />
+          <stop offset="0%" stopColor={panel} />
+          <stop offset="100%" stopColor={panel} />
         </radialGradient>
         <radialGradient id="shade" cx="35%" cy="28%" r="80%">
           <stop offset="0%" stopColor="#fff" stopOpacity=".55" />
@@ -100,8 +102,8 @@ function BallSvg() {
           <stop offset="100%" stopColor="#000" stopOpacity=".65" />
         </radialGradient>
         <linearGradient id="rim" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#F1D98B" stopOpacity=".9" />
-          <stop offset="40%" stopColor="#C7A34D" stopOpacity="0" />
+          <stop offset="0%" stopColor={accent} stopOpacity=".9" />
+          <stop offset="40%" stopColor={accent} stopOpacity="0" />
         </linearGradient>
         <clipPath id="ball"><circle cx="100" cy="100" r="92" /></clipPath>
       </defs>
