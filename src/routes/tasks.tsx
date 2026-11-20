@@ -272,6 +272,7 @@ function Tasks() {
           <button
             key={item}
             type="button"
+            aria-pressed={filter === item}
             onClick={() => setFilter(item)}
             className={
               "rounded-lg py-2 text-[9px] font-bold transition-colors " +
