@@ -50,6 +50,7 @@ export function secondsToFull(
   if (missing <= 0) return 0;
   const elapsed = Number.isFinite(lastTs) ? Math.max(0, now - lastTs!) : 0;
   const progressInInterval = elapsed % cfg.regenIntervalMs;
-  const remainingMs = missing * (cfg.regenIntervalMs / cfg.regenAmount) - progressInInterval;
+  const ticksNeeded = Math.ceil(missing / cfg.regenAmount);
+  const remainingMs = ticksNeeded * cfg.regenIntervalMs - progressInInterval;
   return Math.max(0, Math.ceil(remainingMs / 1000));
 }
