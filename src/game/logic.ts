@@ -9,11 +9,20 @@ export function regenerate(
   now: number,
   cfg: EnergyCfg = GAME_CONFIG.energy,
 ) {
-  if (energy >= cfg.max) return { energy: cfg.max, lastTs: now };
-  const ticks = Math.floor((now - lastTs) / cfg.regenIntervalMs);
-  if (ticks <= 0) return { energy, lastTs };
-  const next = Math.min(cfg.max, energy + ticks * cfg.regenAmount);
-  return { energy: next, lastTs: next >= cfg.max ? now : lastTs + ticks * cfg.regenIntervalMs };
+  const safeNow = Number.isFinite(now) ? now : Date.now();
+  const safeEnergy = Number.isFinite(energy) ? Math.max(0, Math.min(cfg.max, energy)) : 0;
+  const safeLastTs = Number.isFinite(lastTs) ? lastTs : safeNow;
+  if (safeEnergy >= cfg.max) return { energy: cfg.max, lastTs: safeNow };
+  // A device clock moved backwards. Rebase the timer so regeneration does not freeze
+  // until the old future timestamp is reached.
+  if (safeNow < safeLastTs) return { energy: safeEnergy, lastTs: safeNow };
+  const ticks = Math.floor((safeNow - safeLastTs) / cfg.regenIntervalMs);
+  if (ticks <= 0) return { energy: safeEnergy, lastTs: safeLastTs };
+  const next = Math.min(cfg.max, safeEnergy + ticks * cfg.regenAmount);
+  return {
+    energy: next,
+    lastTs: next >= cfg.max ? safeNow : safeLastTs + ticks * cfg.regenIntervalMs,
+  };
 }
 
 export function canTap(energy: number, cost: number = GAME_CONFIG.energy.costPerTap) {
