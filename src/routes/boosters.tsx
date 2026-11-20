@@ -255,10 +255,10 @@ function Boosters() {
             ))}
           </div>
         </div>
-        <div className="space-y-3 p-4">
+        <div key={selected} className="space-y-3 p-4 animate-booster-reveal">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold">{selected}</span>
-            <span className="text-[10px] text-primary">Balanced booster profile</span>
+            <span className="inline-flex items-center gap-1 text-[10px] text-primary"><Sparkles className="size-3" /> Balanced profile</span>
           </div>
           {EFFECTS.map((effect) => {
             const Icon = effect.icon;
