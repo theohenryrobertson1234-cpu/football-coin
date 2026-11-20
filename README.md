@@ -4,10 +4,10 @@ Create a new project named Football Coin. Build Stage 1 of a premium, mobile-fir
 
 PRODUCT RULES
 - Three independent point systems: FC (Football Coin, core accumulated game balance, earned primarily from tapping; never spend it on ordinary activities and do not imply guaranteed future token conversion), XP (progression only: levels/ranks/achievements), EP (Engagement Points, separate non-cash, non-transferable activity points for optional predictions, missions and events).
-- Energy is a gameplay meter, not currency. Proposed beginner cap 500; consume 1 energy per tap; use a configurable slow regeneration prototype value (e.g. 1 energy per 5 seconds) clearly isolated in mock config, not hardcoded across components. Backend will eventually authoritatively calculate energy and rewards.
-- Do not connect or provision a database yet. Do not implement real payments, cash withdrawals, token conversion, cash-prize competitions, live scores or unverified player data. Use clearly labelled demo/mock data only.
+- Energy is a gameplay meter, not currency. Current prototype baseline is 120 maximum energy, one energy per tap and one energy regenerated every 90 seconds. These are testable balance targets; the backend must authoritatively calculate energy and rewards.
+- The cloud database is currently disabled. Do not add migrations or provision a database directly in this repository; database schema and security policies must be handled through the approved Lovable workflow after explicit project approval. Do not implement real payments, cash withdrawals, token conversion or cash-prize competitions until their backend and compliance requirements are approved.
 - Do not use real player likenesses, club crests, league logos, FIFA/UEFA marks or unlicensed photographs. Use original football-inspired visuals and generic fan identities.
-- Make all demo balances and tap interactions clearly frontend prototype state, architected for later Supabase integration. Never suggest frontend state is secure or authoritative.
+- All demo balances and tap interactions are frontend prototype state and are not secure or authoritative. The typed economy contract in src/game/economy-contract.ts is a future service boundary only; no database or network gateway is connected.
 
 VISUAL DESIGN
 - Premium black/graphite and refined metallic gold. Example palette: near-black #08090B, elevated graphite #15171B, gold #C7A34D, champagne #F1D98B, muted text #A6A8AE. Use restrained highlights, polished typography, subtle depth, excellent spacing, premium football-game quality. Avoid gaudy gradients, clutter and generic admin-dashboard appearance.
@@ -54,7 +54,7 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
-## Development
+## Current gameplay baseline\n\n- Six player ranks and six booster ranks: Rookie, Amateur, Professional, Elite, Champion and Legendary. Each booster rank has I, II and III sublevels (18 total).\n- FC is a virtual in-game balance, not a cash or cryptocurrency promise. XP is progression-only and EP is a separate engagement balance.\n- Free-play energy: 120 maximum, 1 energy per tap, 1 energy regenerated every 90 seconds, and 1 FC per successful tap. Passive offline mining is reserved for server-verified booster effects and is not enabled for free play.\n- Competition registration and leaderboards are local preview functionality with fictional sample entries; they are not global or persistent.\n\n## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 

@@ -2,6 +2,19 @@
  * PROTOTYPE MOCK CONFIG — every gameplay number lives here.
  * Frontend values are NOT authoritative; the backend will calculate energy and rewards.
  */
+export const BOOSTER_RANKS = [
+  { id: "rookie", name: "Rookie", tone: "from-stone-400/20 to-transparent", summary: "Your entry into the power system." },
+  { id: "amateur", name: "Amateur", tone: "from-sky-400/20 to-transparent", summary: "A stronger all-round gameplay boost." },
+  { id: "professional", name: "Professional", tone: "from-emerald-400/20 to-transparent", summary: "Faster progress across core systems." },
+  { id: "elite", name: "Elite", tone: "from-violet-400/20 to-transparent", summary: "A high-performance advantage." },
+  { id: "champion", name: "Champion", tone: "from-orange-400/20 to-transparent", summary: "A major upgrade for committed players." },
+  { id: "legendary", name: "Legendary", tone: "from-amber-300/25 to-transparent", summary: "The highest prestige tier." },
+] as const;
+
+export type BoosterRankId = (typeof BOOSTER_RANKS)[number]["id"];
+export type BoosterRankName = (typeof BOOSTER_RANKS)[number]["name"];
+export const BOOSTER_SUBLEVELS = ["I", "II", "III"] as const;
+
 export const GAME_CONFIG = {
   // Deliberately constrained free-play baseline: boosters improve capacity, recharge,
   // tap yield and offline mining. These values are balance targets, not cash promises.
@@ -13,12 +26,12 @@ export const GAME_CONFIG = {
     xpPerTapMilestone: 1,
   },
   levels: [
-    { level: 1, rank: "Rookie", xp: 0 },
-    { level: 2, rank: "Amateur", xp: 600 },
-    { level: 3, rank: "Professional", xp: 1800 },
-    { level: 4, rank: "Elite", xp: 4200 },
-    { level: 5, rank: "Champion", xp: 9000 },
-    { level: 6, rank: "Legendary", xp: 18000 },
+    { level: 1, rank: BOOSTER_RANKS[0].name, xp: 0 },
+    { level: 2, rank: BOOSTER_RANKS[1].name, xp: 600 },
+    { level: 3, rank: BOOSTER_RANKS[2].name, xp: 1800 },
+    { level: 4, rank: BOOSTER_RANKS[3].name, xp: 4200 },
+    { level: 5, rank: BOOSTER_RANKS[4].name, xp: 9000 },
+    { level: 6, rank: BOOSTER_RANKS[5].name, xp: 18000 },
   ],
   demoStart: { fc: 12480, xp: 240, ep: 35 },
 } as const;

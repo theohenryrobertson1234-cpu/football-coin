@@ -16,39 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { DemoBadge, PageTitle } from "@/components/game/ui";
-
-const RANKS = [
-  {
-    name: "Rookie",
-    tone: "from-stone-400/20 to-transparent",
-    summary: "Your entry into the power system.",
-  },
-  {
-    name: "Amateur",
-    tone: "from-sky-400/20 to-transparent",
-    summary: "A stronger all-round gameplay boost.",
-  },
-  {
-    name: "Professional",
-    tone: "from-emerald-400/20 to-transparent",
-    summary: "Faster progress across core systems.",
-  },
-  {
-    name: "Elite",
-    tone: "from-violet-400/20 to-transparent",
-    summary: "A high-performance advantage.",
-  },
-  {
-    name: "Champion",
-    tone: "from-orange-400/20 to-transparent",
-    summary: "A major upgrade for committed players.",
-  },
-  {
-    name: "Legendary",
-    tone: "from-amber-300/25 to-transparent",
-    summary: "The highest prestige tier.",
-  },
-] as const;
+import { BOOSTER_RANKS as RANKS, BOOSTER_SUBLEVELS } from "@/game/config";
 
 const EFFECTS = [
   {
@@ -101,7 +69,7 @@ function Boosters() {
   const [level, setLevel] = useState(1);
   const rank = RANKS[rankIndex]!;
   const selected = useMemo(
-    () => rank.name + " " + ["I", "II", "III"][level - 1],
+    () => rank.name + " " + BOOSTER_SUBLEVELS[level - 1],
     [rank.name, level],
   );
 
@@ -282,7 +250,7 @@ function Boosters() {
                     : "border-border bg-background/50 text-muted-foreground")
                 }
               >
-                Level {["I", "II", "III"][n - 1]}
+                Level {BOOSTER_SUBLEVELS[n - 1]}
               </button>
             ))}
           </div>
