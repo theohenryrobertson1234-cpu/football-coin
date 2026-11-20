@@ -137,6 +137,7 @@ function Matches() {
                   key={o}
                   type="button"
                   data-game-sound="confirm"
+                  aria-pressed={picks[f.id] === o}
                   onClick={() => choose(f.id, o)}
                   className={`gold-button min-h-10 rounded-lg px-2 text-xs font-bold ${picks[f.id] === o ? "ring-2 ring-primary" : "opacity-75"}`}
                 >
