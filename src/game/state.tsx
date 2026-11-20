@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { GAME_CONFIG } from "./config";
 import { canTap, regenerate } from "./logic";
 
@@ -8,7 +16,14 @@ import { canTap, regenerate } from "./logic";
  */
 export type Balances = { fc: number; xp: number; ep: number };
 export type Settings = { sound: boolean; reducedMotion: boolean };
-export type GameState = Balances & { energy: number; lastRegenTs: number; taps: number; visitedMatches: boolean; unlockedBallSkins: string[]; equippedBallSkin: string };
+export type GameState = Balances & {
+  energy: number;
+  lastRegenTs: number;
+  taps: number;
+  visitedMatches: boolean;
+  unlockedBallSkins: string[];
+  equippedBallSkin: string;
+};
 
 type Ctx = {
   state: GameState;
@@ -24,7 +39,15 @@ type Ctx = {
 
 const KEY = "fc-prototype-v1";
 const SKEY = "fc-prototype-settings-v2";
-const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false, unlockedBallSkins: ["classic-gold"], equippedBallSkin: "classic-gold" });
+const fresh = (): GameState => ({
+  ...GAME_CONFIG.demoStart,
+  energy: GAME_CONFIG.energy.max,
+  lastRegenTs: Date.now(),
+  taps: 0,
+  visitedMatches: false,
+  unlockedBallSkins: ["classic-gold"],
+  equippedBallSkin: "classic-gold",
+});
 
 // Older prototype saves may predate newer fields. Normalize them before the UI
 // reads them so a stale or partially-corrupted save cannot break the collection.
@@ -37,9 +60,10 @@ function normalizeState(value: unknown): GameState {
   const unlocked = Array.isArray(raw.unlockedBallSkins)
     ? raw.unlockedBallSkins.filter((id): id is string => typeof id === "string")
     : defaults.unlockedBallSkins;
-  const equipped = typeof raw.equippedBallSkin === "string" && unlocked.includes(raw.equippedBallSkin)
-    ? raw.equippedBallSkin
-    : (unlocked[0] ?? "classic-gold");
+  const equipped =
+    typeof raw.equippedBallSkin === "string" && unlocked.includes(raw.equippedBallSkin)
+      ? raw.equippedBallSkin
+      : (unlocked[0] ?? "classic-gold");
   return {
     fc: finite(raw.fc, defaults.fc),
     xp: finite(raw.xp, defaults.xp),
@@ -58,7 +82,8 @@ function normalizeSettings(value: unknown, fallback: Settings): Settings {
   const raw = value as Partial<Settings>;
   return {
     sound: typeof raw.sound === "boolean" ? raw.sound : fallback.sound,
-    reducedMotion: typeof raw.reducedMotion === "boolean" ? raw.reducedMotion : fallback.reducedMotion,
+    reducedMotion:
+      typeof raw.reducedMotion === "boolean" ? raw.reducedMotion : fallback.reducedMotion,
   };
 }
 
@@ -79,12 +104,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const legacy = localStorage.getItem("fc-prototype-settings-v1");
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const oldReducedMotion = legacy ? JSON.parse(legacy).reducedMotion : undefined;
-      setS(normalizeSettings(sr ? JSON.parse(sr) : null, { sound: true, reducedMotion: oldReducedMotion ?? prefersReduced }));
-    } catch { /* corrupted demo state: keep defaults */ }
+      setS(
+        normalizeSettings(sr ? JSON.parse(sr) : null, {
+          sound: true,
+          reducedMotion: oldReducedMotion ?? prefersReduced,
+        }),
+      );
+    } catch {
+      /* corrupted demo state: keep defaults */
+    }
     setReady(true);
   }, []);
 
-  useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(state)); }, [state, ready]);
+  useEffect(() => {
+    if (ready) localStorage.setItem(KEY, JSON.stringify(state));
+  }, [state, ready]);
   useEffect(() => {
     if (!ready) return;
     localStorage.setItem(SKEY, JSON.stringify(settings));
@@ -95,7 +129,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const id = setInterval(() => {
       setState((s) => {
         const r = regenerate(s.energy, s.lastRegenTs, Date.now());
-        return r.energy === s.energy && r.lastTs === s.lastRegenTs ? s : { ...s, energy: r.energy, lastRegenTs: r.lastTs };
+        return r.energy === s.energy && r.lastTs === s.lastRegenTs
+          ? s
+          : { ...s, energy: r.energy, lastRegenTs: r.lastTs };
       });
     }, 1000);
     return () => clearInterval(id);
@@ -121,15 +157,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: Ctx = {
-    state, settings, ready, tap,
+    state,
+    settings,
+    ready,
+    tap,
     awardXp: (amount) => {
       if (!Number.isFinite(amount) || amount <= 0) return;
       setState((s) => ({ ...s, xp: s.xp + Math.floor(amount) }));
     },
-    equipBallSkin: (skinId) => setState((s) => s.unlockedBallSkins.includes(skinId) ? { ...s, equippedBallSkin: skinId } : s),
+    equipBallSkin: (skinId) =>
+      setState((s) =>
+        s.unlockedBallSkins.includes(skinId) ? { ...s, equippedBallSkin: skinId } : s,
+      ),
     setSettings: (p) => setS((s) => ({ ...s, ...p })),
     // First-time discovery reward. The persistent flag prevents repeat farming on re-entry.
-    markVisitedMatches: () => setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 })),
+    markVisitedMatches: () =>
+      setState((s) => (s.visitedMatches ? s : { ...s, visitedMatches: true, xp: s.xp + 5 })),
     resetDemo: () => setState(fresh()),
   };
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

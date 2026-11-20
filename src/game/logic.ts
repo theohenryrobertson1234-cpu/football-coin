@@ -3,7 +3,12 @@ import { GAME_CONFIG } from "./config";
 export type EnergyCfg = { max: number; regenAmount: number; regenIntervalMs: number };
 
 /** Apply regeneration since lastTs. Returns new energy and adjusted timestamp (keeps partial progress). */
-export function regenerate(energy: number, lastTs: number, now: number, cfg: EnergyCfg = GAME_CONFIG.energy) {
+export function regenerate(
+  energy: number,
+  lastTs: number,
+  now: number,
+  cfg: EnergyCfg = GAME_CONFIG.energy,
+) {
   if (energy >= cfg.max) return { energy: cfg.max, lastTs: now };
   const ticks = Math.floor((now - lastTs) / cfg.regenIntervalMs);
   if (ticks <= 0) return { energy, lastTs };

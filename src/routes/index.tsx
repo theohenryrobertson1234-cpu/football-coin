@@ -11,7 +11,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Football Coin — Tap to Play" },
-      { name: "description", content: "Tap the football, earn FC, level up. A premium football tap game prototype." },
+      {
+        name: "description",
+        content: "Tap the football, earn FC, level up. A premium football tap game prototype.",
+      },
       { property: "og:title", content: "Football Coin — Tap to Play" },
       { property: "og:description", content: "Tap the football, earn FC, level up." },
       { property: "og:type", content: "website" },
@@ -22,7 +25,8 @@ export const Route = createFileRoute("/")({
 });
 
 function fmtTime(s: number) {
-  const m = Math.floor(s / 60), h = Math.floor(m / 60);
+  const m = Math.floor(s / 60),
+    h = Math.floor(m / 60);
   return h ? `${h}h ${m % 60}m` : m ? `${m}m ${s % 60}s` : `${s}s`;
 }
 
@@ -33,8 +37,11 @@ function Home() {
     if (!ready) return;
     try {
       const onboarding = localStorage.getItem("fc-onboarding-v1");
-      if (!onboarding || !JSON.parse(onboarding).completed) void navigate({ to: "/welcome", replace: true });
-    } catch { void navigate({ to: "/welcome", replace: true }); }
+      if (!onboarding || !JSON.parse(onboarding).completed)
+        void navigate({ to: "/welcome", replace: true });
+    } catch {
+      void navigate({ to: "/welcome", replace: true });
+    }
   }, [ready, navigate]);
   const lvl = levelFor(state.xp);
   const { max } = GAME_CONFIG.energy;
@@ -45,71 +52,124 @@ function Home() {
     <div className="gold-world flex flex-col gap-4">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="gold-icon flex size-9 items-center justify-center rounded-xl"><Hexagon className="size-4 text-primary-foreground" strokeWidth={2.4} /></div>
-          <span className="font-display text-lg font-bold uppercase tracking-wider">Football <span className="text-gold">Coin</span></span>
+          <div className="gold-icon flex size-9 items-center justify-center rounded-xl">
+            <Hexagon className="size-4 text-primary-foreground" strokeWidth={2.4} />
+          </div>
+          <span className="font-display text-lg font-bold uppercase tracking-wider">
+            Football <span className="text-gold">Coin</span>
+          </span>
         </div>
-        <Link to="/profile" className="surface flex items-center gap-2 rounded-full py-1 pl-1 pr-3" aria-label="Open profile">
-          <span className="flex size-7 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-primary">{lvl.level}</span>
+        <Link
+          to="/profile"
+          className="surface flex items-center gap-2 rounded-full py-1 pl-1 pr-3"
+          aria-label="Open profile"
+        >
+          <span className="flex size-7 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-primary">
+            {lvl.level}
+          </span>
           <span className="text-xs font-semibold">{lvl.rank}</span>
         </Link>
       </header>
 
       <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">Club Assets · FC Balance</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">
+          Club Assets · FC Balance
+        </p>
         <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums drop-shadow-[0_0_18px_oklch(0.8_0.14_86_/_0.35)]">
           {ready ? fmt(state.fc) : <Loader2 className="mx-auto size-8 animate-spin text-primary" />}
         </p>
-        <p className="mt-1 text-[10px] text-muted-foreground">Prototype balance · stored on this device only</p>
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          Prototype balance · stored on this device only
+        </p>
       </section>
 
       <Football />
 
-      <Link to="/boosters" className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]">
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><Zap className="size-5 text-primary" /></div>
+      <Link
+        to="/boosters"
+        className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
+      >
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
+          <Zap className="size-5 text-primary" />
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold">Power Lab</p>
-          <p className="text-[10px] text-muted-foreground">Explore all 24 booster levels and their benefits</p>
+          <p className="text-[10px] text-muted-foreground">
+            Explore all 24 booster levels and their benefits
+          </p>
         </div>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
 
       <section className="gold-card rounded-2xl p-4">
         <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="flex items-center gap-1.5 font-semibold"><Zap className="size-4 text-energy" fill="currentColor" /> Energy</span>
-          <span className="tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{state.energy}</span> / {max}</span>
+          <span className="flex items-center gap-1.5 font-semibold">
+            <Zap className="size-4 text-energy" fill="currentColor" /> Energy
+          </span>
+          <span className="tabular-nums text-muted-foreground">
+            <span className="font-semibold text-foreground">{state.energy}</span> / {max}
+          </span>
         </div>
         <Meter value={state.energy / max} label="Energy" />
         <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
-          {empty ? `Out of energy — recharging +1 every ${regenSecs}s.` : state.energy >= max ? "Fully charged" : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy))}`}
+          {empty
+            ? `Out of energy — recharging +1 every ${regenSecs}s.`
+            : state.energy >= max
+              ? "Fully charged"
+              : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy))}`}
         </p>
       </section>
 
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <section className="gold-card rounded-2xl p-4">
           <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-semibold">Level {lvl.level} · {lvl.rank}</span>
-            <span className="tabular-nums text-muted-foreground">{fmt(state.xp)}{lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP</span>
+            <span className="font-semibold">
+              Level {lvl.level} · {lvl.rank}
+            </span>
+            <span className="tabular-nums text-muted-foreground">
+              {fmt(state.xp)}
+              {lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP
+            </span>
           </div>
           <Meter value={lvl.progress} className="bg-accent" label="XP progress" />
-          <p className="mt-2 text-[10px] text-muted-foreground">Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.</p>
+          <p className="mt-2 text-[10px] text-muted-foreground">
+            Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.
+          </p>
         </section>
-        <section className="gold-card flex flex-col justify-center rounded-2xl px-4" aria-label="Engagement points">
-          <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="size-3 text-ep" /> EP</span>
-          <span className="font-display text-xl font-semibold tabular-nums text-ep">{fmt(state.ep)}</span>
+        <section
+          className="gold-card flex flex-col justify-center rounded-2xl px-4"
+          aria-label="Engagement points"
+        >
+          <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <Sparkles className="size-3 text-ep" /> EP
+          </span>
+          <span className="font-display text-xl font-semibold tabular-nums text-ep">
+            {fmt(state.ep)}
+          </span>
         </section>
       </div>
 
       <section className="gold-card rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold"><Target className="size-4 text-primary" /> Daily missions</h2>
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+            <Target className="size-4 text-primary" /> Daily missions
+          </h2>
           <DemoBadge />
         </div>
         <ul className="space-y-3">
           {DEMO_MISSIONS.map((m) => {
-            const prog = m.progressKey === "taps" ? Math.min(state.taps, m.target) : state.visitedMatches ? 1 : 0;
+            const prog =
+              m.progressKey === "taps"
+                ? Math.min(state.taps, m.target)
+                : state.visitedMatches
+                  ? 1
+                  : 0;
             return (
               <li key={m.id}>
-                <div className="mb-1.5 flex justify-between text-xs"><span>{m.title}</span><span className="text-ep">+{m.rewardEp} EP</span></div>
+                <div className="mb-1.5 flex justify-between text-xs">
+                  <span>{m.title}</span>
+                  <span className="text-ep">+{m.rewardEp} EP</span>
+                </div>
                 <Meter value={prog / m.target} className="bg-ep" label={m.title} />
               </li>
             );
@@ -118,10 +178,14 @@ function Home() {
       </section>
 
       <Link to="/compete" className="surface flex items-center gap-3 rounded-2xl p-4">
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><CalendarClock className="size-5 text-primary" /></div>
+        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
+          <CalendarClock className="size-5 text-primary" />
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{DEMO_EVENT.title}</p>
-          <p className="text-xs text-muted-foreground">{DEMO_EVENT.subtitle} · ends in {DEMO_EVENT.endsInHours}h</p>
+          <p className="text-xs text-muted-foreground">
+            {DEMO_EVENT.subtitle} · ends in {DEMO_EVENT.endsInHours}h
+          </p>
         </div>
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>

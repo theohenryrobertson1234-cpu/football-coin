@@ -17,26 +17,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isIntro = pathname === "/welcome" || pathname === "/onboarding";
   return (
     <div className="gold-world mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <main key={pathname} className={`animate-page-in flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}>
+      <main
+        key={pathname}
+        className={`animate-page-in flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}
+      >
         {children}
       </main>
-      {!isIntro && <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        <ul className="gold-nav grid grid-cols-7 rounded-2xl px-1 py-1.5">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <Link
-                to={to}
-                activeOptions={{ exact: true }}
-                className="group flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[9px] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary"
-              >
-                <Icon className="size-5 transition-transform group-data-[status=active]:-translate-y-0.5" strokeWidth={1.8} />
-                <span>{label}</span>
-                <span className="h-0.5 w-4 rounded-full bg-transparent group-data-[status=active]:bg-primary" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>}
+      {!isIntro && (
+        <nav
+          aria-label="Primary"
+          className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+        >
+          <ul className="gold-nav grid grid-cols-7 rounded-2xl px-1 py-1.5">
+            {NAV.map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  activeOptions={{ exact: true }}
+                  className="group flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[9px] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary"
+                >
+                  <Icon
+                    className="size-5 transition-transform group-data-[status=active]:-translate-y-0.5"
+                    strokeWidth={1.8}
+                  />
+                  <span>{label}</span>
+                  <span className="h-0.5 w-4 rounded-full bg-transparent group-data-[status=active]:bg-primary" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }

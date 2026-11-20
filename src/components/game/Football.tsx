@@ -35,10 +35,15 @@ export function Football() {
   return (
     <div className="relative mx-auto flex aspect-square w-full max-w-[300px] items-center justify-center">
       <div aria-hidden className="absolute inset-[12%] rounded-full bg-primary/10 blur-3xl" />
-      <div aria-hidden className="animate-shadow-idle absolute bottom-[4%] h-5 w-1/2 rounded-full bg-background blur-md" />
+      <div
+        aria-hidden
+        className="animate-shadow-idle absolute bottom-[4%] h-5 w-1/2 rounded-full bg-background blur-md"
+      />
       <button
         type="button"
-        aria-label={empty ? "Out of energy" : `Tap the football to earn ${GAME_CONFIG.rewards.fcPerTap} FC`}
+        aria-label={
+          empty ? "Out of energy" : `Tap the football to earn ${GAME_CONFIG.rewards.fcPerTap} FC`
+        }
         aria-disabled={empty}
         onPointerDown={onPointerDown}
         onClick={onActivate}
@@ -54,15 +59,29 @@ export function Football() {
           </span>
         </span>
         {pops.map((p) => (
-          <span key={p.id} aria-hidden className="pointer-events-none absolute" style={{ left: p.x, top: p.y }}>
-            <span className="animate-float-up font-display text-gold absolute left-0 top-0 text-2xl font-bold">+{GAME_CONFIG.rewards.fcPerTap}</span>
-            {!settings.reducedMotion && Array.from({ length: SPARKS }).map((_, i) => {
-              const a = (i / SPARKS) * Math.PI * 2;
-              return (
-                <span key={i} className="animate-spark absolute size-1.5 rounded-full bg-accent"
-                  style={{ ["--dx" as string]: `${Math.cos(a) * 34}px`, ["--dy" as string]: `${Math.sin(a) * 34}px` }} />
-              );
-            })}
+          <span
+            key={p.id}
+            aria-hidden
+            className="pointer-events-none absolute"
+            style={{ left: p.x, top: p.y }}
+          >
+            <span className="animate-float-up font-display text-gold absolute left-0 top-0 text-2xl font-bold">
+              +{GAME_CONFIG.rewards.fcPerTap}
+            </span>
+            {!settings.reducedMotion &&
+              Array.from({ length: SPARKS }).map((_, i) => {
+                const a = (i / SPARKS) * Math.PI * 2;
+                return (
+                  <span
+                    key={i}
+                    className="animate-spark absolute size-1.5 rounded-full bg-accent"
+                    style={{
+                      ["--dx" as string]: `${Math.cos(a) * 34}px`,
+                      ["--dy" as string]: `${Math.sin(a) * 34}px`,
+                    }}
+                  />
+                );
+              })}
           </span>
         ))}
       </button>
@@ -83,7 +102,11 @@ function BallSvg({ base, panel, accent }: { base: string; panel: string; accent:
     return { x: 100 + 78 * Math.cos(a), y: 100 + 78 * Math.sin(a), rot: -90 + 36 + i * 72 + 180 };
   });
   return (
-    <svg viewBox="0 0 200 200" className="size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.6)]" aria-hidden>
+    <svg
+      viewBox="0 0 200 200"
+      className="size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.6)]"
+      aria-hidden
+    >
       <defs>
         <radialGradient id="leather" cx="38%" cy="32%" r="75%">
           <stop offset="0%" stopColor={base} />
@@ -104,10 +127,18 @@ function BallSvg({ base, panel, accent }: { base: string; panel: string; accent:
           <stop offset="0%" stopColor={accent} stopOpacity=".9" />
           <stop offset="40%" stopColor={accent} stopOpacity="0" />
         </linearGradient>
-        <clipPath id="ball"><circle cx="100" cy="100" r="92" /></clipPath>
+        <clipPath id="ball">
+          <circle cx="100" cy="100" r="92" />
+        </clipPath>
       </defs>
       <circle cx="100" cy="100" r="92" fill="url(#leather)" />
-      <g clipPath="url(#ball)" stroke="#1B1C20" strokeOpacity=".35" strokeWidth="1.2" strokeLinejoin="round">
+      <g
+        clipPath="url(#ball)"
+        stroke="#1B1C20"
+        strokeOpacity=".35"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      >
         <polygon points={pent(100, 100, 26)} fill="url(#panel)" />
         {outer.map((o, i) => (
           <polygon key={i} points={pent(o.x, o.y, 24, o.rot)} fill="url(#panel)" />
@@ -115,7 +146,15 @@ function BallSvg({ base, panel, accent }: { base: string; panel: string; accent:
       </g>
       <circle cx="100" cy="100" r="92" fill="url(#shade)" />
       <circle cx="100" cy="100" r="91" fill="none" stroke="url(#rim)" strokeWidth="2.5" />
-      <ellipse cx="70" cy="58" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 70 58)" />
+      <ellipse
+        cx="70"
+        cy="58"
+        rx="22"
+        ry="12"
+        fill="#fff"
+        opacity=".35"
+        transform="rotate(-30 70 58)"
+      />
     </svg>
   );
 }
