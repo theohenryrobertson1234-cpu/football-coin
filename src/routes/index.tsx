@@ -36,7 +36,7 @@ function Home() {
     <div className="gold-world flex flex-col gap-4">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="bg-gold flex size-8 items-center justify-center rounded-lg"><Hexagon className="size-4 text-primary-foreground" strokeWidth={2.4} /></div>
+          <div className="gold-icon flex size-9 items-center justify-center rounded-xl"><Hexagon className="size-4 text-primary-foreground" strokeWidth={2.4} /></div>
           <span className="font-display text-lg font-bold uppercase tracking-wider">Football <span className="text-gold">Coin</span></span>
         </div>
         <Link to="/profile" className="surface flex items-center gap-2 rounded-full py-1 pl-1 pr-3" aria-label="Open profile">
@@ -67,7 +67,7 @@ function Home() {
       </section>
 
       <div className="grid grid-cols-[1fr_auto] gap-3">
-        <section className="surface rounded-2xl p-4">
+        <section className="gold-card rounded-2xl p-4">
           <div className="mb-2 flex items-center justify-between text-xs">
             <span className="font-semibold">Level {lvl.level} · {lvl.rank}</span>
             <span className="tabular-nums text-muted-foreground">{fmt(state.xp)}{lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP</span>
@@ -81,7 +81,7 @@ function Home() {
         </section>
       </div>
 
-      <section className="surface rounded-2xl p-4">
+      <section className="gold-card rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-sm font-semibold"><Target className="size-4 text-primary" /> Daily missions</h2>
           <DemoBadge />
