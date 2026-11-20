@@ -23,6 +23,7 @@ function Onboarding() {
   const navigate = useNavigate();
   const isLast = step === STEPS.length;
   const current = STEPS[step];
+  const StepIcon = current?.icon;
   const finish = () => {
     try { localStorage.setItem("fc-onboarding-v1", JSON.stringify({ completed: true, completedAt: new Date().toISOString() })); } catch { /* onboarding can still finish without storage */ }
     void navigate({ to: "/" });
@@ -40,11 +41,11 @@ function Onboarding() {
         {Array.from({ length: 4 }).map((_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-primary shadow-[0_0_10px_var(--gold-line)]" : "bg-muted"}`} />)}
       </div>
 
-      {!isLast && current ? (
+      {!isLast && current && StepIcon ? (
         <main className="flex flex-1 flex-col justify-center py-10">
           <div className="gold-card relative mx-auto mb-10 flex size-48 items-center justify-center rounded-[2.5rem]">
             <div className="absolute inset-5 rounded-full bg-primary/10 blur-2xl" />
-            <current.icon className="relative size-20 text-gold drop-shadow-[0_0_18px_oklch(0.85_0.14_88_/_0.5)]" strokeWidth={1.25} />
+            <StepIcon className="relative size-20 text-gold drop-shadow-[0_0_18px_oklch(0.85_0.14_88_/_0.5)]" strokeWidth={1.25} />
             <Sparkles className="absolute right-7 top-7 size-5 text-primary" />
           </div>
           <p className="mb-3 text-center text-[10px] font-bold uppercase tracking-[0.3em] text-primary">{current.eyebrow}</p>
