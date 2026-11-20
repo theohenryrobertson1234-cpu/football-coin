@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
 import { useGame } from "@/game/state";
@@ -24,13 +24,12 @@ export function Football() {
     setTimeout(() => setPops((p) => p.filter((i) => i.id !== id)), 900);
   };
 
-  const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+  const onPointerDown = () => setPressed(true);
+  const onActivate = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    setPressed(true);
-    fire(e.clientX - r.left, e.clientY - r.top);
-  };
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); fire(140, 100); }
+    const x = e.clientX > 0 ? e.clientX - r.left : r.width / 2;
+    const y = e.clientY > 0 ? e.clientY - r.top : r.height / 2;
+    fire(x, y);
   };
 
   return (
@@ -42,9 +41,9 @@ export function Football() {
         aria-label={empty ? "Out of energy" : `Tap the football to earn ${GAME_CONFIG.rewards.fcPerTap} FC`}
         aria-disabled={empty}
         onPointerDown={onPointerDown}
+        onClick={onActivate}
         onPointerUp={() => setPressed(false)}
         onPointerLeave={() => setPressed(false)}
-        onKeyDown={onKey}
         className="relative size-[82%] touch-manipulation select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         <span className={`block size-full ${empty ? "" : "animate-ball-idle"}`}>
