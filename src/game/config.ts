@@ -243,6 +243,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
   },
   {
     id: "community-video-like",
+    cadence: "Weekly",
     platform: "YouTube",
     title: "Explore our latest videos",
     description: "Watch and share feedback on new Football Coin videos. Likes are optional.",
