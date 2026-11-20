@@ -89,7 +89,14 @@ function Onboarding() {
         </button>
       </header>
 
-      <div className="mt-8 flex gap-2" aria-label={`Step ${Math.min(step + 1, 4)} of 4`}>
+      <div
+        className="mt-8 flex gap-2"
+        role="progressbar"
+        aria-label="Onboarding progress"
+        aria-valuemin={1}
+        aria-valuemax={4}
+        aria-valuenow={Math.min(step + 1, 4)}
+      >
         {Array.from({ length: 4 }).map((_, i) => (
           <span
             key={i}
@@ -167,6 +174,7 @@ function Onboarding() {
             <button
               type="button"
               onClick={() => setSettings({ sound: !settings.sound })}
+              aria-pressed={settings.sound}
               className="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 text-left"
             >
               <span className="gold-icon flex size-10 items-center justify-center rounded-xl">
@@ -186,6 +194,7 @@ function Onboarding() {
             <button
               type="button"
               onClick={() => setSettings({ reducedMotion: !settings.reducedMotion })}
+              aria-pressed={settings.reducedMotion}
               className="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 text-left"
             >
               <span className="gold-icon flex size-10 items-center justify-center rounded-xl">
