@@ -231,6 +231,7 @@ function Tasks() {
                 ) : done ? (
                   <button
                     type="button"
+                    data-game-sound="reward"
                     onClick={() => claimTask(task.id)}
                     className="gold-button min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold"
                   >
