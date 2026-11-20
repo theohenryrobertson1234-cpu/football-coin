@@ -9,7 +9,7 @@ const SPARKS = 6;
 
 export function Football() {
   const { tap, state, settings } = useGame();
-  const skin = BALL_SKINS.find((item) => item.id === state.equippedBallSkin) ?? BALL_SKINS[0];
+  const skin = BALL_SKINS.find((item) => item.id === state.equippedBallSkin) ?? BALL_SKINS[0]!;
   const [pops, setPops] = useState<Pop[]>([]);
   const [pressed, setPressed] = useState(false);
   const idRef = useRef(0);
