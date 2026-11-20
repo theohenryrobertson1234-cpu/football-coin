@@ -127,7 +127,7 @@
 
 @utility text-gold { background: var(--gradient-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @utility bg-gold { background: var(--gradient-gold); }
-@utility surface { background: var(--gradient-surface); box-shadow: var(--shadow-card); border: 1px solid var(--color-border); }
+@utility surface { background: linear-gradient(155deg, oklch(0.22 0.018 78 / .88), oklch(0.15 0.008 265 / .97) 48%, oklch(0.12 0.006 265)); box-shadow: 0 1px 0 oklch(1 0 0 / 7%) inset, 0 -1px 0 oklch(0 0 0 / 55%) inset, 0 14px 34px -22px oklch(0 0 0 / .95), 0 0 24px -18px oklch(0.78 0.12 85 / .55); border: 1px solid oklch(0.78 0.12 85 / .2); }
 @utility shadow-gold { box-shadow: var(--shadow-gold); }
 
 @keyframes ball-idle { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
@@ -179,4 +179,96 @@ body::after {
 }
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after { animation: none !important; transform: none !important; }
+}
+
+
+/* Football Coin premium gold-world layer */
+:root {
+  --gold-bright: oklch(0.91 0.13 91);
+  --gold-mid: oklch(0.77 0.13 82);
+  --gold-deep: oklch(0.49 0.09 68);
+  --gold-line: oklch(0.78 0.12 85 / .42);
+}
+.gold-world {
+  background:
+    radial-gradient(ellipse at 50% 0%, oklch(0.72 0.12 82 / .13), transparent 43%),
+    radial-gradient(ellipse at 0% 58%, oklch(0.48 0.09 65 / .09), transparent 36%);
+}
+.gold-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--gold-line);
+  background: linear-gradient(145deg, oklch(0.22 0.02 78 / .96), oklch(0.13 0.008 265 / .98) 62%);
+  box-shadow: 0 1px 0 oklch(1 0 0 / .1) inset, 0 -2px 0 oklch(0 0 0 / .5) inset, 0 16px 34px -22px #000, 0 0 26px -18px oklch(0.8 0.14 86 / .65);
+}
+.gold-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 15%, oklch(0.92 0.13 90 / .07) 48%, transparent 76%);
+  opacity: .8;
+}
+.gold-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 1px solid oklch(0.94 0.14 92 / .78);
+  border-radius: 999px;
+  color: oklch(0.16 0.02 65);
+  background: linear-gradient(180deg, oklch(0.94 0.15 92), oklch(0.79 0.14 82) 48%, oklch(0.61 0.12 72));
+  box-shadow: 0 2px 0 oklch(0.43 0.1 65), 0 5px 0 oklch(0.22 0.04 58), 0 9px 18px -8px oklch(0.8 0.14 86 / .7), 0 1px 0 #fff8 inset;
+  transform: translateY(0);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  text-shadow: 0 1px 0 oklch(1 0 0 / .28);
+}
+.gold-button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 oklch(0.43 0.1 65), 0 2px 0 oklch(0.22 0.04 58), 0 4px 10px -6px oklch(0.8 0.14 86 / .6);
+}
+.gold-button:disabled { opacity: .48; filter: saturate(.55); }
+.gold-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid oklch(0.83 0.13 88 / .65);
+  color: var(--gold-bright);
+  background: radial-gradient(circle at 32% 22%, oklch(0.36 0.045 78), oklch(0.13 0.01 265) 72%);
+  box-shadow: 0 1px 0 oklch(1 0 0 / .14) inset, 0 4px 0 oklch(0.08 0.01 265), 0 7px 18px -10px oklch(0.82 0.14 88 / .8);
+}
+.gold-icon svg { filter: drop-shadow(0 0 5px oklch(0.9 0.13 88 / .38)); }
+.gold-nav {
+  border: 1px solid oklch(0.78 0.12 85 / .3);
+  background: linear-gradient(180deg, oklch(0.19 0.015 75 / .97), oklch(0.08 0.006 265 / .98));
+  box-shadow: 0 1px 0 oklch(1 0 0 / .09) inset, 0 -2px 0 #000 inset, 0 0 26px -16px oklch(0.82 0.14 88 / .6);
+  backdrop-filter: blur(18px);
+}
+.gold-nav a[data-status="active"] svg { filter: drop-shadow(0 0 7px oklch(0.9 0.13 88 / .72)); animation: icon-thrum 2.8s ease-in-out infinite; }
+.gold-nav a[data-status="active"] span:last-child { box-shadow: 0 0 9px oklch(0.9 0.13 88 / .8); }
+.gold-meter {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, oklch(0.57 0.1 69), oklch(0.78 0.14 84) 52%, oklch(0.94 0.15 92));
+  box-shadow: 0 0 12px oklch(0.82 0.14 88 / .45), 0 1px 0 #fff8 inset;
+  position: relative;
+  overflow: hidden;
+}
+.gold-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, #ffffff66 48%, transparent 66%);
+  transform: translateX(-100%);
+  animation: meter-glint 3.8s ease-in-out infinite;
+}
+@keyframes meter-glint { 0%, 48% { transform: translateX(-100%); } 78%, 100% { transform: translateX(110%); } }
+@keyframes icon-thrum { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.08); } }
+@keyframes gold-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .gold-nav a[data-status="active"] svg, .gold-meter::after { animation: none !important; }
+  .gold-button { transition: none !important; }
 }
