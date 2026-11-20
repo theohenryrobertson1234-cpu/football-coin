@@ -125,7 +125,7 @@ function Home() {
             ? `Out of energy — recharging +1 every ${regenSecs}s.`
             : state.energy >= max
               ? "Fully charged"
-              : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy))}`}
+              : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy, GAME_CONFIG.energy, Date.now(), state.lastRegenTs))}`}
         </p>
       </section>
 
