@@ -6,12 +6,9 @@ import {
   Clock3,
   Coins,
   ChevronRight,
-  CreditCard,
-  Link2,
   Gauge,
   Lock,
   Sparkles,
-  ShieldCheck,
   TrendingUp,
   Zap,
 } from "lucide-react";
@@ -93,9 +90,8 @@ function Boosters() {
               <span className="text-gold">your game.</span>
             </h2>
             <p className="mt-3 max-w-[245px] text-xs leading-relaxed text-muted-foreground">
-              Boosters are designed to make longer sessions, faster recovery, stronger taps and
-              passive mining meaningfully more effective. Free play remains possible, but the
-              standard energy system is deliberately limited.
+              Keep playing for free on the standard energy cycle. Active boosters make each tap
+              more valuable, extend training sessions and help you return to the pitch sooner.
             </p>
           </div>
           <div className="gold-icon flex size-14 shrink-0 items-center justify-center rounded-2xl">
@@ -138,54 +134,11 @@ function Boosters() {
         </div>
       </section>
 
-      <section className="gold-card rounded-2xl p-4">
-        <div className="flex items-center gap-2">
-          <CreditCard className="size-4 text-primary" />
-          <h3 className="text-sm font-bold">Purchases & linked account</h3>
-        </div>
-        <div className="mt-3 space-y-3">
-          <div className="surface flex items-start gap-3 rounded-xl p-3">
-            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg">
-              <CreditCard className="size-4 text-primary" />
-            </span>
-            <div>
-              <p className="text-xs font-bold">Inside Telegram</p>
-              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                Digital booster purchases in the Telegram Mini App are planned for Telegram Stars
-                (XTR).
-              </p>
-            </div>
-          </div>
-          <div className="surface flex items-start gap-3 rounded-xl p-3">
-            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg">
-              <Link2 className="size-4 text-primary" />
-            </span>
-            <div>
-              <p className="text-xs font-bold">Web & Android</p>
-              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                A separate checkout may be offered where platform rules allow. One linked player
-                account is planned to share verified inventory.
-              </p>
-            </div>
-          </div>
-          <div className="surface flex items-start gap-3 rounded-xl p-3">
-            <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg">
-              <ShieldCheck className="size-4 text-primary" />
-            </span>
-            <div>
-              <p className="text-xs font-bold">Verified activation</p>
-              <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                The server must verify payment before activating a booster. A device-side balance
-                change is never payment confirmation.
-              </p>
-            </div>
-          </div>
-        </div>
-        <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
-          FC cannot be used to buy boosters. FC is a virtual in-game balance in this prototype, not
-          cash, cryptocurrency or a guaranteed withdrawable asset.
-        </p>
-      </section>
+      <div className="surface flex items-start gap-2 rounded-xl p-3 text-[10px] leading-relaxed text-muted-foreground">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+        Boosters are paid upgrades, never bought with FC. Checkout stays locked until secure
+        server-verified payments and activation are ready.
+      </div>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -304,26 +257,10 @@ function Boosters() {
         </div>
       </section>
 
-      <section className="surface rounded-2xl p-4">
-        <h3 className="text-sm font-bold">How the six-rank booster ladder works</h3>
-        <ul className="mt-3 space-y-2 text-xs leading-relaxed text-muted-foreground">
-          <li>• Six main ranks: Rookie, Amateur, Professional, Elite, Champion and Legendary.</li>
-          <li>• Each rank contains three sublevels: I, II and III — eighteen levels in total.</li>
-          <li>
-            • Higher ranks are progression-gated. The rank preview does not mean it is unlocked.
-          </li>
-          <li>• Boosters are paid upgrades only; no free booster drops are planned.</li>
-          <li>• All three sublevels share the same fixed duration for their main rank.</li>
-          <li>
-            • FC remains the virtual tapping balance; XP is progression, EP is engagement currency
-            and energy is a gameplay meter.
-          </li>
-          <li>
-            • Offline mining is intended to work at zero energy, but only after server-side
-            timestamp and reward verification exists.
-          </li>
-        </ul>
-      </section>
+      <p className="px-2 text-center text-[10px] leading-relaxed text-muted-foreground">
+        Six progression-gated ranks · three levels per rank · eighteen levels total. Exact benefits
+        and durations will be balanced before activation is released.
+      </p>
     </div>
   );
 }
