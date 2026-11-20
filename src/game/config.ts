@@ -26,12 +26,16 @@ export const DEMO_MISSIONS = [
   { id: "m2", title: "Open the Matches tab", progressKey: "visit", target: 1, rewardEp: 5 },
 ] as const;
 
+export type TaskCadence = "career" | "daily" | "weekly";
+export type TaskProgressKey = "taps" | "dailyTaps" | "weeklyTaps" | "matches" | "missions";
+
 export type TaskDefinition = {
   id: string;
   title: string;
   description: string;
   category: "Training" | "Matchday" | "Club";
-  progressKey: "taps" | "matches" | "missions";
+  cadence: TaskCadence;
+  progressKey: TaskProgressKey;
   target: number;
   rewardEp: number;
   actionLabel: string;
@@ -39,50 +43,32 @@ export type TaskDefinition = {
 };
 
 export const DEMO_TASKS: TaskDefinition[] = [
-  {
-    id: "task-first-touch",
-    title: "First touch",
-    description: "Make 50 successful touches on the pitch.",
-    category: "Training",
-    progressKey: "taps",
-    target: 50,
-    rewardEp: 5,
-    actionLabel: "Play now",
-    actionTo: "/",
-  },
-  {
-    id: "task-training-session",
-    title: "Dedicated session",
-    description: "Reach 200 successful touches in your career.",
-    category: "Training",
-    progressKey: "taps",
-    target: 200,
-    rewardEp: 10,
-    actionLabel: "Continue training",
-    actionTo: "/",
-  },
-  {
-    id: "task-match-centre",
-    title: "Know the fixtures",
-    description: "Visit the Match Centre and explore the fixture board.",
-    category: "Matchday",
-    progressKey: "matches",
-    target: 1,
-    rewardEp: 5,
-    actionLabel: "Open matches",
-    actionTo: "/matches",
-  },
-  {
-    id: "task-first-contract",
-    title: "Complete an objective",
-    description: "Claim your first completed starter mission.",
-    category: "Club",
-    progressKey: "missions",
-    target: 1,
-    rewardEp: 8,
-    actionLabel: "View missions",
-    actionTo: "/missions",
-  },
+  { id: "task-first-touch", title: "First touch", description: "Make 50 successful touches on the pitch.", category: "Training", cadence: "career", progressKey: "taps", target: 50, rewardEp: 5, actionLabel: "Play now", actionTo: "/" },
+  { id: "task-training-session", title: "Dedicated session", description: "Reach 200 successful touches in your career.", category: "Training", cadence: "career", progressKey: "taps", target: 200, rewardEp: 10, actionLabel: "Continue training", actionTo: "/" },
+  { id: "task-match-centre", title: "Know the fixtures", description: "Visit the Match Centre and explore the fixture board.", category: "Matchday", cadence: "career", progressKey: "matches", target: 1, rewardEp: 5, actionLabel: "Open matches", actionTo: "/matches" },
+  { id: "task-first-contract", title: "Complete an objective", description: "Claim your first completed starter mission.", category: "Club", cadence: "career", progressKey: "missions", target: 1, rewardEp: 8, actionLabel: "View missions", actionTo: "/missions" },
+  { id: "daily-training-20", title: "Daily training", description: "Complete 20 successful touches today.", category: "Training", cadence: "daily", progressKey: "dailyTaps", target: 20, rewardEp: 2, actionLabel: "Start training", actionTo: "/" },
+  { id: "daily-training-60", title: "Extra time", description: "Complete 60 successful touches today.", category: "Training", cadence: "daily", progressKey: "dailyTaps", target: 60, rewardEp: 4, actionLabel: "Keep playing", actionTo: "/" },
+  { id: "weekly-training-250", title: "Week in the game", description: "Complete 250 successful touches this week.", category: "Training", cadence: "weekly", progressKey: "weeklyTaps", target: 250, rewardEp: 12, actionLabel: "Train this week", actionTo: "/" },
+];
+
+export type SocialTask = {
+  id: string;
+  platform: "Telegram" | "WhatsApp" | "YouTube" | "X";
+  title: string;
+  description: string;
+  actionLabel: string;
+  url: string;
+  verification: string;
+};
+
+export const SOCIAL_TASKS: SocialTask[] = [
+  { id: "community-telegram-channel", platform: "Telegram", title: "Join our Telegram channel", description: "Get official Football Coin announcements, updates and event news.", actionLabel: "Open Telegram channel", url: "", verification: "Membership can be checked by our Telegram bot once it has the required channel permissions." },
+  { id: "community-telegram-group", platform: "Telegram", title: "Join our Telegram community", description: "Meet other players and take part in moderated community discussions.", actionLabel: "Open Telegram group", url: "", verification: "Membership must be checked by the official bot; group links and bot permissions are not configured yet." },
+  { id: "community-whatsapp-channel", platform: "WhatsApp", title: "Follow our WhatsApp Channel", description: "Receive important announcements and community highlights on WhatsApp.", actionLabel: "Open WhatsApp Channel", url: "", verification: "WhatsApp Channel membership is not reliably exposed for independent reward verification; this is an optional community action." },
+  { id: "community-youtube-subscribe", platform: "YouTube", title: "Visit our YouTube channel", description: "Watch tutorials, match highlights and Football Coin videos.", actionLabel: "Visit YouTube", url: "", verification: "YouTube subscriptions can be private, so the game cannot reliably verify every subscription. No reward is attached." },
+  { id: "community-x-follow", platform: "X", title: "Follow Football Coin on X", description: "Keep up with product news, announcements and community posts.", actionLabel: "Visit our X profile", url: "", verification: "Follow status requires an approved, policy-compliant verification method and is not enabled for rewards." },
+  { id: "community-video-like", platform: "YouTube", title: "Explore our latest videos", description: "Watch and share feedback on new Football Coin videos. Likes are optional.", actionLabel: "Watch our videos", url: "", verification: "Video likes are not used as a reward condition. We will not ask players to prove or submit screenshots of likes." },
 ];
 
 export const DEMO_EVENT = {
