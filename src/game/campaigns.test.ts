@@ -27,10 +27,10 @@ describe("weekly campaign catalogue", () => {
     expect(validateCampaignCatalogue(invalid, DEMO_TASKS).map((issue) => issue.code)).toEqual([
       "duplicate-campaign-task",
       "missing-task",
+      "missing-group-task",
+      "missing-group-task",
       "duplicate-campaign-id",
       "empty-campaign",
-      "missing-group-task",
-      "missing-group-task",
       "missing-group-task",
       "missing-group-task",
       "missing-group-task",
