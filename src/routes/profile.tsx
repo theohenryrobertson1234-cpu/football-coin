@@ -235,8 +235,8 @@ function Profile() {
             aria-label="Reduced motion"
           />
         </Row>
-        <Row icon={Receipt} label="Activity history" desc="Coming soon">
-          <DemoBadge>Soon</DemoBadge>
+        <Row icon={Receipt} label="Activity history" desc="Recent taps, XP milestones and EP claims">
+          <Link to="/activity" className="text-xs font-bold text-primary">Open →</Link>
         </Row>
         <Row icon={LifeBuoy} label="Support" desc="Coming soon">
           <DemoBadge>Soon</DemoBadge>
