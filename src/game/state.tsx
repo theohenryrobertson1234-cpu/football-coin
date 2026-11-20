@@ -26,6 +26,42 @@ const KEY = "fc-prototype-v1";
 const SKEY = "fc-prototype-settings-v2";
 const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false, unlockedBallSkins: ["classic-gold"], equippedBallSkin: "classic-gold" });
 
+// Older prototype saves may predate newer fields. Normalize them before the UI
+// reads them so a stale or partially-corrupted save cannot break the collection.
+function normalizeState(value: unknown): GameState {
+  const defaults = fresh();
+  if (!value || typeof value !== "object") return defaults;
+  const raw = value as Partial<GameState>;
+  const finite = (n: unknown, fallback: number) =>
+    typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : fallback;
+  const unlocked = Array.isArray(raw.unlockedBallSkins)
+    ? raw.unlockedBallSkins.filter((id): id is string => typeof id === "string")
+    : defaults.unlockedBallSkins;
+  const equipped = typeof raw.equippedBallSkin === "string" && unlocked.includes(raw.equippedBallSkin)
+    ? raw.equippedBallSkin
+    : (unlocked[0] ?? "classic-gold");
+  return {
+    fc: finite(raw.fc, defaults.fc),
+    xp: finite(raw.xp, defaults.xp),
+    ep: finite(raw.ep, defaults.ep),
+    energy: Math.min(GAME_CONFIG.energy.max, finite(raw.energy, defaults.energy)),
+    lastRegenTs: finite(raw.lastRegenTs, Date.now()),
+    taps: finite(raw.taps, defaults.taps),
+    visitedMatches: raw.visitedMatches === true,
+    unlockedBallSkins: unlocked.length ? unlocked : defaults.unlockedBallSkins,
+    equippedBallSkin: equipped,
+  };
+}
+
+function normalizeSettings(value: unknown, fallback: Settings): Settings {
+  if (!value || typeof value !== "object") return fallback;
+  const raw = value as Partial<Settings>;
+  return {
+    sound: typeof raw.sound === "boolean" ? raw.sound : fallback.sound,
+    reducedMotion: typeof raw.reducedMotion === "boolean" ? raw.reducedMotion : fallback.reducedMotion,
+  };
+}
+
 const GameContext = createContext<Ctx | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -38,12 +74,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setState({ ...fresh(), ...JSON.parse(raw) });
+      if (raw) setState(normalizeState(JSON.parse(raw)));
       const sr = localStorage.getItem(SKEY);
       const legacy = localStorage.getItem("fc-prototype-settings-v1");
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const oldReducedMotion = legacy ? JSON.parse(legacy).reducedMotion : undefined;
-      setS(sr ? JSON.parse(sr) : { sound: true, reducedMotion: oldReducedMotion ?? prefersReduced });
+      setS(normalizeSettings(sr ? JSON.parse(sr) : null, { sound: true, reducedMotion: oldReducedMotion ?? prefersReduced }));
     } catch { /* corrupted demo state: keep defaults */ }
     setReady(true);
   }, []);
