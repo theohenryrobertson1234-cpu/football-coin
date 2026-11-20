@@ -23,14 +23,14 @@ type Ctx = {
 };
 
 const KEY = "fc-prototype-v1";
-const SKEY = "fc-prototype-settings-v1";
+const SKEY = "fc-prototype-settings-v2";
 const fresh = (): GameState => ({ ...GAME_CONFIG.demoStart, energy: GAME_CONFIG.energy.max, lastRegenTs: Date.now(), taps: 0, visitedMatches: false, unlockedBallSkins: ["classic-gold"], equippedBallSkin: "classic-gold" });
 
 const GameContext = createContext<Ctx | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(fresh);
-  const [settings, setS] = useState<Settings>({ sound: false, reducedMotion: false });
+  const [settings, setS] = useState<Settings>({ sound: true, reducedMotion: false });
   const [ready, setReady] = useState(false);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -40,8 +40,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(KEY);
       if (raw) setState({ ...fresh(), ...JSON.parse(raw) });
       const sr = localStorage.getItem(SKEY);
+      const legacy = localStorage.getItem("fc-prototype-settings-v1");
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setS(sr ? JSON.parse(sr) : { sound: true, reducedMotion: prefersReduced });
+      const oldReducedMotion = legacy ? JSON.parse(legacy).reducedMotion : undefined;
+      setS(sr ? JSON.parse(sr) : { sound: true, reducedMotion: oldReducedMotion ?? prefersReduced });
     } catch { /* corrupted demo state: keep defaults */ }
     setReady(true);
   }, []);
