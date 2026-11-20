@@ -110,48 +110,48 @@ function isRankName(value: unknown): value is BoosterRankName {
 export function isActiveBoosterSnapshot(value: unknown): value is ActiveBoosterSnapshot {
   if (!isRecord(value)) return false;
   return (
-    typeof value.boosterId === "string" &&
-    value.boosterId.length > 0 &&
-    isRankId(value.rankId) &&
-    typeof value.sublevel === "number" &&
-    Number.isInteger(value.sublevel) &&
-    [1, 2, 3].includes(value.sublevel) &&
-    isTimestamp(value.activatedAt) &&
-    isTimestamp(value.expiresAt) &&
-    Date.parse(value.expiresAt) > Date.parse(value.activatedAt)
+    typeof value["boosterId"] === "string" &&
+    value["boosterId"].length > 0 &&
+    isRankId(value["rankId"]) &&
+    typeof value["sublevel"] === "number" &&
+    Number.isInteger(value["sublevel"]) &&
+    [1, 2, 3].includes(value["sublevel"]) &&
+    isTimestamp(value["activatedAt"]) &&
+    isTimestamp(value["expiresAt"]) &&
+    Date.parse(value["expiresAt"]) > Date.parse(value["activatedAt"])
   );
 }
 
 export function isServerWalletSnapshot(value: unknown): value is ServerWalletSnapshot {
   if (!isRecord(value)) return false;
-  const balances = value.balances;
-  const energy = value.energy;
-  const progression = value.progression;
+  const balances = value["balances"];
+  const energy = value["energy"];
+  const progression = value["progression"];
   return (
-    typeof value.playerId === "string" &&
-    value.playerId.length > 0 &&
+    typeof value["playerId"] === "string" &&
+    value["playerId"].length > 0 &&
     isRecord(balances) &&
-    isNonNegativeInteger(balances.fc) &&
-    isNonNegativeInteger(balances.xp) &&
-    isNonNegativeInteger(balances.ep) &&
+    isNonNegativeInteger(balances["fc"]) &&
+    isNonNegativeInteger(balances["xp"]) &&
+    isNonNegativeInteger(balances["ep"]) &&
     isRecord(energy) &&
-    isNonNegativeInteger(energy.current) &&
-    isNonNegativeInteger(energy.maximum) &&
-    energy.maximum > 0 &&
-    energy.current <= energy.maximum &&
-    isNonNegativeInteger(energy.regenIntervalSeconds) &&
-    energy.regenIntervalSeconds > 0 &&
-    isTimestamp(energy.updatedAt) &&
+    isNonNegativeInteger(energy["current"]) &&
+    isNonNegativeInteger(energy["maximum"]) &&
+    energy["maximum"] > 0 &&
+    energy["current"] <= energy["maximum"] &&
+    isNonNegativeInteger(energy["regenIntervalSeconds"]) &&
+    energy["regenIntervalSeconds"] > 0 &&
+    isTimestamp(energy["updatedAt"]) &&
     isRecord(progression) &&
-    isNonNegativeInteger(progression.level) &&
-    progression.level > 0 &&
-    isRankName(progression.rank) &&
-    (progression.xpToNext === null ||
-      (isNonNegativeInteger(progression.xpToNext) && progression.xpToNext >= balances.xp)) &&
-    Array.isArray(value.activeBoosters) &&
-    value.activeBoosters.every(isActiveBoosterSnapshot) &&
-    isTimestamp(value.serverTime) &&
-    isNonNegativeInteger(value.version)
+    isNonNegativeInteger(progression["level"]) &&
+    progression["level"] > 0 &&
+    isRankName(progression["rank"]) &&
+    (progression["xpToNext"] === null ||
+      (isNonNegativeInteger(progression["xpToNext"]) && progression["xpToNext"] >= balances["xp"])) &&
+    Array.isArray(value["activeBoosters"]) &&
+    value["activeBoosters"].every(isActiveBoosterSnapshot) &&
+    isTimestamp(value["serverTime"]) &&
+    isNonNegativeInteger(value["version"])
   );
 }
 
@@ -161,16 +161,16 @@ export function parseServerWalletSnapshot(value: unknown): ServerWalletSnapshot 
 }
 
 export function isTapReceipt(value: unknown): value is TapReceipt {
-  if (!isRecord(value) || !isRecord(value.awarded)) return false;
+  if (!isRecord(value) || !isRecord(value["awarded"])) return false;
   return (
-    typeof value.idempotencyKey === "string" &&
-    value.idempotencyKey.length > 0 &&
-    typeof value.ledgerEntryId === "string" &&
-    value.ledgerEntryId.length > 0 &&
-    isNonNegativeInteger(value.awarded.fc) &&
-    isNonNegativeInteger(value.awarded.xp) &&
-    isServerWalletSnapshot(value.wallet) &&
-    isTimestamp(value.serverTime)
+    typeof value["idempotencyKey"] === "string" &&
+    value["idempotencyKey"].length > 0 &&
+    typeof value["ledgerEntryId"] === "string" &&
+    value["ledgerEntryId"].length > 0 &&
+    isNonNegativeInteger(value["awarded"].fc) &&
+    isNonNegativeInteger(value["awarded"].xp) &&
+    isServerWalletSnapshot(value["wallet"]) &&
+    isTimestamp(value["serverTime"])
   );
 }
 
@@ -182,27 +182,27 @@ export function parseTapReceipt(value: unknown): TapReceipt {
 export function isTaskClaimReceipt(value: unknown): value is TaskClaimReceipt {
   if (!isRecord(value)) return false;
   return (
-    typeof value.idempotencyKey === "string" &&
-    value.idempotencyKey.length > 0 &&
-    typeof value.ledgerEntryId === "string" &&
-    value.ledgerEntryId.length > 0 &&
-    typeof value.taskId === "string" &&
-    value.taskId.length > 0 &&
-    isNonNegativeInteger(value.awardedEp) &&
-    isServerWalletSnapshot(value.wallet) &&
-    isTimestamp(value.serverTime)
+    typeof value["idempotencyKey"] === "string" &&
+    value["idempotencyKey"].length > 0 &&
+    typeof value["ledgerEntryId"] === "string" &&
+    value["ledgerEntryId"].length > 0 &&
+    typeof value["taskId"] === "string" &&
+    value["taskId"].length > 0 &&
+    isNonNegativeInteger(value["awardedEp"]) &&
+    isServerWalletSnapshot(value["wallet"]) &&
+    isTimestamp(value["serverTime"])
   );
 }
 
 export function isBoosterCheckoutReceipt(value: unknown): value is BoosterCheckoutReceipt {
   if (!isRecord(value)) return false;
   return (
-    typeof value.checkoutId === "string" &&
-    value.checkoutId.length > 0 &&
-    value.status === "pending" &&
-    ["telegram_stars", "external_checkout"].includes(String(value.provider)) &&
-    (value.checkoutUrl === null ||
-      (typeof value.checkoutUrl === "string" && /^https:\/\//.test(value.checkoutUrl))) &&
-    isTimestamp(value.serverTime)
+    typeof value["checkoutId"] === "string" &&
+    value["checkoutId"].length > 0 &&
+    value["status"] === "pending" &&
+    ["telegram_stars", "external_checkout"].includes(String(value["provider"])) &&
+    (value["checkoutUrl"] === null ||
+      (typeof value["checkoutUrl"] === "string" && /^https:\/\//.test(value["checkoutUrl"]))) &&
+    isTimestamp(value["serverTime"])
   );
 }
