@@ -31,6 +31,9 @@ describe("weekly campaign catalogue", () => {
       "empty-campaign",
       "missing-group-task",
       "missing-group-task",
+      "missing-group-task",
+      "missing-group-task",
+      "missing-group-task",
     ]);
   });
 
