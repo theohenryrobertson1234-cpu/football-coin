@@ -94,7 +94,9 @@ function Home() {
 
       <div className="text-center">
         <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-primary">Your pitch</p>
-        <p className="mt-1 text-xs text-muted-foreground">Tap the football · earn FC · build your club</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Tap the football · earn FC · build your club
+        </p>
       </div>
       <Football />
 
@@ -116,7 +118,6 @@ function Home() {
               : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy, GAME_CONFIG.energy, Date.now(), state.lastRegenTs))}`}
         </p>
       </section>
-
 
       <Link
         to="/boosters"
