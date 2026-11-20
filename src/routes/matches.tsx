@@ -53,7 +53,7 @@ function Matches() {
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     markVisitedMatches();
-  }, []);
+  }, [markVisitedMatches]);
   const choose = (id: number, outcome: string) => {
     setPicks((old) => ({ ...old, [id]: outcome }));
     setSaved(false);
