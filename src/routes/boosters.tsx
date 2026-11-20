@@ -91,8 +91,8 @@ function Boosters() {
               <span className="text-gold">your game.</span>
             </h2>
             <p className="mt-3 max-w-[245px] text-xs leading-relaxed text-muted-foreground">
-              Keep playing for free on the standard energy cycle. Active boosters make each tap
-              more valuable, extend training sessions and help you return to the pitch sooner.
+              Keep playing for free on the standard energy cycle. Active boosters make each tap more
+              valuable, extend training sessions and help you return to the pitch sooner.
             </p>
           </div>
           <div className="gold-icon flex size-14 shrink-0 items-center justify-center rounded-2xl">
