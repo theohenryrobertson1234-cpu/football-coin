@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { DemoBadge, PageTitle } from "@/components/game/ui";
+import { BallPreview } from "@/components/game/Football";
 import { Switch } from "@/components/ui/switch";
 import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
@@ -169,14 +170,8 @@ function Profile() {
             const equipped = state.equippedBallSkin === skin.id;
             return (
               <div key={skin.id} className="gold-card rounded-xl p-3">
-                <div
-                  className="mx-auto mb-2 flex size-14 items-center justify-center rounded-full shadow-lg"
-                  style={{ backgroundColor: skin.base, border: "4px solid " + skin.accent }}
-                >
-                  <span
-                    className="size-5 rounded-full"
-                    style={{ backgroundColor: skin.panel, boxShadow: "0 0 0 3px " + skin.accent }}
-                  />
+                <div className="mx-auto mb-2 flex size-20 items-center justify-center">
+                  <BallPreview skin={skin} />
                 </div>
                 <p className="text-center text-xs font-semibold">{skin.name}</p>
                 <p className="mt-1 text-center text-[10px] text-muted-foreground">
