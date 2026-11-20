@@ -388,3 +388,21 @@ body::after {
 .animate-ball-impact { animation: ball-impact .38s cubic-bezier(.2,.75,.25,1); }
 .animate-impact-ring { animation: impact-ring .52s ease-out forwards; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .animate-ball-impact, .animate-impact-ring { animation: none !important; } }
+
+
+/* Reward and progression moments: short, restrained, and motion-preference aware. */
+@keyframes booster-reveal {
+  0% { opacity: .55; transform: translateY(7px) scale(.99); filter: brightness(.86); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.005); filter: brightness(1.12); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes arena-celebrate {
+  0% { box-shadow: 0 0 0 0 oklch(0.86 0.14 88 / 0); }
+  35% { box-shadow: 0 0 0 3px oklch(0.86 0.14 88 / .35), 0 0 36px oklch(0.86 0.14 88 / .28); }
+  100% { box-shadow: 0 0 0 0 oklch(0.86 0.14 88 / 0); }
+}
+.animate-booster-reveal { animation: booster-reveal .32s cubic-bezier(.2,.8,.2,1) both; }
+.animate-arena-celebrate { animation: arena-celebrate 1.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-booster-reveal, .animate-arena-celebrate { animation: none !important; }
+}
