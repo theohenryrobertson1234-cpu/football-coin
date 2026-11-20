@@ -35,6 +35,7 @@ export type GameState = Balances & {
   claimedMissionIds: string[];
   claimedTaskIds: string[];
   taskCounters: { dayKey: string; dayTaps: number; weekKey: string; weekTaps: number };
+  dailyStreak: { current: number; best: number; lastActiveDayKey: string | null };
   activityLog: ActivityEntry[];
 };
 
@@ -70,6 +71,7 @@ const fresh = (): GameState => ({
     weekKey: getWeekKey(Date.now()),
     weekTaps: 0,
   },
+  dailyStreak: { current: 0, best: 0, lastActiveDayKey: null },
   activityLog: [],
 });
 
@@ -116,6 +118,17 @@ function normalizeState(value: unknown): GameState {
           : getWeekKey(Date.now()),
       weekTaps: finite(raw.taskCounters?.weekTaps, 0),
     },
+    dailyStreak: {
+      current: finite(raw.dailyStreak?.current, 0),
+      best: Math.max(
+        finite(raw.dailyStreak?.best, 0),
+        finite(raw.dailyStreak?.current, 0),
+      ),
+      lastActiveDayKey:
+        typeof raw.dailyStreak?.lastActiveDayKey === "string"
+          ? raw.dailyStreak.lastActiveDayKey
+          : null,
+    },
     activityLog: Array.isArray(raw.activityLog)
       ? raw.activityLog
           .filter((entry): entry is ActivityEntry => {
@@ -156,6 +169,13 @@ function getDayKey(timestamp: number) {
     "-" +
     String(date.getDate()).padStart(2, "0")
   );
+}
+
+function calendarDayDistance(fromKey: string, toKey: string) {
+  const from = Date.parse(fromKey + "T00:00:00Z");
+  const to = Date.parse(toKey + "T00:00:00Z");
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return Number.POSITIVE_INFINITY;
+  return Math.round((to - from) / 86_400_000);
 }
 
 function getWeekKey(timestamp: number) {
@@ -224,6 +244,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const earnsXp = nextTapCount % GAME_CONFIG.progression.tapsPerXp === 0;
       const now = Date.now();
       const xpEarned = earnsXp ? GAME_CONFIG.progression.xpPerTapMilestone : 0;
+      const todayKey = getDayKey(now);
+      const lastActiveDayKey = s.dailyStreak.lastActiveDayKey;
+      const daysSinceLastSession = lastActiveDayKey
+        ? calendarDayDistance(lastActiveDayKey, todayKey)
+        : Number.POSITIVE_INFINITY;
+      const currentStreak =
+        daysSinceLastSession === 0
+          ? s.dailyStreak.current
+          : daysSinceLastSession === 1
+            ? s.dailyStreak.current + 1
+            : 1;
       const tapEntry: ActivityEntry = {
         id: "tap-" + nextTapCount + "-" + now,
         title: "Ball tap",
@@ -250,9 +281,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
         fc: s.fc + GAME_CONFIG.rewards.fcPerTap,
         xp: s.xp + xpEarned,
         taps: nextTapCount,
+        dailyStreak:
+          daysSinceLastSession === 0
+            ? s.dailyStreak
+            : {
+                current: currentStreak,
+                best: Math.max(s.dailyStreak.best, currentStreak),
+                lastActiveDayKey: todayKey,
+              },
         taskCounters: {
-          dayKey: getDayKey(now),
-          dayTaps: (s.taskCounters.dayKey === getDayKey(now) ? s.taskCounters.dayTaps : 0) + 1,
+          dayKey: todayKey,
+          dayTaps: (s.taskCounters.dayKey === todayKey ? s.taskCounters.dayTaps : 0) + 1,
           weekKey: getWeekKey(now),
           weekTaps: (s.taskCounters.weekKey === getWeekKey(now) ? s.taskCounters.weekTaps : 0) + 1,
         },
