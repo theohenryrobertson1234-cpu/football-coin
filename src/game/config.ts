@@ -3,12 +3,42 @@
  * Frontend values are NOT authoritative; the backend will calculate energy and rewards.
  */
 export const BOOSTER_RANKS = [
-  { id: "rookie", name: "Rookie", tone: "from-stone-400/20 to-transparent", summary: "Your entry into the power system." },
-  { id: "amateur", name: "Amateur", tone: "from-sky-400/20 to-transparent", summary: "A stronger all-round gameplay boost." },
-  { id: "professional", name: "Professional", tone: "from-emerald-400/20 to-transparent", summary: "Faster progress across core systems." },
-  { id: "elite", name: "Elite", tone: "from-violet-400/20 to-transparent", summary: "A high-performance advantage." },
-  { id: "champion", name: "Champion", tone: "from-orange-400/20 to-transparent", summary: "A major upgrade for committed players." },
-  { id: "legendary", name: "Legendary", tone: "from-amber-300/25 to-transparent", summary: "The highest prestige tier." },
+  {
+    id: "rookie",
+    name: "Rookie",
+    tone: "from-stone-400/20 to-transparent",
+    summary: "Your entry into the power system.",
+  },
+  {
+    id: "amateur",
+    name: "Amateur",
+    tone: "from-sky-400/20 to-transparent",
+    summary: "A stronger all-round gameplay boost.",
+  },
+  {
+    id: "professional",
+    name: "Professional",
+    tone: "from-emerald-400/20 to-transparent",
+    summary: "Faster progress across core systems.",
+  },
+  {
+    id: "elite",
+    name: "Elite",
+    tone: "from-violet-400/20 to-transparent",
+    summary: "A high-performance advantage.",
+  },
+  {
+    id: "champion",
+    name: "Champion",
+    tone: "from-orange-400/20 to-transparent",
+    summary: "A major upgrade for committed players.",
+  },
+  {
+    id: "legendary",
+    name: "Legendary",
+    tone: "from-amber-300/25 to-transparent",
+    summary: "The highest prestige tier.",
+  },
 ] as const;
 
 export type BoosterRankId = (typeof BOOSTER_RANKS)[number]["id"];
