@@ -27,7 +27,8 @@ export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
     id: "matchday-preparation",
     title: "Matchday Preparation",
     eyebrow: "Weekly spotlight",
-    description: "Prepare for the fixtures, explore the Match Centre and complete your club objectives.",
+    description:
+      "Prepare for the fixtures, explore the Match Centre and complete your club objectives.",
     eventLabel: "Matchday",
     taskIds: ["task-match-centre", "task-first-contract", "weekly-training-250"],
   },
@@ -44,7 +45,8 @@ export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
 export function campaignForWeek(weekStartKey: string) {
   const start = Date.parse(weekStartKey + "T00:00:00Z");
   const weekNumber = Number.isFinite(start) ? Math.floor(start / 604_800_000) : 0;
-  const index = ((weekNumber % WEEKLY_CAMPAIGNS.length) + WEEKLY_CAMPAIGNS.length) % WEEKLY_CAMPAIGNS.length;
+  const index =
+    ((weekNumber % WEEKLY_CAMPAIGNS.length) + WEEKLY_CAMPAIGNS.length) % WEEKLY_CAMPAIGNS.length;
   return WEEKLY_CAMPAIGNS[index];
 }
 

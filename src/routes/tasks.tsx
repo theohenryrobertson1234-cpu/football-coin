@@ -199,12 +199,16 @@ function Tasks() {
         <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-primary/10 blur-3xl" />
         <div className="relative flex items-center justify-between gap-2">
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-primary">{campaign.eyebrow}</p>
+            <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-primary">
+              {campaign.eyebrow}
+            </p>
             <h3 className="mt-1 font-display text-xl font-bold">{campaign.title}</h3>
           </div>
           <DemoBadge>{campaign.eventLabel}</DemoBadge>
         </div>
-        <p className="relative mt-2 text-xs leading-relaxed text-muted-foreground">{campaign.description}</p>
+        <p className="relative mt-2 text-xs leading-relaxed text-muted-foreground">
+          {campaign.description}
+        </p>
         <div className="relative mt-4 space-y-2">
           {featuredTasks.map((task) => {
             const progress = progressFor(task, state, now);
@@ -218,20 +222,36 @@ function Tasks() {
                   <p className="mt-1 text-[10px] text-muted-foreground">
                     {fmt(progress)} / {fmt(task.target)} · {task.rewardEp} EP
                   </p>
-                  <div className="mt-2"><Meter value={progress / task.target} label={task.title} /></div>
+                  <div className="mt-2">
+                    <Meter value={progress / task.target} label={task.title} />
+                  </div>
                 </div>
                 {isClaimed ? (
                   <Check className="size-4 shrink-0 text-primary" />
                 ) : done ? (
-                  <button type="button" onClick={() => claimTask(task.id)} className="gold-button min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold">Claim</button>
+                  <button
+                    type="button"
+                    onClick={() => claimTask(task.id)}
+                    className="gold-button min-h-9 shrink-0 rounded-lg px-3 text-[10px] font-bold"
+                  >
+                    Claim
+                  </button>
                 ) : (
-                  <Link to={task.actionTo} className="gold-button flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-[10px] font-bold">Go <ChevronRight className="size-3" /></Link>
+                  <Link
+                    to={task.actionTo}
+                    className="gold-button flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-3 text-[10px] font-bold"
+                  >
+                    Go <ChevronRight className="size-3" />
+                  </Link>
                 )}
               </div>
             );
           })}
         </div>
-        <p className="relative mt-3 text-[9px] leading-relaxed text-muted-foreground">Spotlight rotates each Monday. Complete the listed objectives in their normal task cards; campaign display does not create duplicate rewards.</p>
+        <p className="relative mt-3 text-[9px] leading-relaxed text-muted-foreground">
+          Spotlight rotates each Monday. Complete the listed objectives in their normal task cards;
+          campaign display does not create duplicate rewards.
+        </p>
       </section>
 
       <section className="gold-card rounded-2xl p-4">
