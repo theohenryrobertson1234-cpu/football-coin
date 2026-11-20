@@ -1,11 +1,6 @@
 export type CompetitionFormat = "individual" | "team" | "knockout";
 export type CompetitionStage =
-  | "registration"
-  | "qualifier"
-  | "quarter-final"
-  | "semi-final"
-  | "final"
-  | "completed";
+  "registration" | "qualifier" | "quarter-final" | "semi-final" | "final" | "completed";
 
 export type CompetitionRules = {
   minLevel: number;
