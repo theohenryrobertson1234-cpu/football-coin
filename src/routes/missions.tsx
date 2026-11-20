@@ -38,7 +38,9 @@ function Missions() {
             <Trophy className="size-6 text-primary" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">Starter challenges</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
+              Starter challenges
+            </p>
             <h2 className="mt-1 font-display text-2xl font-bold uppercase">Earn your EP</h2>
           </div>
           <DemoBadge>Prototype</DemoBadge>
@@ -95,14 +97,18 @@ function Missions() {
             </div>
             <div className="mt-4 flex items-center justify-between text-xs">
               <span className="font-semibold">Progress</span>
-              <span className="tabular-nums text-muted-foreground">{fmt(progress)} / {fmt(mission.target)}</span>
+              <span className="tabular-nums text-muted-foreground">
+                {fmt(progress)} / {fmt(mission.target)}
+              </span>
             </div>
             <div className="mt-2">
               <Meter value={progress / mission.target} className="bg-ep" label={mission.title} />
             </div>
             <div className="surface mt-4 flex items-center justify-between gap-3 rounded-xl p-3">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Mission reward</p>
+                <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Mission reward
+                </p>
                 <p className="mt-1 flex items-center gap-1.5 font-display text-lg font-bold text-ep">
                   <Coins className="size-4" /> +{mission.rewardEp} EP
                 </p>
@@ -113,7 +119,15 @@ function Missions() {
                 onClick={() => claimMission(mission.id)}
                 className="gold-button flex min-h-10 min-w-28 items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold disabled:opacity-50"
               >
-                {claimed ? <><Check className="size-4" /> Claimed</> : complete ? "Claim reward" : "In progress"}
+                {claimed ? (
+                  <>
+                    <Check className="size-4" /> Claimed
+                  </>
+                ) : complete ? (
+                  "Claim reward"
+                ) : (
+                  "In progress"
+                )}
               </button>
             </div>
           </section>
