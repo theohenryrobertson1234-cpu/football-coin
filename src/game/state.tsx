@@ -64,7 +64,12 @@ const fresh = (): GameState => ({
   equippedBallSkin: "classic-gold",
   claimedMissionIds: [],
   claimedTaskIds: [],
-  taskCounters: { dayKey: getDayKey(Date.now()), dayTaps: 0, weekKey: getWeekKey(Date.now()), weekTaps: 0 },
+  taskCounters: {
+    dayKey: getDayKey(Date.now()),
+    dayTaps: 0,
+    weekKey: getWeekKey(Date.now()),
+    weekTaps: 0,
+  },
   activityLog: [],
 });
 
@@ -100,9 +105,15 @@ function normalizeState(value: unknown): GameState {
       ? raw.claimedTaskIds.filter((id): id is string => typeof id === "string")
       : [],
     taskCounters: {
-      dayKey: typeof raw.taskCounters?.dayKey === "string" ? raw.taskCounters.dayKey : getDayKey(Date.now()),
+      dayKey:
+        typeof raw.taskCounters?.dayKey === "string"
+          ? raw.taskCounters.dayKey
+          : getDayKey(Date.now()),
       dayTaps: finite(raw.taskCounters?.dayTaps, 0),
-      weekKey: typeof raw.taskCounters?.weekKey === "string" ? raw.taskCounters.weekKey : getWeekKey(Date.now()),
+      weekKey:
+        typeof raw.taskCounters?.weekKey === "string"
+          ? raw.taskCounters.weekKey
+          : getWeekKey(Date.now()),
       weekTaps: finite(raw.taskCounters?.weekTaps, 0),
     },
     activityLog: Array.isArray(raw.activityLog)
@@ -138,7 +149,13 @@ function normalizeSettings(value: unknown, fallback: Settings): Settings {
 
 function getDayKey(timestamp: number) {
   const date = new Date(timestamp);
-  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  return (
+    date.getFullYear() +
+    "-" +
+    String(date.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(date.getDate()).padStart(2, "0")
+  );
 }
 
 function getWeekKey(timestamp: number) {
@@ -323,7 +340,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
             : task.progressKey === "weeklyTaps"
               ? Math.min(weekTaps, task.target)
               : task.progressKey === "matches"
-                ? s.visitedMatches ? 1 : 0
+                ? s.visitedMatches
+                  ? 1
+                  : 0
                 : s.claimedMissionIds.length;
       if (progress < task.target) return s;
       return {
