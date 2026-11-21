@@ -278,7 +278,7 @@ function Home() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold">Task centre</p>
             <p className="text-[10px] text-muted-foreground">
-              Complete club objectives and collect EP rewards
+              Complete objectives and earn extra FC rewards
             </p>
           </div>
           <ChevronRight className="size-4 text-muted-foreground" />
