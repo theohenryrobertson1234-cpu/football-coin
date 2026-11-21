@@ -305,9 +305,7 @@ function Tasks() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider">
-                Community links
-              </h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider">Community links</h3>
               <p className="mt-1 text-[10px] text-muted-foreground">
                 Follow Football Coin updates when official links are available.
               </p>

@@ -24,7 +24,10 @@ function Missions() {
 
   return (
     <div className="gold-world space-y-4">
-      <PageTitle title="Mission board" subtitle="Complete focused challenges and earn Engagement Points." />
+      <PageTitle
+        title="Mission board"
+        subtitle="Complete focused challenges and earn Engagement Points."
+      />
 
       <section className="gold-card relative overflow-hidden rounded-3xl p-5">
         <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-primary/15 blur-3xl" />
