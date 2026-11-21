@@ -43,7 +43,7 @@ function Missions() {
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold uppercase">Earn your EP</h2>
           </div>
-          <DemoBadge>Prototype</DemoBadge>
+
         </div>
         <div className="relative mt-5 grid grid-cols-3 gap-2">
           <div className="surface rounded-xl p-3">
@@ -138,15 +138,9 @@ function Missions() {
       <section className="surface rounded-2xl p-4">
         <h3 className="text-sm font-bold">What are EP?</h3>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Engagement Points are separate from FC and XP. They are intended for optional predictions,
-          fan challenges and event participation. EP is not cash, cannot be withdrawn and is not a
-          promise of token value.
+          Engagement Points are earned by completing objectives, discovering game features and taking part in club activities.
         </p>
       </section>
-      <p className="px-2 text-center text-[10px] leading-relaxed text-muted-foreground">
-        Prototype missions are stored on this device and can be edited. Production rewards will be
-        calculated and credited by the game server.
-      </p>
-    </div>
+   </div>
   );
 }
