@@ -211,6 +211,9 @@ function Ball3D({
         float accentPatch = step(8.0, patchId);
         vec3 panelColour = mix(uPanel, uAccent, 0.42 + 0.12 * uPattern);
         vec3 leather = mix(uBase, panelColour, accentPatch * 0.82);
+        float pentagonCell = step(8.0, mod(cell.x * 5.0 + cell.y * 3.0, 13.0));
+        float pentagonShape = 1.0 - smoothstep(0.205, 0.235, length(local));
+        leather = mix(leather, uPanel * 0.82, pentagonCell * pentagonShape);
         leather = mix(leather, uPanel * 0.62, seam * 0.94);
 
         vec3 n = normalize(vNormal);
