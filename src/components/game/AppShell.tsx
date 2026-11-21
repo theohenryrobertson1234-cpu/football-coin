@@ -2,7 +2,6 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Home, Users, CalendarDays, Trophy, Share2, UserRound, Zap } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { playGameSound } from "@/game/sound";
-import { useGame } from "@/game/state";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
@@ -16,11 +15,9 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const { settings } = useGame();
   const isIntro = pathname === "/welcome" || pathname === "/onboarding";
 
   const handleUiSound = (event: MouseEvent<HTMLDivElement>) => {
-    if (!settings.sound) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     const control = target.closest<HTMLElement>(
