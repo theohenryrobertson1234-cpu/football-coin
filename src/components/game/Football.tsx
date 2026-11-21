@@ -352,12 +352,7 @@ function Ball3D({
 
   return (
     <span className={`relative block ${className}`}>
-      <BallSvg
-        base={base}
-        panel={panel}
-        accent={accent}
-        className="absolute inset-0 size-full"
-      />
+      <BallSvg base={base} panel={panel} accent={accent} className="absolute inset-0 size-full" />
       <canvas
         ref={canvasRef}
         className="relative z-10 block size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.62)]"
