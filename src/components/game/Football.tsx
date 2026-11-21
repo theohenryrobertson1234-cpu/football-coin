@@ -206,108 +206,34 @@ function BallSvg({
 
       <circle cx="100" cy="100" r="92" fill={`url(#${leatherId})`} />
       <g clipPath={`url(#${clipId})`}>
-        {pattern === "classic" && (
-          <g
-            fill={`url(#${panelId})`}
-            stroke="#17191E"
-            strokeOpacity=".52"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          >
-            <polygon points={pent(100, 100, 26)} />
-            {outer.map((o, i) => (
-              <polygon key={i} points={pent(o.x, o.y, 24, o.rot)} />
-            ))}
-            <path
-              d="M100 74 L100 44 M123 92 L154 82 M118 121 L138 151 M82 121 L62 151 M77 92 L46 82"
-              fill="none"
-              stroke={accent}
-              strokeOpacity=".55"
-              strokeWidth="2"
-            />
-          </g>
-        )}
-        {pattern === "aurora" && (
-          <g fill="none" strokeLinecap="round">
-            <path
-              d="M-10 120 C28 38 93 18 158 48 S220 106 205 132"
-              stroke={accent}
-              strokeWidth="13"
-              strokeOpacity=".9"
-            />
-            <path
-              d="M-12 153 C42 80 95 67 149 88 S206 140 213 166"
-              stroke="#E7FFF9"
-              strokeWidth="5"
-              strokeOpacity=".72"
-            />
-            <path
-              d="M25 12 C70 62 88 111 126 151 S174 195 198 205"
-              stroke={accent}
-              strokeWidth="8"
-              strokeOpacity=".72"
-            />
-            <circle cx="100" cy="100" r="57" stroke="#E7FFF9" strokeWidth="2" strokeOpacity=".55" />
-            <circle cx="100" cy="100" r="72" stroke={panel} strokeWidth="3" strokeOpacity=".72" />
-          </g>
-        )}
-        {pattern === "storm" && (
-          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path
-              d="M20 6 L78 66 L56 91 L111 130 L91 159 L177 208"
-              stroke={accent}
-              strokeWidth="15"
-            />
-            <path d="M160 -4 L118 54 L139 82 L91 119" stroke="#FFE8D7" strokeWidth="7" />
-            <path
-              d="M-8 102 L42 115 L24 144 L80 174"
-              stroke={base}
-              strokeWidth="8"
-              strokeOpacity=".82"
-            />
-            <path
-              d="M46 8 L68 38 M124 150 L155 177"
-              stroke="#fff"
-              strokeWidth="3"
-              strokeOpacity=".65"
-            />
-          </g>
-        )}
-        {pattern === "eclipse" && (
-          <g fill="none" strokeLinecap="round">
-            <ellipse
-              cx="100"
-              cy="100"
-              rx="78"
-              ry="28"
-              transform="rotate(-34 100 100)"
-              stroke={accent}
-              strokeWidth="8"
-              strokeOpacity=".95"
-            />
-            <ellipse
-              cx="100"
-              cy="100"
-              rx="58"
-              ry="19"
-              transform="rotate(42 100 100)"
-              stroke="#F8EFFF"
-              strokeWidth="4"
-              strokeOpacity=".76"
-            />
-            <circle cx="100" cy="100" r="42" stroke={accent} strokeWidth="9" strokeOpacity=".9" />
-            <circle
-              cx="137"
-              cy="61"
-              r="18"
-              fill={accent}
-              fillOpacity=".85"
-              stroke={panel}
-              strokeWidth="5"
-            />
-            <circle cx="61" cy="143" r="9" fill="#fff" fillOpacity=".7" />
-          </g>
-        )}
+        {/* Traditional stitched football panels: a central pentagon surrounded by curved hexagonal sections. */}
+        <g stroke={panel} strokeWidth="2.4" strokeLinejoin="round">
+          <path d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
+            fill={accent} fillOpacity=".82" />
+          <path d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
+            fill="none" stroke="#fff" strokeOpacity=".24" strokeWidth="1" />
+          <path d="M-8 24 Q42 9 78 36 L66 61 L28 72 L-8 56 Z" fill={base} />
+          <path d="M128 38 Q164 17 210 35 L208 83 L171 94 L143 65 Z" fill={panel} />
+          <path d="M-10 56 L28 72 L37 112 L12 145 L-12 132 Z" fill={panel} />
+          <path d="M28 72 L66 61 L77 88 L64 126 L37 112 Z" fill={base} />
+          <path d="M143 65 L171 94 L164 132 L132 151 L118 122 L132 91 Z" fill={base} />
+          <path d="M171 94 L208 83 L212 145 L181 164 L164 132 Z" fill={accent} fillOpacity=".68" />
+          <path d="M37 112 L64 126 L78 164 L52 196 L12 174 L12 145 Z" fill={accent} fillOpacity=".62" />
+          <path d="M64 126 L104 101 L118 122 L132 151 L112 184 L78 164 Z" fill={panel} />
+          <path d="M132 151 L164 132 L181 164 L161 202 L112 184 Z" fill={base} />
+        </g>
+        {/* Fine seams and embossed panel grain make the finish read as stitched match-ball leather. */}
+        <g fill="none" stroke="#101114" strokeOpacity=".72" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M78 36 Q45 31 28 72 M66 61 Q51 86 37 112 M77 88 Q72 112 64 126 M104 101 Q93 145 78 164 M132 91 Q146 111 164 132 M143 65 Q158 76 171 94 M118 122 Q125 139 132 151 M28 72 Q14 102 12 145 M164 132 Q175 150 181 164" />
+        </g>
+        <g fill="none" stroke={accent} strokeOpacity=".42" strokeWidth="1">
+          <path d="M78 36 Q45 31 28 72 M66 61 Q51 86 37 112 M77 88 Q72 112 64 126 M104 101 Q93 145 78 164 M132 91 Q146 111 164 132 M143 65 Q158 76 171 94 M118 122 Q125 139 132 151" />
+        </g>
+        <g fill="#fff" opacity=".09">
+          {Array.from({ length: 24 }, (_, i) => (
+            <circle key={i} cx={24 + ((i * 37) % 154)} cy={20 + ((i * 53) % 158)} r=".8" />
+          ))}
+        </g>
       </g>
 
       <circle cx="100" cy="100" r="92" fill={`url(#${shadeId})`} />
