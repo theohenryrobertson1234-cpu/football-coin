@@ -132,7 +132,6 @@ function Welcome() {
             : "This is more than a pitch. It is your arena to play, progress and build a legacy—one touch at a time."}
         </p>
 
->
       </main>
 
       <footer className="space-y-3">
