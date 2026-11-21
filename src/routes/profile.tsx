@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  Volume2,
   Accessibility,
   Award,
   Receipt,
@@ -224,13 +223,6 @@ function Profile() {
         <span className="text-gold">Open →</span>
       </Link>
       <section className="surface divide-y divide-border rounded-2xl">
-        <Row icon={Volume2} label="Tap sound" desc="On by default; turn off whenever you like">
-          <Switch
-            checked={settings.sound}
-            onCheckedChange={(v) => setSettings({ sound: v })}
-            aria-label="Tap sound"
-          />
-        </Row>
         <Row
           icon={Accessibility}
           label="Reduced motion"
@@ -284,9 +276,6 @@ function Profile() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <p className="px-2 text-center text-[11px] text-muted-foreground">
-        Prototype only. Balances here are not secure, not final and have no cash value.
-      </p>
     </div>
   );
 }
@@ -297,7 +286,7 @@ function Row({
   desc,
   children,
 }: {
-  icon: typeof Volume2;
+  icon: typeof Accessibility;
   label: string;
   desc: string;
   children: React.ReactNode;
