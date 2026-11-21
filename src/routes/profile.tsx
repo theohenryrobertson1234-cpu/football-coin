@@ -4,14 +4,11 @@ import {
   Accessibility,
   Award,
   Receipt,
-  LifeBuoy,
   RotateCcw,
   Lock,
   Check,
-  Link2,
-  ShieldCheck,
 } from "lucide-react";
-import { DemoBadge, PageTitle } from "@/components/game/ui";
+import { PageTitle } from "@/components/game/ui";
 import { BallPreview } from "@/components/game/Football";
 import { Switch } from "@/components/ui/switch";
 import { levelFor } from "@/game/logic";
@@ -75,44 +72,17 @@ function Profile() {
   ];
   return (
     <div className="space-y-4">
-      <PageTitle title="Profile" subtitle="Demo fan · stats stored on this device" />
+      <PageTitle title="Profile" subtitle="Your football journey" />
       <section className="gold-card flex items-center gap-4 rounded-2xl p-4">
         <div className="bg-gold flex size-14 items-center justify-center rounded-2xl font-display text-2xl font-bold text-primary-foreground">
           {lvl.level}
         </div>
         <div>
-          <p className="font-semibold">Fan #0001</p>
+          <p className="font-semibold">Football Coin player</p>
           <p className="text-xs text-muted-foreground">
             Level {lvl.level} · {lvl.rank}
           </p>
         </div>
-        <div className="ml-auto">
-          <DemoBadge />
-        </div>
-      </section>
-      <section className="gold-card rounded-2xl p-4">
-        <div className="flex items-center gap-3">
-          <div className="gold-icon flex size-10 items-center justify-center rounded-xl">
-            <Link2 className="size-5 text-primary" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-bold">One Football Coin account</h2>
-            <p className="text-[10px] text-primary">Cross-platform linking · planned</p>
-          </div>
-          <ShieldCheck className="size-5 text-muted-foreground" />
-        </div>
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          The planned account system will let you use one player identity across the Telegram Mini
-          App and the external web or Android game. A secure one-time linking code will connect the
-          accounts and keep verified inventory in sync.
-        </p>
-        <button
-          type="button"
-          disabled
-          className="gold-button mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-bold"
-        >
-          <Lock className="size-3.5" /> Account linking is not active yet
-        </button>
       </section>
       <section className="grid grid-cols-4 gap-2">
         {stats.map((s) => (
@@ -171,9 +141,9 @@ function Profile() {
             <h2 className="text-sm font-semibold">Ball collection</h2>
             <p className="text-xs text-muted-foreground">Equip an unlocked design.</p>
           </div>
-          <DemoBadge>
-            {state.unlockedBallSkins.length} / {BALL_SKINS.length} owned
-          </DemoBadge>
+          <span className="text-xs font-semibold text-primary">
+            {state.unlockedBallSkins.length} / {BALL_SKINS.length}
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {BALL_SKINS.map((skin) => {
@@ -210,10 +180,6 @@ function Profile() {
             );
           })}
         </div>
-        <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
-          Event skins are previewed here. Unlocking them will be connected to verified event
-          participation when the events backend is ready.
-        </p>
       </section>
       <Link
         to="/welcome"
@@ -243,10 +209,7 @@ function Profile() {
             Open →
           </Link>
         </Row>
-        <Row icon={LifeBuoy} label="Support" desc="Coming soon">
-          <DemoBadge>Soon</DemoBadge>
-        </Row>
-        <Row icon={RotateCcw} label="Reset demo" desc="Restore starting demo balances">
+        <Row icon={RotateCcw} label="Reset progress" desc="Start your football journey again">
           <button
             type="button"
             onClick={() => setResetOpen(true)}
@@ -259,9 +222,9 @@ function Profile() {
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
         <AlertDialogContent className="gold-card border-primary/25 sm:rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Reset your demo progress?</AlertDialogTitle>
+            <AlertDialogTitle>Reset your progress?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will restore your starting FC, XP, EP, energy, task progress, achievements and
+              This will restore your FC, XP, EP, energy, task progress, achievements and
               activity history on this device. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -271,7 +234,7 @@ function Profile() {
               className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={resetDemo}
             >
-              Reset demo
+              Reset progress
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
