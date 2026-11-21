@@ -93,6 +93,7 @@ export type TaskDefinition = {
   progressKey: TaskProgressKey;
   target: number;
   rewardEp: number;
+  rewardFc: number;
   actionLabel: string;
   actionTo: "/" | "/matches" | "/missions";
 };
@@ -107,6 +108,7 @@ export const DEMO_TASKS: TaskDefinition[] = [
     progressKey: "taps",
     target: 50,
     rewardEp: 5,
+    rewardFc: 100,
     actionLabel: "Play now",
     actionTo: "/",
   },
@@ -119,6 +121,7 @@ export const DEMO_TASKS: TaskDefinition[] = [
     progressKey: "taps",
     target: 200,
     rewardEp: 10,
+    rewardFc: 150,
     actionLabel: "Continue training",
     actionTo: "/",
   },
@@ -131,6 +134,7 @@ export const DEMO_TASKS: TaskDefinition[] = [
     progressKey: "missions",
     target: 1,
     rewardEp: 8,
+    rewardFc: 200,
     actionLabel: "View missions",
     actionTo: "/missions",
   },
@@ -143,6 +147,7 @@ export const DEMO_TASKS: TaskDefinition[] = [
     progressKey: "dailyTaps",
     target: 20,
     rewardEp: 2,
+    rewardFc: 100,
     actionLabel: "Start training",
     actionTo: "/",
   },
@@ -155,6 +160,7 @@ export const DEMO_TASKS: TaskDefinition[] = [
     progressKey: "dailyTaps",
     target: 60,
     rewardEp: 4,
+    rewardFc: 150,
     actionLabel: "Keep playing",
     actionTo: "/",
   },
@@ -167,6 +173,7 @@ export const DEMO_TASKS: TaskDefinition[] = [
     progressKey: "weeklyTaps",
     target: 250,
     rewardEp: 12,
+    rewardFc: 300,
     actionLabel: "Train this week",
     actionTo: "/",
   },
