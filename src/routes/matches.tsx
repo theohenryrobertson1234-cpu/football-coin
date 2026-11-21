@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CalendarDays, Sparkles, ShieldCheck, Trophy, CheckCircle2 } from "lucide-react";
-import { DemoBadge, PageTitle } from "@/components/game/ui";
+import { PageTitle } from "@/components/game/ui";
 import { useGame } from "@/game/state";
 
 const fixtures = [
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/matches")({
       { title: "Matches — Football Coin" },
       {
         name: "description",
-        content: "Explore fictional fixtures and save free demo predictions.",
+        content: "Explore featured fixtures and make your matchday picks.",
       },
     ],
   }),
@@ -70,7 +70,7 @@ function Matches() {
               This week
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold">FIXTURE LIST</h2>
-            <p className="mt-1 text-xs text-muted-foreground">3 fictional matches · 1 cup tie</p>
+            <p className="mt-1 text-xs text-muted-foreground">3 featured fixtures</p>
           </div>
           <div className="gold-icon flex size-12 items-center justify-center rounded-2xl">
             <Trophy className="size-6 text-primary" />
@@ -79,7 +79,7 @@ function Matches() {
       </section>
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold uppercase tracking-wider">Upcoming games</h2>
-        <DemoBadge>Fictional league</DemoBadge>
+
       </div>
       {fixtures.map((f) => (
         <section
@@ -182,19 +182,13 @@ function Matches() {
         onClick={() => setSaved(true)}
         className="gold-button flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold disabled:opacity-40"
       >
-        <ShieldCheck className="size-4" /> Save demo predictions
+        <ShieldCheck className="size-4" /> Save picks
       </button>
       {saved && (
         <div className="surface flex items-center gap-2 rounded-xl p-3 text-xs text-primary">
-          <CheckCircle2 className="size-4" /> {Object.keys(picks).length} prediction
-          {Object.keys(picks).length === 1 ? "" : "s"} saved for this screen only. They do not
-          affect balances or rewards.
+          <CheckCircle2 className="size-4" /> Your picks are saved.
         </div>
       )}
-      <p className="flex items-start gap-2 px-1 text-[10px] leading-relaxed text-muted-foreground">
-        <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary" /> These are fictional teams and
-        sample fixtures. No betting, entry fee, cash prize or real-world match result is involved.
-      </p>
-    </div>
+   </div>
   );
 }
