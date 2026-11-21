@@ -33,29 +33,29 @@ const HOME_CLIPS = [
 ];
 
 function HomeCinematicBackdrop() {
-  const [active, setActive] = useState(0);
-  const [incoming, setIncoming] = useState(1);
-  const [crossfading, setCrossfading] = useState(false);
-  const swapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [clipIndex, setClipIndex] = useState(0);
+  const [videoReady, setVideoReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  useEffect(
-    () => () => {
-      if (swapTimer.current) clearTimeout(swapTimer.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    setVideoReady(false);
+    const timeout = window.setTimeout(() => {
+      setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
+    }, 9_000);
+    return () => window.clearTimeout(timeout);
+  }, [clipIndex]);
 
-  const dissolveToNext = () => {
-    if (crossfading) return;
-    setCrossfading(true);
-    swapTimer.current = setTimeout(() => {
-      setActive(incoming);
-      setIncoming((current) => {
-        const choices = HOME_CLIPS.map((_, index) => index).filter((index) => index !== current);
-        return choices[Math.floor(Math.random() * choices.length)] ?? 0;
-      });
-      setCrossfading(false);
-    }, 2200);
+  const advance = () => {
+    setVideoReady(false);
+    setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
+  };
+
+  const handleCanPlay = () => {
+    setVideoReady(true);
+    const video = videoRef.current;
+    if (video?.paused) {
+      void video.play().catch(() => setVideoReady(false));
+    }
   };
 
   return (
@@ -63,32 +63,26 @@ function HomeCinematicBackdrop() {
       aria-hidden="true"
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
+      <div className="home-cinematic-fallback absolute inset-0" />
       <video
-        key={HOME_CLIPS[active]}
-        className={`home-cinematic-video ${crossfading ? "is-outgoing" : "is-visible"}`}
-        src={HOME_CLIPS[active]}
+        ref={videoRef}
+        key={HOME_CLIPS[clipIndex]}
+        className={`home-cinematic-video ${videoReady ? "is-visible" : "is-incoming"}`}
+        src={HOME_CLIPS[clipIndex]}
         autoPlay
         muted
         playsInline
-        preload="auto"
-        onEnded={dissolveToNext}
-        onError={dissolveToNext}
-      />
-      <video
-        key={HOME_CLIPS[incoming]}
-        className={`home-cinematic-video ${crossfading ? "is-visible" : "is-incoming"}`}
-        src={HOME_CLIPS[incoming]}
-        autoPlay
-        muted
-        playsInline
-        loop
-        preload="auto"
+        loop={false}
+        preload="metadata"
+        onCanPlay={handleCanPlay}
+        onEnded={advance}
+        onError={advance}
+        onStalled={() => setVideoReady(false)}
       />
       <div className="home-cinematic-shade absolute inset-0" />
     </div>
   );
 }
-
 function fmtTime(s: number) {
   const m = Math.floor(s / 60),
     h = Math.floor(m / 60);
