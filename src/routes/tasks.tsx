@@ -150,8 +150,9 @@ function Tasks() {
         </p>
       </section>
 
-      <section className="gold-card relative overflow-hidden rounded-2xl p-4">
-        <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-primary/10 blur-3xl" />
+      {filter === "All" && (
+        <section className="gold-card relative overflow-hidden rounded-2xl p-4">
+          <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-primary/10 blur-3xl" />
         <div className="relative flex items-center justify-between gap-2">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-primary">
@@ -204,10 +205,11 @@ function Tasks() {
             );
           })}
         </div>
-        <p className="relative mt-3 text-[9px] leading-relaxed text-muted-foreground">
-          A fresh set of spotlight objectives keeps your weekly training varied.
-        </p>
-      </section>
+          <p className="relative mt-3 text-[9px] leading-relaxed text-muted-foreground">
+            A fresh set of spotlight objectives keeps your weekly training varied.
+          </p>
+        </section>
+      )}
 
       <div className="grid grid-cols-5 gap-1 rounded-xl bg-secondary/60 p-1">
         {FILTERS.map((item) => (
