@@ -62,6 +62,7 @@ export function Football() {
           empty ? "Out of energy" : `Tap the football to earn ${GAME_CONFIG.rewards.fcPerTap} FC`
         }
         aria-disabled={empty}
+        disabled={empty}
         onPointerDown={() => setPressed(true)}
         onClick={onActivate}
         onPointerUp={() => setPressed(false)}
@@ -75,7 +76,6 @@ export function Football() {
             className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""}`}
           >
             <span
-              key={idRef.current}
               className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
             >
               <BallPreview skin={skin} animate={!settings.reducedMotion} />
