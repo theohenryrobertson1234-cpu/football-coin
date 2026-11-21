@@ -212,8 +212,12 @@ function Referrals() {
           participate in the free community referral programme.
         </p>
         <div className="surface rounded-xl p-3">
-          <p className="font-display text-3xl font-black text-gold">+{FREE_REFERRAL_REWARD.toLocaleString("en-NG")} FC</p>
-          <p className="mt-1 text-xs text-muted-foreground">For every {FREE_REFERRAL_COUNT} verified successful referrals</p>
+          <p className="font-display text-3xl font-black text-gold">
+            +{FREE_REFERRAL_REWARD.toLocaleString("en-NG")} FC
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            For every {FREE_REFERRAL_COUNT} verified successful referrals
+          </p>
         </div>
         <div className="surface flex items-center gap-3 rounded-xl p-3">
           <ShieldCheck className="size-5 shrink-0 text-primary" />
@@ -226,7 +230,8 @@ function Referrals() {
           </div>
         </div>
         <p className="text-[10px] text-muted-foreground">
-          Your reward is 500 FC for every 10 genuine, verified referrals. Referral counting and coin crediting will activate when the account and anti-fraud service is connected.
+          Your reward is 500 FC for every 10 genuine, verified referrals. Referral counting and coin
+          crediting will activate when the account and anti-fraud service is connected.
         </p>
       </section>
 
