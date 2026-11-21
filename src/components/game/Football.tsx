@@ -74,13 +74,11 @@ export function Football() {
           <span
             className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""}`}
           >
-            <span className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-rotate-3d"}`}>
-              <span
-                key={idRef.current}
-                className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
-              >
-                <BallPreview skin={skin} animate={!settings.reducedMotion} />
-              </span>
+            <span
+              key={idRef.current}
+              className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
+            >
+              <BallPreview skin={skin} animate={!settings.reducedMotion} />
             </span>
           </span>
         </span>
@@ -212,7 +210,10 @@ function Ball3D({
         vec3 panelColour = mix(uPanel, uAccent, 0.42 + 0.12 * uPattern);
         vec3 leather = mix(uBase, panelColour, accentPatch * 0.82);
         float pentagonCell = step(8.0, mod(cell.x * 5.0 + cell.y * 3.0, 13.0));
-        float pentagonShape = 1.0 - smoothstep(0.205, 0.235, length(local));
+        float pentAngle = atan(local.y, local.x);
+        float pentSector = mod(pentAngle + 3.1415926, 1.256637) - 0.6283185;
+        float pentDistance = length(local) * cos(pentSector);
+        float pentagonShape = 1.0 - smoothstep(0.19, 0.22, pentDistance);
         leather = mix(leather, uPanel * 0.82, pentagonCell * pentagonShape);
         leather = mix(leather, uPanel * 0.62, seam * 0.94);
 
