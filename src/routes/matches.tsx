@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarDays, Shield, Trophy } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
-import { useGame } from "@/game/state";
 
 const fixtures = [
   { id: 1, home: "Northside Lions", away: "Harbour Rovers", when: "SAT · 15:00", round: "Matchday 08", accent: "from-amber-500/20" },
@@ -20,8 +19,6 @@ export const Route = createFileRoute("/matches")({
 });
 
 function Matches() {
-  const { markVisitedMatches } = useGame();
-
   return (
     <div className="gold-world space-y-4">
       <PageTitle title="Match centre" subtitle="Your fixture board. More matchday features will arrive in a future stage." />
@@ -52,15 +49,19 @@ function Matches() {
               <span>{fixture.round}</span>
             </div>
             <div className="my-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-              {[fixture.home, fixture.away].map((team, index) => (
-                <div key={team}>
-                  <div className="gold-icon mx-auto mb-2 flex size-12 items-center justify-center rounded-xl font-display text-sm font-black">
-                    {team.split(" ").map((word) => word[0]).join("")}
-                  </div>
-                  <p className="text-center text-xs font-bold">{team}</p>
-                  {index === 0 && <span className="sr-only">Home team</span>}
+              <div>
+                <div className="gold-icon mx-auto mb-2 flex size-12 items-center justify-center rounded-xl font-display text-sm font-black">
+                  {fixture.home.split(" ").map((word) => word[0]).join("")}
                 </div>
-              )).reduce((items, item, index) => index === 0 ? [item, <span key="vs" className="font-display text-xs font-bold text-muted-foreground">VS</span>] : [...items, item], [] as React.ReactNode[])}
+                <p className="text-center text-xs font-bold">{fixture.home}</p>
+              </div>
+              <span className="font-display text-xs font-bold text-muted-foreground">VS</span>
+              <div>
+                <div className="gold-icon mx-auto mb-2 flex size-12 items-center justify-center rounded-xl font-display text-sm font-black">
+                  {fixture.away.split(" ").map((word) => word[0]).join("")}
+                </div>
+                <p className="text-center text-xs font-bold">{fixture.away}</p>
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-2 border-t border-border/70 p-3 text-[10px] text-muted-foreground">
