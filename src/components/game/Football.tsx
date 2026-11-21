@@ -372,31 +372,20 @@ function BallSvg({
   base,
   panel,
   accent,
-  pattern,
   className,
 }: {
   base: string;
   panel: string;
   accent: string;
-  pattern: BallSkin["pattern"];
   className: string;
 }) {
   const uid = useId().replace(/:/g, "");
   const leatherId = `leather-${uid}`;
-  const panelId = `panel-${uid}`;
   const shadeId = `shade-${uid}`;
   const rimId = `rim-${uid}`;
   const clipId = `ball-clip-${uid}`;
 
-  const pent = (cx: number, cy: number, r: number, rot = -90) =>
-    Array.from({ length: 5 }, (_, i) => {
-      const a = ((rot + i * 72) * Math.PI) / 180;
-      return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
-    }).join(" ");
-  const outer = Array.from({ length: 5 }, (_, i) => {
-    const a = ((-90 + 36 + i * 72) * Math.PI) / 180;
-    return { x: 100 + 78 * Math.cos(a), y: 100 + 78 * Math.sin(a), rot: -90 + 36 + i * 72 + 180 };
-  });
+
 
   return (
     <svg
