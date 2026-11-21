@@ -49,7 +49,7 @@ export type TaskClaimReceipt = {
   idempotencyKey: string;
   ledgerEntryId: string;
   taskId: string;
-  awardedEp: number;
+  awardedFc: number;
   wallet: ServerWalletSnapshot;
   serverTime: string;
 };
@@ -189,7 +189,7 @@ export function isTaskClaimReceipt(value: unknown): value is TaskClaimReceipt {
     value["ledgerEntryId"].length > 0 &&
     typeof value["taskId"] === "string" &&
     value["taskId"].length > 0 &&
-    isNonNegativeInteger(value["awardedEp"]) &&
+    isNonNegativeInteger(value["awardedFc"]) &&
     isServerWalletSnapshot(value["wallet"]) &&
     isTimestamp(value["serverTime"])
   );
