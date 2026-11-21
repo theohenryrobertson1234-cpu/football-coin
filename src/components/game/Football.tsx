@@ -130,13 +130,211 @@ export function BallPreview({
   className?: string;
 }) {
   return (
-    <BallSvg
+    <Ball3D
       base={skin.base}
       panel={skin.panel}
       accent={skin.accent}
       pattern={skin.pattern}
       className={className}
     />
+  );
+}
+
+function Ball3D({
+  base,
+  panel,
+  accent,
+  pattern,
+  className,
+}: {
+  base: string;
+  panel: string;
+  accent: string;
+  pattern: BallSkin["pattern"];
+  className: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: true, powerPreference: "low-power" });
+    if (!gl) return;
+
+    const vertexSource = `
+      attribute vec3 aPosition;
+      attribute vec2 aUv;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      void main() {
+        float a = uTime * 0.58;
+        float ca = cos(a), sa = sin(a);
+        vec3 p = vec3(aPosition.x * ca - aPosition.z * sa, aPosition.y, aPosition.x * sa + aPosition.z * ca);
+        float tilt = -0.18;
+        float ct = cos(tilt), st = sin(tilt);
+        p = vec3(p.x, p.y * ct - p.z * st, p.y * st + p.z * ct);
+        float perspective = 2.65 / (2.65 - p.z);
+        gl_Position = vec4(p.xy * perspective * 0.91, p.z * 0.28, 1.0);
+        vUv = aUv;
+        vNormal = normalize(vec3(p.x, p.y, p.z));
+        vPosition = p;
+      }`;
+
+    const fragmentSource = `
+      precision mediump float;
+      uniform vec3 uBase;
+      uniform vec3 uPanel;
+      uniform vec3 uAccent;
+      uniform float uPattern;
+      varying vec2 vUv;
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      float hexDistance(vec2 p) {
+        p = abs(p);
+        return max(p.x * 0.866025 + p.y * 0.5, p.y);
+      }
+      void main() {
+        vec2 grid = vUv * vec2(12.0, 7.0);
+        grid.x += mod(floor(grid.y), 2.0) * 0.5;
+        vec2 cell = floor(grid);
+        vec2 local = fract(grid) - 0.5;
+        float edge = 0.5 - hexDistance(local);
+        float seam = 1.0 - smoothstep(0.012, 0.035, edge);
+        float patchId = mod(cell.x * 3.0 + cell.y * 5.0, 11.0);
+        float accentPatch = step(8.0, patchId);
+        vec3 panelColour = mix(uPanel, uAccent, 0.42 + 0.12 * uPattern);
+        vec3 leather = mix(uBase, panelColour, accentPatch * 0.82);
+        leather = mix(leather, uPanel * 0.62, seam * 0.94);
+
+        vec3 n = normalize(vNormal);
+        vec3 lightDir = normalize(vec3(-0.48, 0.72, 0.92));
+        float diffuse = max(dot(n, lightDir), 0.0);
+        vec3 viewDir = vec3(0.0, 0.0, 1.0);
+        vec3 halfDir = normalize(lightDir + viewDir);
+        float specular = pow(max(dot(n, halfDir), 0.0), 34.0);
+        float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.2);
+        float grain = fract(sin(dot(vUv * 900.0, vec2(12.9898, 78.233))) * 43758.5453);
+        leather *= 0.42 + diffuse * 0.68;
+        leather += vec3(0.10, 0.09, 0.07) * specular;
+        leather += uAccent * (0.08 * rim);
+        leather *= 0.985 + grain * 0.03;
+        gl_FragColor = vec4(leather, 1.0);
+      }`;
+
+    const compile = (type: number, source: string) => {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    };
+    const vs = compile(gl.VERTEX_SHADER, vertexSource);
+    const fs = compile(gl.FRAGMENT_SHADER, fragmentSource);
+    if (!vs || !fs) return;
+    const program = gl.createProgram();
+    if (!program) return;
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    const rings = 36, segments = 56;
+    for (let y = 0; y <= rings; y++) {
+      const v = y / rings;
+      const phi = v * Math.PI;
+      for (let x = 0; x <= segments; x++) {
+        const u = x / segments;
+        const theta = u * Math.PI * 2;
+        positions.push(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+        uvs.push(u, v);
+      }
+    }
+    for (let y = 0; y < rings; y++) {
+      for (let x = 0; x < segments; x++) {
+        const i = y * (segments + 1) + x;
+        indices.push(i, i + segments + 1, i + 1, i + 1, i + segments + 1, i + segments + 2);
+      }
+    }
+
+    const positionBuffer = gl.createBuffer();
+    const uvBuffer = gl.createBuffer();
+    const indexBuffer = gl.createBuffer();
+    if (!positionBuffer || !uvBuffer || !indexBuffer) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+    const positionLocation = gl.getAttribLocation(program, "aPosition");
+    gl.enableVertexAttribArray(positionLocation);
+    gl.vertexAttribPointer(positionLocation, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
+    const uvLocation = gl.getAttribLocation(program, "aUv");
+    gl.enableVertexAttribArray(uvLocation);
+    gl.vertexAttribPointer(uvLocation, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+    const colour = (hex: string) => {
+      const value = Number.parseInt(hex.replace("#", ""), 16);
+      return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+    };
+    const setColour = (name: string, value: string) => {
+      const location = gl.getUniformLocation(program, name);
+      if (location) gl.uniform3fv(location, colour(value));
+    };
+    setColour("uBase", base);
+    setColour("uPanel", panel);
+    setColour("uAccent", accent);
+    const patternLocation = gl.getUniformLocation(program, "uPattern");
+    if (patternLocation) gl.uniform1f(patternLocation, ["classic", "aurora", "storm", "eclipse"].indexOf(pattern));
+    const timeLocation = gl.getUniformLocation(program, "uTime");
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.clearColor(0, 0, 0, 0);
+    canvas.width = 512;
+    canvas.height = 512;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+
+    let frame = 0;
+    let last = 0;
+    let running = true;
+    const draw = (now: number) => {
+      if (!running) return;
+      if (now - last >= 32) {
+        last = now;
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        if (timeLocation) gl.uniform1f(timeLocation, now / 1000);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => {
+      running = false;
+      cancelAnimationFrame(frame);
+      gl.deleteBuffer(positionBuffer);
+      gl.deleteBuffer(uvBuffer);
+      gl.deleteBuffer(indexBuffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+    };
+  }, [base, panel, accent, pattern]);
+
+  return (
+    <span className={`relative block ${className}`}>
+      <BallSvg base={base} panel={panel} accent={accent} pattern={pattern} className="absolute inset-0 size-full" />
+      <canvas ref={canvasRef} className="relative z-10 block size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.62)]" aria-hidden />
+    </span>
   );
 }
 
