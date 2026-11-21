@@ -434,3 +434,36 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .animate-ball-rotate-3d { animation: none !important; }
 }
+
+
+/* Cinematic home backdrop: slow, muted football footage dissolves behind the UI. */
+.home-cinematic-backdrop {
+  min-height: 100%;
+  background: radial-gradient(ellipse at 50% 30%, oklch(0.28 0.05 145 / .55), oklch(0.08 0.008 265));
+}
+.home-cinematic-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(.78) contrast(1.06);
+  transition: opacity 2200ms ease-in-out;
+  will-change: opacity;
+}
+.home-cinematic-video.is-visible { opacity: .42; }
+.home-cinematic-video.is-outgoing { opacity: .08; }
+.home-cinematic-video.is-incoming { opacity: 0; }
+.home-cinematic-shade {
+  background:
+    linear-gradient(180deg, oklch(0.08 0.008 265 / .62), oklch(0.09 0.01 265 / .28) 34%, oklch(0.09 0.01 265 / .76) 82%, oklch(0.08 0.008 265 / .96)),
+    linear-gradient(90deg, oklch(0.08 0.008 265 / .44), transparent 55%, oklch(0.08 0.008 265 / .32));
+}
+.home-cinematic-content .gold-card {
+  background: linear-gradient(145deg, oklch(0.2 0.02 78 / .82), oklch(0.1 0.008 265 / .84) 62%);
+  backdrop-filter: blur(9px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-cinematic-video { transition: none; }
+}
