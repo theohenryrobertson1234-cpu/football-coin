@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Zap, Sparkles, Target, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
@@ -39,7 +39,7 @@ function HomeCinematicBackdrop() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const failedAttempts = useRef(0);
 
-  const skipUnavailableClip = () => {
+  const skipUnavailableClip = useCallback(() => {
     setVideoReady(false);
     failedAttempts.current += 1;
     if (failedAttempts.current >= HOME_CLIPS.length) {
@@ -47,13 +47,13 @@ function HomeCinematicBackdrop() {
       return;
     }
     setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
-  };
+  }, []);
 
   useEffect(() => {
     if (videoReady || videoDisabled) return;
     const timeout = window.setTimeout(skipUnavailableClip, 8_000);
     return () => window.clearTimeout(timeout);
-  }, [clipIndex, videoReady, videoDisabled]);
+  }, [clipIndex, videoReady, videoDisabled, skipUnavailableClip]);
 
   const advance = () => {
     failedAttempts.current = 0;
