@@ -213,6 +213,15 @@ function Ball3D({
         float accentPatch = step(8.0, patchId);
         vec3 panelColour = mix(uPanel, uAccent, 0.42 + 0.12 * uPattern);
         vec3 leather = mix(uBase, panelColour, accentPatch * 0.82);
+        float auroraMark = 1.0 - smoothstep(0.015, 0.12, abs(sin((vUv.x * 3.0 + sin(vUv.y * 8.0) * 0.075) * 3.1415926)));
+        float stormMark = 1.0 - smoothstep(0.02, 0.13, abs(sin((vUv.x * 8.0 - vUv.y * 3.0 + sin(vUv.y * 11.0) * 0.08) * 3.1415926)));
+        float eclipseMark = 1.0 - smoothstep(0.018, 0.09, abs(sin(length((vUv - vec2(0.5, 0.5)) * vec2(1.0, 1.35)) * 29.0)));
+        float styleMark = mix(auroraMark, stormMark, step(1.5, uPattern));
+        styleMark = mix(styleMark, eclipseMark, step(2.5, uPattern));
+        styleMark *= step(0.5, uPattern);
+        vec3 motifTone = mix(uPanel, uAccent, step(0.5, uPattern));
+        leather = mix(leather, motifTone, styleMark * 0.34);
+
         float pentagonCell = step(8.0, mod(cell.x * 5.0 + cell.y * 3.0, 13.0));
         float pentAngle = atan(local.y, local.x);
         float pentSector = mod(pentAngle + 3.1415926, 1.256637) - 0.6283185;
@@ -352,7 +361,7 @@ function Ball3D({
 
   return (
     <span className={`relative block ${className}`}>
-      <BallSvg base={base} panel={panel} accent={accent} className="absolute inset-0 size-full" />
+      <BallSvg base={base} panel={panel} accent={accent} pattern={pattern} className="absolute inset-0 size-full" />
       <canvas
         ref={canvasRef}
         className="relative z-10 block size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.62)]"
@@ -366,11 +375,13 @@ function BallSvg({
   base,
   panel,
   accent,
+  pattern,
   className,
 }: {
   base: string;
   panel: string;
   accent: string;
+  pattern: BallSkin["pattern"];
   className: string;
 }) {
   const uid = useId().replace(/:/g, "");
@@ -445,6 +456,25 @@ function BallSvg({
         <g fill="none" stroke={accent} strokeOpacity=".42" strokeWidth="1">
           <path d="M78 36 Q45 31 28 72 M66 61 Q51 86 37 112 M77 88 Q72 112 64 126 M104 101 Q93 145 78 164 M132 91 Q146 111 164 132 M143 65 Q158 76 171 94 M118 122 Q125 139 132 151" />
         </g>
+        {pattern === "aurora" && (
+          <g fill="none" stroke={accent} strokeLinecap="round" strokeWidth="7" opacity=".9">
+            <path d="M-12 122 C28 80 46 170 92 121 S154 67 214 104" />
+            <path d="M-8 145 C32 103 55 191 101 143 S162 91 211 126" stroke="#fff" strokeWidth="2.5" opacity=".85" />
+          </g>
+        )}
+        {pattern === "storm" && (
+          <g fill={accent} opacity=".9">
+            <path d="M18 14 L76 36 L54 76 L91 91 L34 82 L51 51 Z" />
+            <path d="M144 104 L188 88 L166 128 L194 144 L139 151 L158 126 Z" />
+            <path d="M62 152 L99 133 L86 166 L113 180 L66 178 L79 161 Z" opacity=".72" />
+          </g>
+        )}
+        {pattern === "eclipse" && (
+          <g fill="none" stroke={accent} strokeWidth="5" opacity=".78">
+            <ellipse cx="100" cy="100" rx="78" ry="31" transform="rotate(-38 100 100)" />
+            <ellipse cx="100" cy="100" rx="60" ry="22" transform="rotate(-38 100 100)" stroke="#fff" strokeWidth="2" opacity=".7" />
+          </g>
+        )}
         <g fill="#fff" opacity=".09">
           {Array.from({ length: 24 }, (_, i) => (
             <circle key={i} cx={24 + ((i * 37) % 154)} cy={20 + ((i * 53) % 158)} r=".8" />
