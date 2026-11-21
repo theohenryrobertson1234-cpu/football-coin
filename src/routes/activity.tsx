@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Activity, Coins, History, Sparkles, Zap } from "lucide-react";
-import { DemoBadge, PageTitle } from "@/components/game/ui";
+import { PageTitle } from "@/components/game/ui";
 import { fmt, useGame } from "@/game/state";
 
 export const Route = createFileRoute("/activity")({
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/activity")({
       { title: "Activity History — Football Coin" },
       {
         name: "description",
-        content: "Review recent Football Coin prototype rewards and milestones.",
+        content: "Review your recent Football Coin rewards and milestones.",
       },
     ],
   }),
@@ -39,7 +39,7 @@ function ActivityHistory() {
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold uppercase">Recent activity</h2>
           </div>
-          <DemoBadge>Local preview</DemoBadge>
+
         </div>
         <div className="relative mt-5 grid grid-cols-3 gap-2">
           <div className="surface rounded-xl p-3">
