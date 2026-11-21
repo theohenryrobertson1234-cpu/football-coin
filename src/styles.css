@@ -414,3 +414,20 @@ body::after {
 .animate-fixture-arrive { animation: fixture-arrive .42s cubic-bezier(.2,.75,.25,1) both; }
 .animate-match-intro { animation: match-intro .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .animate-fixture-arrive, .animate-match-intro { animation: none !important; } }
+
+
+/* A continuously turning, perspective-lit football surface. */
+@keyframes ball-rotate-3d {
+  0% { transform: perspective(720px) rotateY(0deg) rotateZ(-10deg); }
+  50% { transform: perspective(720px) rotateY(180deg) rotateZ(4deg); }
+  100% { transform: perspective(720px) rotateY(360deg) rotateZ(-10deg); }
+}
+.animate-ball-rotate-3d {
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+  animation: ball-rotate-3d 8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-ball-rotate-3d { animation: none !important; }
+}
