@@ -3,17 +3,14 @@ import { useMemo, useState } from "react";
 import {
   Activity,
   BatteryCharging,
-  Clock3,
   Coins,
   ChevronRight,
   Gauge,
-  Lock,
   Sparkles,
-  ShieldCheck,
   TrendingUp,
   Zap,
 } from "lucide-react";
-import { DemoBadge, PageTitle } from "@/components/game/ui";
+import { PageTitle } from "@/components/game/ui";
 import { BOOSTER_RANKS as RANKS, BOOSTER_SUBLEVELS } from "@/game/config";
 
 const EFFECTS = [
@@ -48,7 +45,7 @@ const EFFECTS = [
     icon: Coins,
     unit: "Passive FC",
     description:
-      "Accumulate FC while away, including at zero energy. The server must calculate and verify offline earnings.",
+      "Build passive FC earnings between sessions and return to a stronger balance.",
   },
 ] as const;
 
@@ -115,32 +112,6 @@ function Boosters() {
         </div>
       </section>
 
-      <section className="gold-card rounded-2xl p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
-              Your booster status
-            </p>
-            <h3 className="mt-1 text-base font-bold">No active booster</h3>
-          </div>
-          <DemoBadge>Preview</DemoBadge>
-        </div>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          No upgrade is active and no payment is taken in this prototype. Final prices, durations
-          and benefits will be calibrated together before checkout is enabled.
-        </p>
-        <div className="surface mt-3 flex items-center gap-2 rounded-xl p-3 text-[11px] text-muted-foreground">
-          <Clock3 className="size-4 shrink-0 text-primary" /> Each main rank will have one fixed
-          duration shared by levels I, II and III.
-        </div>
-      </section>
-
-      <div className="surface flex items-start gap-2 rounded-xl p-3 text-[10px] leading-relaxed text-muted-foreground">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-        Boosters are paid upgrades, never bought with FC. Checkout stays locked until secure
-        server-verified payments and activation are ready.
-      </div>
-
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold uppercase tracking-wider">Choose a rank to explore</h3>
@@ -170,7 +141,7 @@ function Boosters() {
                 )}
               </div>
               <p className="mt-1 text-[10px] text-muted-foreground">
-                {index === 0 ? "Entry tier · levels I–III" : "Progression-gated · preview"}
+                {index === 0 ? "Entry tier · levels I–III" : "Advanced tier · levels I–III"}
               </p>
             </button>
           ))}
@@ -238,30 +209,9 @@ function Boosters() {
               </div>
             );
           })}
-          <div className="rounded-xl border border-dashed border-primary/30 bg-primary/5 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
-              Balancing status
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              Higher ranks are intended to offer stronger combined advantages. Exact multipliers, FC
-              costs, duration values and activation limits remain unpriced until the economy is
-              tested and approved.
-            </p>
-          </div>
-          <button
-            type="button"
-            disabled
-            className="gold-button flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold"
-          >
-            <Lock className="size-4" /> Activation coming later
-          </button>
         </div>
       </section>
 
-      <p className="px-2 text-center text-[10px] leading-relaxed text-muted-foreground">
-        Six progression-gated ranks · three levels per rank · eighteen levels total. Exact benefits
-        and durations will be balanced before activation is released.
-      </p>
-    </div>
+   </div>
   );
 }
