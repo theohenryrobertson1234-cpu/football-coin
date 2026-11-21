@@ -418,15 +418,18 @@ body::after {
 
 /* A continuously turning, perspective-lit football surface. */
 @keyframes ball-rotate-3d {
-  0% { transform: perspective(720px) rotateY(0deg) rotateZ(-10deg); }
-  50% { transform: perspective(720px) rotateY(180deg) rotateZ(4deg); }
-  100% { transform: perspective(720px) rotateY(360deg) rotateZ(-10deg); }
+  0% { transform: perspective(900px) rotateY(0deg) rotateZ(-8deg) scaleX(1); filter: brightness(1); }
+  22% { transform: perspective(900px) rotateY(79deg) rotateZ(-3deg) scaleX(.72); filter: brightness(.88); }
+  25% { transform: perspective(900px) rotateY(90deg) rotateZ(0deg) scaleX(.48); filter: brightness(.72); }
+  50% { transform: perspective(900px) rotateY(180deg) rotateZ(5deg) scaleX(1); filter: brightness(.92); }
+  75% { transform: perspective(900px) rotateY(270deg) rotateZ(0deg) scaleX(.48); filter: brightness(.72); }
+  100% { transform: perspective(900px) rotateY(360deg) rotateZ(-8deg) scaleX(1); filter: brightness(1); }
 }
 .animate-ball-rotate-3d {
   transform-style: preserve-3d;
   backface-visibility: visible;
   will-change: transform;
-  animation: ball-rotate-3d 8s linear infinite;
+  animation: ball-rotate-3d 7s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-ball-rotate-3d { animation: none !important; }
