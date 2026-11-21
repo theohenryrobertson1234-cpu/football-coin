@@ -250,6 +250,7 @@ function Home() {
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
 
-      </div>\n    </div>
+      </div>
+    </div>
   );
 }
