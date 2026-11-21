@@ -356,7 +356,6 @@ function Ball3D({
         base={base}
         panel={panel}
         accent={accent}
-        pattern={pattern}
         className="absolute inset-0 size-full"
       />
       <canvas
@@ -395,11 +394,6 @@ function BallSvg({
         <radialGradient id={leatherId} cx="36%" cy="28%" r="78%">
           <stop offset="0%" stopColor={base} />
           <stop offset="48%" stopColor={base} />
-          <stop offset="100%" stopColor={panel} />
-        </radialGradient>
-        <radialGradient id={panelId} cx="36%" cy="28%" r="82%">
-          <stop offset="0%" stopColor={accent} stopOpacity=".96" />
-          <stop offset="38%" stopColor={panel} />
           <stop offset="100%" stopColor={panel} />
         </radialGradient>
         <radialGradient id={shadeId} cx="34%" cy="27%" r="82%">
