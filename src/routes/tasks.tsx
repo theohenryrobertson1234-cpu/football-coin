@@ -145,8 +145,7 @@ function Tasks() {
           {streakStatus}
         </p>
         <p className="relative mt-2 text-[10px] text-muted-foreground">
-          A day counts after at least one successful pitch touch. Streaks use this device’s local
-          calendar. Streak bonuses are not enabled until their reward rules are finalised.
+          A day counts after at least one successful pitch touch. Keep your training rhythm going.
         </p>
       </section>
 
@@ -205,8 +204,7 @@ function Tasks() {
           })}
         </div>
         <p className="relative mt-3 text-[9px] leading-relaxed text-muted-foreground">
-          Spotlight rotates each Monday. Complete the listed objectives in their normal task cards;
-          campaign display does not create duplicate rewards.
+          A fresh set of spotlight objectives keeps your weekly training varied.
         </p>
       </section>
 
@@ -332,14 +330,6 @@ function Tasks() {
                   </p>
                 </div>
               </div>
-              <div className="surface mt-3 rounded-xl p-3">
-                <p className="flex items-center gap-2 text-[10px] font-semibold">
-                  <LockKeyhole className="size-3.5 text-primary" /> Verification not configured
-                </p>
-                <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                  {task.verification}
-                </p>
-              </div>
               {task.url ? (
                 <a
                   href={task.url}
@@ -349,15 +339,7 @@ function Tasks() {
                 >
                   {task.actionLabel} <ExternalLink className="size-3.5" />
                 </a>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="gold-button mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-xs font-bold opacity-50"
-                >
-                  {task.actionLabel} <LockKeyhole className="size-3.5" />
-                </button>
-              )}
+              ) : null}
             </section>
           ))}
         </section>
@@ -375,11 +357,6 @@ function Tasks() {
           reliable, privacy-respecting verification method is available.
         </p>
       </section>
-      <p className="px-2 text-center text-[10px] leading-relaxed text-muted-foreground">
-        Progress and EP claims are local prototype data. Production tasks require authenticated
-        server-side progress, server-time resets, idempotent reward claims, audit logs and
-        anti-abuse controls.
-      </p>
-    </div>
+   </div>
   );
 }
