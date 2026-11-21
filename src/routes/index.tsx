@@ -35,22 +35,34 @@ const HOME_CLIPS = [
 function HomeCinematicBackdrop() {
   const [clipIndex, setClipIndex] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
+  const [videoDisabled, setVideoDisabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const failedAttempts = useRef(0);
+
+  const skipUnavailableClip = () => {
+    setVideoReady(false);
+    failedAttempts.current += 1;
+    if (failedAttempts.current >= HOME_CLIPS.length) {
+      setVideoDisabled(true);
+      return;
+    }
+    setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
+  };
 
   useEffect(() => {
-    if (videoReady) return;
-    const timeout = window.setTimeout(() => {
-      setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
-    }, 8_000);
+    if (videoReady || videoDisabled) return;
+    const timeout = window.setTimeout(skipUnavailableClip, 8_000);
     return () => window.clearTimeout(timeout);
-  }, [clipIndex, videoReady]);
+  }, [clipIndex, videoReady, videoDisabled]);
 
   const advance = () => {
+    failedAttempts.current = 0;
     setVideoReady(false);
     setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
   };
 
   const handleCanPlay = () => {
+    failedAttempts.current = 0;
     setVideoReady(true);
     const video = videoRef.current;
     if (video?.paused) {
@@ -64,7 +76,7 @@ function HomeCinematicBackdrop() {
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       <div className="home-cinematic-fallback absolute inset-0" />
-      <video
+      {!videoDisabled && <video
         ref={videoRef}
         key={HOME_CLIPS[clipIndex]}
         className={`home-cinematic-video ${videoReady ? "is-visible" : "is-incoming"}`}
@@ -76,9 +88,9 @@ function HomeCinematicBackdrop() {
         preload="metadata"
         onCanPlay={handleCanPlay}
         onEnded={advance}
-        onError={advance}
-        onStalled={() => setVideoReady(false)}
-      />
+        onError={skipUnavailableClip}
+        onStalled={skipUnavailableClip}
+      />}
       <div className="home-cinematic-shade absolute inset-0" />
     </div>
   );
