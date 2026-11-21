@@ -108,7 +108,9 @@ function Home() {
   const regenSecs = GAME_CONFIG.energy.regenIntervalMs / 1000;
 
   return (
-    <div className="gold-world relative isolate flex flex-col gap-4 overflow-hidden">\n      <HomeCinematicBackdrop />\n      <div className="home-cinematic-content relative z-10 flex flex-col gap-4">
+    <div className="gold-world relative isolate flex flex-col gap-4 overflow-hidden">
+      <HomeCinematicBackdrop />
+      <div className="home-cinematic-content relative z-10 flex flex-col gap-4">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="gold-icon flex size-9 items-center justify-center rounded-xl">
