@@ -72,11 +72,11 @@ export const WEEKLY_CAMPAIGNS: TaskCampaign[] = [
   },
   {
     id: "matchday-preparation",
-    title: "Matchday Preparation",
+    title: "Club Preparation",
     eyebrow: "Weekly spotlight",
     description:
       "Build your club foundations, complete a starter objective and keep your weekly training consistent.",
-    eventLabel: "Matchday",
+    eventLabel: "Club",
     eventType: "weekly-spotlight",
     taskIds: ["task-first-touch", "task-first-contract", "weekly-training-250"],
     objectiveGroups: [
