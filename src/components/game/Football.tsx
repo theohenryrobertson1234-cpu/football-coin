@@ -125,9 +125,11 @@ export function Football() {
 export function BallPreview({
   skin,
   className = "size-full",
+  animate = true,
 }: {
   skin: BallSkin;
   className?: string;
+  animate?: boolean;
 }) {
   return (
     <Ball3D
@@ -136,6 +138,7 @@ export function BallPreview({
       accent={skin.accent}
       pattern={skin.pattern}
       className={className}
+      animate={animate}
     />
   );
 }
@@ -146,12 +149,14 @@ function Ball3D({
   accent,
   pattern,
   className,
+  animate,
 }: {
   base: string;
   panel: string;
   accent: string;
   pattern: BallSkin["pattern"];
   className: string;
+  animate: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -317,7 +322,8 @@ function Ball3D({
       }
       frame = requestAnimationFrame(draw);
     };
-    frame = requestAnimationFrame(draw);
+    if (animate) frame = requestAnimationFrame(draw);
+    else draw(0);
     return () => {
       running = false;
       cancelAnimationFrame(frame);
