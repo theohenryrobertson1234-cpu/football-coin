@@ -95,7 +95,7 @@ export type TaskDefinition = {
   rewardEp: number;
   rewardFc: number;
   actionLabel: string;
-  actionTo: "/" | "/matches" | "/missions";
+  actionTo: "/" | "/missions";
 };
 
 export const DEMO_TASKS: TaskDefinition[] = [
