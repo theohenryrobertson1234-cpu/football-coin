@@ -385,8 +385,6 @@ function BallSvg({
   const rimId = `rim-${uid}`;
   const clipId = `ball-clip-${uid}`;
 
-
-
   return (
     <svg
       viewBox="0 0 200 200"
