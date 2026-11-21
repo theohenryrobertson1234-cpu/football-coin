@@ -25,7 +25,7 @@ export function Football() {
 
   const fire = (x: number, y: number) => {
     if (!tap()) return;
-    if (settings.sound) playTapSound();
+    playTapSound();
     if (!settings.reducedMotion && typeof navigator !== "undefined" && "vibrate" in navigator) {
       try {
         navigator.vibrate(8);
@@ -74,11 +74,13 @@ export function Football() {
           <span
             className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""}`}
           >
-            <span
-              key={idRef.current}
-              className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
-            >
-              <BallPreview skin={skin} />
+            <span className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-rotate-3d"}`}>
+              <span
+                key={idRef.current}
+                className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
+              >
+                <BallPreview skin={skin} />
+              </span>
             </span>
           </span>
         </span>
