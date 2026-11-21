@@ -10,6 +10,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as BoostersRouteImport } from './routes/boosters'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as MissionsRouteImport } from './routes/missions'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
