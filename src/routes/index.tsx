@@ -4,7 +4,6 @@ import {
   Zap,
   Sparkles,
   Target,
-  CalendarClock,
   ChevronRight,
   Hexagon,
   Loader2,
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
-import { DEMO_EVENT, DEMO_MISSIONS, GAME_CONFIG } from "@/game/config";
+import { DEMO_MISSIONS, GAME_CONFIG } from "@/game/config";
 import { levelFor, secondsToFull } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
 
@@ -88,7 +87,7 @@ function Home() {
           {ready ? fmt(state.fc) : <Loader2 className="mx-auto size-8 animate-spin text-primary" />}
         </p>
         <p className="mt-1 text-[10px] text-muted-foreground">
-          Prototype balance · stored on this device only
+          Your current Football Coin balance
         </p>
       </section>
 
@@ -212,18 +211,6 @@ function Home() {
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
 
-      <Link to="/compete" className="surface flex items-center gap-3 rounded-2xl p-4">
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-          <CalendarClock className="size-5 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">{DEMO_EVENT.title}</p>
-          <p className="text-xs text-muted-foreground">
-            {DEMO_EVENT.subtitle} · ends in {DEMO_EVENT.endsInHours}h
-          </p>
-        </div>
-        <ChevronRight className="size-4 text-muted-foreground" />
-      </Link>
     </div>
   );
 }
