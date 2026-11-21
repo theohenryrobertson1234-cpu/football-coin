@@ -114,12 +114,12 @@ function Tasks() {
   ).length;
   const available = DEMO_TASKS.reduce((sum, task) => {
     const done = progressFor(task, state, now) >= task.target;
-    return sum + (done && !state.claimedTaskIds.includes(claimKey(task, now)) ? task.rewardEp : 0);
+    return sum + (done && !state.claimedTaskIds.includes(claimKey(task, now)) ? task.rewardFc : 0);
   }, 0);
 
   return (
     <div className="gold-world space-y-4">
-      <PageTitle title="Task centre" subtitle="Small goals. Extra EP. Back to the pitch." />
+      <PageTitle title="Task centre" subtitle="Small goals. Extra FC. Back to the pitch." />
 
       <section className="gold-card relative overflow-hidden rounded-2xl p-4">
         <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-primary/10 blur-2xl" />
@@ -173,7 +173,7 @@ function Tasks() {
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold">{task.title}</p>
                   <p className="mt-1 text-[10px] text-muted-foreground">
-                    {fmt(progress)} / {fmt(task.target)} · {task.rewardEp} EP
+                    {fmt(progress)} / {fmt(task.target)} · {task.rewardFc} FC
                   </p>
                   <div className="mt-2">
                     <Meter value={progress / task.target} label={task.title} />
@@ -270,8 +270,8 @@ function Tasks() {
                   <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
                     Task reward
                   </p>
-                  <p className="mt-1 flex items-center gap-1.5 font-display text-lg font-bold text-ep">
-                    <Coins className="size-4" /> +{task.rewardEp} EP
+                  <p className="mt-1 flex items-center gap-1.5 font-display text-lg font-bold text-gold">
+                    <Coins className="size-4" /> +{task.rewardFc} FC
                   </p>
                 </div>
                 {isClaimed ? (
@@ -284,7 +284,7 @@ function Tasks() {
                     onClick={() => claimTask(task.id)}
                     className="gold-button min-h-10 rounded-lg px-4 text-xs font-bold"
                   >
-                    Claim EP
+                    Claim FC
                   </button>
                 ) : (
                   <Link
@@ -350,7 +350,7 @@ function Tasks() {
           <h3 className="text-sm font-bold">Fair-play task rewards</h3>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          EP is awarded only for supported, verifiable in-game objectives in this prototype.
+          FC is awarded only for supported, verifiable in-game objectives in this prototype.
           Community links are for discovery, not paid engagement. We will not reward likes,
           subscriptions or follows unless the relevant platform expressly permits the mechanic and a
           reliable, privacy-respecting verification method is available.
