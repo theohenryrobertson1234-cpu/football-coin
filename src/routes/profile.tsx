@@ -182,7 +182,7 @@ function Profile() {
             return (
               <div key={skin.id} className="gold-card rounded-xl p-3">
                 <div className="mx-auto mb-2 flex size-20 items-center justify-center">
-                  <BallPreview skin={skin} />
+                  <BallPreview skin={skin} animate={false} />
                 </div>
                 <p className="text-center text-xs font-semibold">{skin.name}</p>
                 <p className="mt-1 text-center text-[10px] text-muted-foreground">
