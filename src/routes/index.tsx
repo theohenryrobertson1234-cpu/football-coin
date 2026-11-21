@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Zap,
   Sparkles,
@@ -32,6 +32,45 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const HOME_CLIPS = [
+  "https://videos.pexels.com/video-files/35002181/14828539_3840_2160_30fps.mp4",
+  "https://videos.pexels.com/video-files/15489831/15489831-uhd_2880_2160_60fps.mp4",
+  "https://videos.pexels.com/video-files/35147275/14889491_1920_1080_60fps.mp4",
+  "https://videos.pexels.com/video-files/19423148/19423148-hd_1920_1080_60fps.mp4",
+];
+
+function HomeCinematicBackdrop() {
+  const [active, setActive] = useState(0);
+  const [incoming, setIncoming] = useState(1);
+  const [crossfading, setCrossfading] = useState(false);
+  const swapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (swapTimer.current) clearTimeout(swapTimer.current);
+  }, []);
+
+  const dissolveToNext = () => {
+    if (crossfading) return;
+    setCrossfading(true);
+    swapTimer.current = setTimeout(() => {
+      setActive(incoming);
+      setIncoming((current) => {
+        const choices = HOME_CLIPS.map((_, index) => index).filter((index) => index !== current);
+        return choices[Math.floor(Math.random() * choices.length)] ?? 0;
+      });
+      setCrossfading(false);
+    }, 2200);
+  };
+
+  return (
+    <div aria-hidden="true" className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      <video key={HOME_CLIPS[active]} className={`home-cinematic-video ${crossfading ? "is-outgoing" : "is-visible"}`} src={HOME_CLIPS[active]} autoPlay muted playsInline preload="auto" onEnded={dissolveToNext} onError={dissolveToNext} />
+      <video key={HOME_CLIPS[incoming]} className={`home-cinematic-video ${crossfading ? "is-visible" : "is-incoming"}`} src={HOME_CLIPS[incoming]} autoPlay muted playsInline loop preload="auto" />
+      <div className="home-cinematic-shade absolute inset-0" />
+    </div>
+  );
+}
+
 function fmtTime(s: number) {
   const m = Math.floor(s / 60),
     h = Math.floor(m / 60);
@@ -57,7 +96,7 @@ function Home() {
   const regenSecs = GAME_CONFIG.energy.regenIntervalMs / 1000;
 
   return (
-    <div className="gold-world flex flex-col gap-4">
+    <div className="gold-world relative isolate flex flex-col gap-4 overflow-hidden">\n      <HomeCinematicBackdrop />\n      <div className="relative z-10 flex flex-col gap-4">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="gold-icon flex size-9 items-center justify-center rounded-xl">
@@ -211,6 +250,6 @@ function Home() {
         <ChevronRight className="size-4 text-muted-foreground" />
       </Link>
 
-    </div>
+      </div>\n    </div>
   );
 }
