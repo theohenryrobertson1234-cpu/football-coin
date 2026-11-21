@@ -14,7 +14,6 @@ import {
   Youtube,
   AtSign,
   Radio,
-  LockKeyhole,
   Flame,
 } from "lucide-react";
 import { DemoBadge, Meter, PageTitle } from "@/components/game/ui";
