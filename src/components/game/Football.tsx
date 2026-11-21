@@ -161,7 +161,11 @@ function Ball3D({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { alpha: true, antialias: true, powerPreference: "low-power" });
+    const gl = canvas.getContext("webgl", {
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power",
+    });
     if (!gl) return;
 
     const vertexSource = `
@@ -257,14 +261,19 @@ function Ball3D({
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
-    const rings = 36, segments = 56;
+    const rings = 36,
+      segments = 56;
     for (let y = 0; y <= rings; y++) {
       const v = y / rings;
       const phi = v * Math.PI;
       for (let x = 0; x <= segments; x++) {
         const u = x / segments;
         const theta = u * Math.PI * 2;
-        positions.push(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+        positions.push(
+          Math.sin(phi) * Math.cos(theta),
+          Math.cos(phi),
+          Math.sin(phi) * Math.sin(theta),
+        );
         uvs.push(u, v);
       }
     }
@@ -304,7 +313,8 @@ function Ball3D({
     setColour("uPanel", panel);
     setColour("uAccent", accent);
     const patternLocation = gl.getUniformLocation(program, "uPattern");
-    if (patternLocation) gl.uniform1f(patternLocation, ["classic", "aurora", "storm", "eclipse"].indexOf(pattern));
+    if (patternLocation)
+      gl.uniform1f(patternLocation, ["classic", "aurora", "storm", "eclipse"].indexOf(pattern));
     const timeLocation = gl.getUniformLocation(program, "uTime");
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
@@ -342,8 +352,18 @@ function Ball3D({
 
   return (
     <span className={`relative block ${className}`}>
-      <BallSvg base={base} panel={panel} accent={accent} pattern={pattern} className="absolute inset-0 size-full" />
-      <canvas ref={canvasRef} className="relative z-10 block size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.62)]" aria-hidden />
+      <BallSvg
+        base={base}
+        panel={panel}
+        accent={accent}
+        pattern={pattern}
+        className="absolute inset-0 size-full"
+      />
+      <canvas
+        ref={canvasRef}
+        className="relative z-10 block size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.62)]"
+        aria-hidden
+      />
     </span>
   );
 }
@@ -416,17 +436,29 @@ function BallSvg({
       <g clipPath={`url(#${clipId})`}>
         {/* Traditional stitched football panels: a central pentagon surrounded by curved hexagonal sections. */}
         <g stroke={panel} strokeWidth="2.4" strokeLinejoin="round">
-          <path d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
-            fill={accent} fillOpacity=".82" />
-          <path d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
-            fill="none" stroke="#fff" strokeOpacity=".24" strokeWidth="1" />
+          <path
+            d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
+            fill={accent}
+            fillOpacity=".82"
+          />
+          <path
+            d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
+            fill="none"
+            stroke="#fff"
+            strokeOpacity=".24"
+            strokeWidth="1"
+          />
           <path d="M-8 24 Q42 9 78 36 L66 61 L28 72 L-8 56 Z" fill={base} />
           <path d="M128 38 Q164 17 210 35 L208 83 L171 94 L143 65 Z" fill={panel} />
           <path d="M-10 56 L28 72 L37 112 L12 145 L-12 132 Z" fill={panel} />
           <path d="M28 72 L66 61 L77 88 L64 126 L37 112 Z" fill={base} />
           <path d="M143 65 L171 94 L164 132 L132 151 L118 122 L132 91 Z" fill={base} />
           <path d="M171 94 L208 83 L212 145 L181 164 L164 132 Z" fill={accent} fillOpacity=".68" />
-          <path d="M37 112 L64 126 L78 164 L52 196 L12 174 L12 145 Z" fill={accent} fillOpacity=".62" />
+          <path
+            d="M37 112 L64 126 L78 164 L52 196 L12 174 L12 145 Z"
+            fill={accent}
+            fillOpacity=".62"
+          />
           <path d="M64 126 L104 101 L118 122 L132 151 L112 184 L78 164 Z" fill={panel} />
           <path d="M132 151 L164 132 L181 164 L161 202 L112 184 Z" fill={base} />
         </g>

@@ -40,11 +40,14 @@ function Referrals() {
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
               The football community
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold uppercase">Play grows better together</h2>
+            <h2 className="mt-1 font-display text-2xl font-bold uppercase">
+              Play grows better together
+            </h2>
           </div>
         </div>
         <p className="relative mt-4 text-sm leading-relaxed text-muted-foreground">
-          Share Football Coin with friends, bring your crew into the arena and enjoy the journey together.
+          Share Football Coin with friends, bring your crew into the arena and enjoy the journey
+          together.
         </p>
         <button
           type="button"

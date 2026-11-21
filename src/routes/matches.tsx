@@ -79,7 +79,6 @@ function Matches() {
       </section>
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold uppercase tracking-wider">Upcoming games</h2>
-
       </div>
       {fixtures.map((f) => (
         <section
@@ -189,6 +188,6 @@ function Matches() {
           <CheckCircle2 className="size-4" /> Your picks are saved.
         </div>
       )}
-   </div>
+    </div>
   );
 }

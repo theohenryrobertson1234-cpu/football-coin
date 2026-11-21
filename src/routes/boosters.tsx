@@ -44,8 +44,7 @@ const EFFECTS = [
     title: "Auto-mining",
     icon: Coins,
     unit: "Passive FC",
-    description:
-      "Build passive FC earnings between sessions and return to a stronger balance.",
+    description: "Build passive FC earnings between sessions and return to a stronger balance.",
   },
 ] as const;
 
@@ -211,7 +210,6 @@ function Boosters() {
           })}
         </div>
       </section>
-
-   </div>
+    </div>
   );
 }

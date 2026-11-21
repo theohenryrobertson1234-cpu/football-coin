@@ -1,14 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import {
-  Zap,
-  Sparkles,
-  Target,
-  ChevronRight,
-  Hexagon,
-  Loader2,
-  ClipboardList,
-} from "lucide-react";
+import { Zap, Sparkles, Target, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
 import { DEMO_MISSIONS, GAME_CONFIG } from "@/game/config";
@@ -45,9 +37,12 @@ function HomeCinematicBackdrop() {
   const [crossfading, setCrossfading] = useState(false);
   const swapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (swapTimer.current) clearTimeout(swapTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (swapTimer.current) clearTimeout(swapTimer.current);
+    },
+    [],
+  );
 
   const dissolveToNext = () => {
     if (crossfading) return;
@@ -63,9 +58,31 @@ function HomeCinematicBackdrop() {
   };
 
   return (
-    <div aria-hidden="true" className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <video key={HOME_CLIPS[active]} className={`home-cinematic-video ${crossfading ? "is-outgoing" : "is-visible"}`} src={HOME_CLIPS[active]} autoPlay muted playsInline preload="auto" onEnded={dissolveToNext} onError={dissolveToNext} />
-      <video key={HOME_CLIPS[incoming]} className={`home-cinematic-video ${crossfading ? "is-visible" : "is-incoming"}`} src={HOME_CLIPS[incoming]} autoPlay muted playsInline loop preload="auto" />
+    <div
+      aria-hidden="true"
+      className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      <video
+        key={HOME_CLIPS[active]}
+        className={`home-cinematic-video ${crossfading ? "is-outgoing" : "is-visible"}`}
+        src={HOME_CLIPS[active]}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        onEnded={dissolveToNext}
+        onError={dissolveToNext}
+      />
+      <video
+        key={HOME_CLIPS[incoming]}
+        className={`home-cinematic-video ${crossfading ? "is-visible" : "is-incoming"}`}
+        src={HOME_CLIPS[incoming]}
+        autoPlay
+        muted
+        playsInline
+        loop
+        preload="auto"
+      />
       <div className="home-cinematic-shade absolute inset-0" />
     </div>
   );
@@ -96,160 +113,168 @@ function Home() {
   const regenSecs = GAME_CONFIG.energy.regenIntervalMs / 1000;
 
   return (
-    <div className="gold-world relative isolate flex flex-col gap-4 overflow-hidden">\n      <HomeCinematicBackdrop />\n      <div className="home-cinematic-content relative z-10 flex flex-col gap-4">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="gold-icon flex size-9 items-center justify-center rounded-xl">
-            <Hexagon className="size-4 text-primary-foreground" strokeWidth={2.4} />
+    <div className="gold-world relative isolate flex flex-col gap-4 overflow-hidden">
+      \n <HomeCinematicBackdrop />
+      \n{" "}
+      <div className="home-cinematic-content relative z-10 flex flex-col gap-4">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="gold-icon flex size-9 items-center justify-center rounded-xl">
+              <Hexagon className="size-4 text-primary-foreground" strokeWidth={2.4} />
+            </div>
+            <span className="font-display text-lg font-bold uppercase tracking-wider">
+              Football <span className="text-gold">Coin</span>
+            </span>
           </div>
-          <span className="font-display text-lg font-bold uppercase tracking-wider">
-            Football <span className="text-gold">Coin</span>
-          </span>
-        </div>
-        <Link
-          to="/profile"
-          className="surface flex items-center gap-2 rounded-full py-1 pl-1 pr-3"
-          aria-label="Open profile"
-        >
-          <span className="flex size-7 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-primary">
-            {lvl.level}
-          </span>
-          <span className="text-xs font-semibold">{lvl.rank}</span>
-        </Link>
-      </header>
+          <Link
+            to="/profile"
+            className="surface flex items-center gap-2 rounded-full py-1 pl-1 pr-3"
+            aria-label="Open profile"
+          >
+            <span className="flex size-7 items-center justify-center rounded-full bg-secondary font-display text-sm font-bold text-primary">
+              {lvl.level}
+            </span>
+            <span className="text-xs font-semibold">{lvl.rank}</span>
+          </Link>
+        </header>
 
-      <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">
-          Club Assets · FC Balance
-        </p>
-        <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums drop-shadow-[0_0_18px_oklch(0.8_0.14_86_/_0.35)]">
-          {ready ? fmt(state.fc) : <Loader2 className="mx-auto size-8 animate-spin text-primary" />}
-        </p>
-        <p className="mt-1 text-[10px] text-muted-foreground">
-          Your current Football Coin balance
-        </p>
-      </section>
+        <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">
+            Club Assets · FC Balance
+          </p>
+          <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums drop-shadow-[0_0_18px_oklch(0.8_0.14_86_/_0.35)]">
+            {ready ? (
+              fmt(state.fc)
+            ) : (
+              <Loader2 className="mx-auto size-8 animate-spin text-primary" />
+            )}
+          </p>
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            Your current Football Coin balance
+          </p>
+        </section>
 
-      <div className="text-center">
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-primary">Your pitch</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Tap the football · earn FC · build your club
-        </p>
-      </div>
-      <Football />
-
-      <section className="gold-card rounded-2xl p-4">
-        <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="flex items-center gap-1.5 font-semibold">
-            <Zap className="size-4 text-energy" fill="currentColor" /> Energy
-          </span>
-          <span className="tabular-nums text-muted-foreground">
-            <span className="font-semibold text-foreground">{state.energy}</span> / {max}
-          </span>
-        </div>
-        <Meter value={state.energy / max} label="Energy" />
-        <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
-          {empty
-            ? `Out of energy — recharging +1 every ${regenSecs}s.`
-            : state.energy >= max
-              ? "Fully charged"
-              : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy, GAME_CONFIG.energy, Date.now(), state.lastRegenTs))}`}
-        </p>
-      </section>
-
-      <Link
-        to="/boosters"
-        className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
-      >
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-          <Zap className="size-5 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">Power Lab</p>
-          <p className="text-[10px] text-muted-foreground">
-            Increase FC per tap, expand energy and recover faster
+        <div className="text-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-primary">
+            Your pitch
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Tap the football · earn FC · build your club
           </p>
         </div>
-        <ChevronRight className="size-4 text-muted-foreground" />
-      </Link>
-      <div className="grid grid-cols-[1fr_auto] gap-3">
+        <Football />
+
         <section className="gold-card rounded-2xl p-4">
-          <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-semibold">
-              Level {lvl.level} · {lvl.rank}
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <span className="flex items-center gap-1.5 font-semibold">
+              <Zap className="size-4 text-energy" fill="currentColor" /> Energy
             </span>
             <span className="tabular-nums text-muted-foreground">
-              {fmt(state.xp)}
-              {lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP
+              <span className="font-semibold text-foreground">{state.energy}</span> / {max}
             </span>
           </div>
-          <Meter value={lvl.progress} className="bg-accent" label="XP progress" />
-          <p className="mt-2 text-[10px] text-muted-foreground">
-            Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.
+          <Meter value={state.energy / max} label="Energy" />
+          <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
+            {empty
+              ? `Out of energy — recharging +1 every ${regenSecs}s.`
+              : state.energy >= max
+                ? "Fully charged"
+                : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy, GAME_CONFIG.energy, Date.now(), state.lastRegenTs))}`}
           </p>
         </section>
-        <section
-          className="gold-card flex flex-col justify-center rounded-2xl px-4"
-          aria-label="Engagement points"
+
+        <Link
+          to="/boosters"
+          className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
         >
-          <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            <Sparkles className="size-3 text-ep" /> EP
-          </span>
-          <span className="font-display text-xl font-semibold tabular-nums text-ep">
-            {fmt(state.ep)}
-          </span>
+          <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
+            <Zap className="size-5 text-primary" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold">Power Lab</p>
+            <p className="text-[10px] text-muted-foreground">
+              Increase FC per tap, expand energy and recover faster
+            </p>
+          </div>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </Link>
+        <div className="grid grid-cols-[1fr_auto] gap-3">
+          <section className="gold-card rounded-2xl p-4">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="font-semibold">
+                Level {lvl.level} · {lvl.rank}
+              </span>
+              <span className="tabular-nums text-muted-foreground">
+                {fmt(state.xp)}
+                {lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP
+              </span>
+            </div>
+            <Meter value={lvl.progress} className="bg-accent" label="XP progress" />
+            <p className="mt-2 text-[10px] text-muted-foreground">
+              Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.
+            </p>
+          </section>
+          <section
+            className="gold-card flex flex-col justify-center rounded-2xl px-4"
+            aria-label="Engagement points"
+          >
+            <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="size-3 text-ep" /> EP
+            </span>
+            <span className="font-display text-xl font-semibold tabular-nums text-ep">
+              {fmt(state.ep)}
+            </span>
+          </section>
+        </div>
+
+        <section className="gold-card rounded-2xl p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+              <Target className="size-4 text-primary" /> Starter missions
+            </h2>
+            <Link to="/missions" className="text-[10px] font-bold text-primary">
+              Mission board →
+            </Link>
+          </div>
+          <ul className="space-y-3">
+            {DEMO_MISSIONS.map((m) => {
+              const prog =
+                m.progressKey === "taps"
+                  ? Math.min(state.taps, m.target)
+                  : state.visitedMatches
+                    ? 1
+                    : 0;
+              const claimed = state.claimedMissionIds.includes(m.id);
+              return (
+                <li key={m.id}>
+                  <div className="mb-1.5 flex justify-between text-xs">
+                    <span>{m.title}</span>
+                    <span className={claimed ? "text-muted-foreground" : "text-ep"}>
+                      {claimed ? "Claimed" : "+" + m.rewardEp + " EP"}
+                    </span>
+                  </div>
+                  <Meter value={prog / m.target} className="bg-ep" label={m.title} />
+                </li>
+              );
+            })}
+          </ul>
         </section>
-      </div>
 
-      <section className="gold-card rounded-2xl p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-            <Target className="size-4 text-primary" /> Starter missions
-          </h2>
-          <Link to="/missions" className="text-[10px] font-bold text-primary">
-            Mission board →
-          </Link>
-        </div>
-        <ul className="space-y-3">
-          {DEMO_MISSIONS.map((m) => {
-            const prog =
-              m.progressKey === "taps"
-                ? Math.min(state.taps, m.target)
-                : state.visitedMatches
-                  ? 1
-                  : 0;
-            const claimed = state.claimedMissionIds.includes(m.id);
-            return (
-              <li key={m.id}>
-                <div className="mb-1.5 flex justify-between text-xs">
-                  <span>{m.title}</span>
-                  <span className={claimed ? "text-muted-foreground" : "text-ep"}>
-                    {claimed ? "Claimed" : "+" + m.rewardEp + " EP"}
-                  </span>
-                </div>
-                <Meter value={prog / m.target} className="bg-ep" label={m.title} />
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <Link
-        to="/tasks"
-        className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
-      >
-        <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-          <ClipboardList className="size-5 text-primary" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold">Task centre</p>
-          <p className="text-[10px] text-muted-foreground">
-            Complete club objectives and collect EP rewards
-          </p>
-        </div>
-        <ChevronRight className="size-4 text-muted-foreground" />
-      </Link>
-
+        <Link
+          to="/tasks"
+          className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
+        >
+          <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
+            <ClipboardList className="size-5 text-primary" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold">Task centre</p>
+            <p className="text-[10px] text-muted-foreground">
+              Complete club objectives and collect EP rewards
+            </p>
+          </div>
+          <ChevronRight className="size-4 text-muted-foreground" />
+        </Link>
       </div>
     </div>
   );

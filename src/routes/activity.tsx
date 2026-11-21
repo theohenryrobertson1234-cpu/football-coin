@@ -39,7 +39,6 @@ function ActivityHistory() {
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold uppercase">Recent activity</h2>
           </div>
-
         </div>
         <div className="relative mt-5 grid grid-cols-3 gap-2">
           <div className="surface rounded-xl p-3">

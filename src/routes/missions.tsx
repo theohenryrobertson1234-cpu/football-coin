@@ -43,7 +43,6 @@ function Missions() {
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold uppercase">Earn your EP</h2>
           </div>
-
         </div>
         <div className="relative mt-5 grid grid-cols-3 gap-2">
           <div className="surface rounded-xl p-3">
@@ -138,9 +137,10 @@ function Missions() {
       <section className="surface rounded-2xl p-4">
         <h3 className="text-sm font-bold">What are EP?</h3>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Engagement Points are earned by completing objectives, discovering game features and taking part in club activities.
+          Engagement Points are earned by completing objectives, discovering game features and
+          taking part in club activities.
         </p>
       </section>
-   </div>
+    </div>
   );
 }

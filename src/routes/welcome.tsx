@@ -1,14 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  AudioLines,
-  Crown,
-  Shield,
-  Sparkles,
-  Trophy,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, AudioLines, Crown, Shield, Sparkles, Trophy, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -57,7 +49,9 @@ function Welcome() {
       utterance.volume = 0.95;
       const voices = synth.getVoices();
       const preferred =
-        voices.find((voice) => /female|woman|samantha|victoria|zira|aria|jenny|susan/i.test(voice.name)) ??
+        voices.find((voice) =>
+          /female|woman|samantha|victoria|zira|aria|jenny|susan/i.test(voice.name),
+        ) ??
         voices.find((voice) => /en[-_](GB|US|NG)/i.test(voice.lang)) ??
         voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
       if (preferred) utterance.voice = preferred;
@@ -131,7 +125,6 @@ function Welcome() {
             ? "Your arena is ready. Pick up where your football story left off."
             : "This is more than a pitch. It is your arena to play, progress and build a legacy—one touch at a time."}
         </p>
-
       </main>
 
       <footer className="space-y-3">

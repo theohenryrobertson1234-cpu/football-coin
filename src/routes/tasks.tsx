@@ -357,6 +357,6 @@ function Tasks() {
           reliable, privacy-respecting verification method is available.
         </p>
       </section>
-   </div>
+    </div>
   );
 }

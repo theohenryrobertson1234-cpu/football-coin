@@ -1,13 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Accessibility,
-  Award,
-  Receipt,
-  RotateCcw,
-  Lock,
-  Check,
-} from "lucide-react";
+import { Accessibility, Award, Receipt, RotateCcw, Lock, Check } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { BallPreview } from "@/components/game/Football";
 import { Switch } from "@/components/ui/switch";
@@ -224,8 +217,8 @@ function Profile() {
           <AlertDialogHeader>
             <AlertDialogTitle>Reset your progress?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will restore your FC, XP, EP, energy, task progress, achievements and
-              activity history on this device. This action cannot be undone.
+              This will restore your FC, XP, EP, energy, task progress, achievements and activity
+              history on this device. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

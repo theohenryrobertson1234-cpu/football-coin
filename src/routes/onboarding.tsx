@@ -129,7 +129,8 @@ function Onboarding() {
             <div className="gold-card mt-7 flex items-center gap-3 rounded-2xl p-4">
               <Gauge className="size-5 shrink-0 text-primary" />
               <p className="text-xs leading-5 text-muted-foreground">
-                Energy restores automatically. Your energy refills while you take a break, so there is always another chance to play.
+                Energy restores automatically. Your energy refills while you take a break, so there
+                is always another chance to play.
               </p>
             </div>
           )}
@@ -146,7 +147,8 @@ function Onboarding() {
             <div className="gold-card mt-7 flex items-center gap-3 rounded-2xl p-4">
               <Coins className="size-5 shrink-0 text-primary" />
               <p className="text-xs leading-5 text-muted-foreground">
-                FC tracks your football activity, XP measures your progress, and EP powers special club activities.
+                FC tracks your football activity, XP measures your progress, and EP powers special
+                club activities.
               </p>
             </div>
           )}
