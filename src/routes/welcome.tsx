@@ -7,11 +7,8 @@ import {
   Shield,
   Sparkles,
   Trophy,
-  Volume2,
-  VolumeX,
   Zap,
 } from "lucide-react";
-import { useGame } from "@/game/state";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -31,11 +28,7 @@ const FIRST_GREETING =
 const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena awaits.";
 
 function Welcome() {
-  const { settings } = useGame();
   const [returning, setReturning] = useState(false);
-  const [voiceAvailable, setVoiceAvailable] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
-  const [voiceMuted, setVoiceMuted] = useState(false);
 
   useEffect(() => {
     try {
@@ -44,11 +37,6 @@ function Welcome() {
     } catch {
       setReturning(false);
     }
-    setVoiceAvailable(
-      typeof window !== "undefined" &&
-        "speechSynthesis" in window &&
-        "SpeechSynthesisUtterance" in window,
-    );
     return () => {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     };
@@ -57,28 +45,25 @@ function Welcome() {
   const greeting = returning ? RETURN_GREETING : FIRST_GREETING;
 
   const speakGreeting = () => {
-    if (!settings.sound || voiceMuted || !voiceAvailable) return;
+    // Speech starts from the player's Enter button, which is a real user gesture.
+    // Some Android browsers block autoplay before that gesture.
     try {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
       const synth = window.speechSynthesis;
       synth.cancel();
       const utterance = new SpeechSynthesisUtterance(greeting);
       utterance.rate = 0.91;
       utterance.pitch = 1.08;
-      utterance.volume = 0.88;
+      utterance.volume = 0.95;
       const voices = synth.getVoices();
       const preferred =
-        voices.find((voice) =>
-          /female|woman|samantha|victoria|zira|aria|jenny|susan/i.test(voice.name),
-        ) ??
+        voices.find((voice) => /female|woman|samantha|victoria|zira|aria|jenny|susan/i.test(voice.name)) ??
         voices.find((voice) => /en[-_](GB|US|NG)/i.test(voice.lang)) ??
         voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
       if (preferred) utterance.voice = preferred;
-      utterance.onstart = () => setSpeaking(true);
-      utterance.onend = () => setSpeaking(false);
-      utterance.onerror = () => setSpeaking(false);
       synth.speak(utterance);
     } catch {
-      setSpeaking(false);
+      // The player can still enter if the device does not expose speech synthesis.
     }
   };
 
@@ -147,54 +132,19 @@ function Welcome() {
             : "This is more than a pitch. It is your arena to play, progress and build a legacy—one touch at a time."}
         </p>
 
-        <div className="mt-7 flex flex-col items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (speaking) {
-                window.speechSynthesis.cancel();
-                setSpeaking(false);
-              } else {
-                speakGreeting();
-              }
-            }}
-            disabled={!settings.sound || !voiceAvailable || voiceMuted}
-            className="welcome-voice-button inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 text-xs font-semibold text-primary transition-all hover:bg-primary/15 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-45"
-            aria-label={speaking ? "Stop welcome voice" : "Play welcome voice"}
-          >
-            {speaking ? <VolumeX className="size-4" /> : <AudioLines className="size-4" />}
-            {speaking ? "Stop greeting" : "Hear your welcome"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setVoiceMuted((value) => !value)}
-            className="inline-flex min-h-8 items-center gap-1.5 px-3 text-[10px] text-muted-foreground"
-          >
-            {voiceMuted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
-            {voiceMuted ? "Voice muted" : "Voice available on this device"}
-          </button>
-          {!voiceAvailable && (
-            <p className="text-[10px] text-muted-foreground">
-              Voice greetings are not supported here. You can still continue.
-            </p>
-          )}
-          {voiceAvailable && !settings.sound && (
-            <p className="text-[10px] text-muted-foreground">
-              Turn on game sound in Profile to hear the greeting.
-            </p>
-          )}
-        </div>
+>
       </main>
 
       <footer className="space-y-3">
         <Link
           to={returning ? "/" : "/onboarding"}
+          onClick={speakGreeting}
           className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em]"
         >
           {returning ? "Return to your arena" : "Enter the arena"} <ArrowRight className="size-5" />
         </Link>
         <p className="text-center text-[10px] text-muted-foreground">
-          Original football-inspired experience · Virtual in-game rewards
+          Your arena. Your journey. Your legacy.
         </p>
       </footer>
     </div>
