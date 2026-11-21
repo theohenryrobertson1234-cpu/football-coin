@@ -392,15 +392,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (progress < task.target) return s;
       return {
         ...s,
-        ep: s.ep + task.rewardEp,
+        fc: s.fc + task.rewardFc,
         claimedTaskIds: [...s.claimedTaskIds, claimKey],
         activityLog: [
           {
             id: "task-" + claimKey + "-" + now,
             title: "Task reward",
             detail: task.title,
-            amount: task.rewardEp,
-            currency: "EP" as const,
+            amount: task.rewardFc,
+            currency: "FC" as const,
             createdAt: now,
           },
           ...s.activityLog,
