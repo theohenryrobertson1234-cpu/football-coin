@@ -72,7 +72,9 @@ function Profile() {
         </div>
         <div>
           <p className="font-semibold">Football Coin player</p>
-          <p className="mt-1 text-[10px] text-muted-foreground">Local profile · account sync will arrive with the backend</p>
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            Local profile · account sync will arrive with the backend
+          </p>
           <p className="text-xs text-muted-foreground">
             Level {lvl.level} · {lvl.rank}
           </p>
