@@ -38,12 +38,12 @@ function HomeCinematicBackdrop() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    setVideoReady(false);
+    if (videoReady) return;
     const timeout = window.setTimeout(() => {
       setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
-    }, 9_000);
+    }, 8_000);
     return () => window.clearTimeout(timeout);
-  }, [clipIndex]);
+  }, [clipIndex, videoReady]);
 
   const advance = () => {
     setVideoReady(false);
