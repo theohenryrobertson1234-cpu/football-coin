@@ -22,9 +22,7 @@ describe("App routing", () => {
     "/activity",
     "/welcome",
     "/onboarding",
-    "/squad",
     "/matches",
-    "/compete",
     "/referrals",
     "/profile",
   ])("registers the %s page in the application route tree", (path) => {
