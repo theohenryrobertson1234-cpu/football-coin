@@ -79,7 +79,6 @@ export const GAME_CONFIG = {
 
 export const DEMO_MISSIONS = [
   { id: "m1", title: "Tap 200 times", progressKey: "taps", target: 200, rewardEp: 10 },
-  { id: "m2", title: "Open the Matches tab", progressKey: "visit", target: 1, rewardEp: 5 },
 ] as const;
 
 export type TaskCadence = "career" | "daily" | "weekly";
@@ -122,18 +121,6 @@ export const DEMO_TASKS: TaskDefinition[] = [
     rewardEp: 10,
     actionLabel: "Continue training",
     actionTo: "/",
-  },
-  {
-    id: "task-match-centre",
-    title: "Know the fixtures",
-    description: "Visit the Match Centre and explore the fixture board.",
-    category: "Matchday",
-    cadence: "career",
-    progressKey: "matches",
-    target: 1,
-    rewardEp: 5,
-    actionLabel: "Open matches",
-    actionTo: "/matches",
   },
   {
     id: "task-first-contract",
