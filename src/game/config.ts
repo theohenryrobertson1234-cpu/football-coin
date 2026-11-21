@@ -46,9 +46,8 @@ export type BoosterRankName = (typeof BOOSTER_RANKS)[number]["name"];
 export const BOOSTER_SUBLEVELS = ["I", "II", "III"] as const;
 
 export const GAME_CONFIG = {
-  // Deliberately constrained free-play baseline: boosters improve capacity, recharge,
-  // tap yield and offline mining. These values are balance targets, not cash promises.
-  energy: { max: 120, costPerTap: 1, regenAmount: 1, regenIntervalMs: 90_000 },
+  // Rookie baseline. Energy is a gameplay meter; higher tiers can expand capacity and recovery.
+  energy: { max: 500, costPerTap: 1, regenAmount: 1, regenIntervalMs: 4_000 },
   rewards: { fcPerTap: 1 },
   progression: {
     // XP is progression only. It is intentionally much slower than FC accumulation.
