@@ -18,6 +18,8 @@ const REFERRAL_SOURCE_KEY = "football-coin.referral-source.v1";
 const PAID_REFERRAL_THRESHOLD = 2_000;
 const PAID_REFERRAL_COUNT = 10;
 const PAID_REFERRAL_REWARD = 1_000;
+const FREE_REFERRAL_COUNT = 10;
+const FREE_REFERRAL_REWARD = 500;
 
 function createReferralCode() {
   const bytes = new Uint8Array(5);
@@ -209,6 +211,10 @@ function Referrals() {
           Every player can share an invite link. There is no booster purchase requirement to
           participate in the free community referral programme.
         </p>
+        <div className="surface rounded-xl p-3">
+          <p className="font-display text-3xl font-black text-gold">+{FREE_REFERRAL_REWARD.toLocaleString("en-NG")} FC</p>
+          <p className="mt-1 text-xs text-muted-foreground">For every {FREE_REFERRAL_COUNT} verified successful referrals</p>
+        </div>
         <div className="surface flex items-center gap-3 rounded-xl p-3">
           <ShieldCheck className="size-5 shrink-0 text-primary" />
           <div>
@@ -220,8 +226,7 @@ function Referrals() {
           </div>
         </div>
         <p className="text-[10px] text-muted-foreground">
-          The free programme is available now for sharing; verified referral totals and any
-          free-programme reward rules will be connected to your account service.
+          Your reward is 500 FC for every 10 genuine, verified referrals. Referral counting and coin crediting will activate when the account and anti-fraud service is connected.
         </p>
       </section>
 
