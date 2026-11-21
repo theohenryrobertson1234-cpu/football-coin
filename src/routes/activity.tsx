@@ -24,7 +24,7 @@ function ActivityHistory() {
     <div className="gold-world space-y-4">
       <PageTitle
         title="Activity history"
-        subtitle="A record of your recent taps, milestones and EP claims."
+        subtitle="A record of your recent taps, FC rewards and progression milestones."
       />
 
       <section className="gold-card relative overflow-hidden rounded-3xl p-5">
@@ -82,8 +82,10 @@ function ActivityHistory() {
                   <p className="text-xs font-bold">{entry.title}</p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">{entry.detail}</p>
                   <p className="mt-1 text-[9px] text-muted-foreground">
-                    {new Date(entry.createdAt).toISOString().slice(0, 16).replace("T", " ") +
-                      " UTC"}
+                    {new Date(entry.createdAt).toLocaleString(undefined, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
                   </p>
                 </div>
                 <div

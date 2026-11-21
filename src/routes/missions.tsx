@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, CircleCheck, Coins, Target, Trophy } from "lucide-react";
+import { Check, Coins, Target, Trophy } from "lucide-react";
 import { DemoBadge, Meter, PageTitle } from "@/components/game/ui";
 import { DEMO_MISSIONS } from "@/game/config";
 import { fmt, useGame } from "@/game/state";
@@ -18,18 +18,13 @@ function Missions() {
   const { state, claimMission } = useGame();
   const claimedCount = state.claimedMissionIds.length;
   const readyCount = DEMO_MISSIONS.filter((mission) => {
-    const progress =
-      mission.progressKey === "taps"
-        ? Math.min(state.taps, mission.target)
-        : state.visitedMatches
-          ? 1
-          : 0;
+    const progress = Math.min(state.taps, mission.target);
     return progress >= mission.target && !state.claimedMissionIds.includes(mission.id);
   }).length;
 
   return (
     <div className="gold-world space-y-4">
-      <PageTitle title="Mission board" subtitle="Take on objectives and earn Engagement Points." />
+      <PageTitle title="Mission board" subtitle="Complete focused challenges and earn Engagement Points." />
 
       <section className="gold-card relative overflow-hidden rounded-3xl p-5">
         <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-primary/15 blur-3xl" />
@@ -65,16 +60,11 @@ function Missions() {
         <span className="text-[10px] text-muted-foreground">One-time starter missions</span>
       </div>
 
-      {DEMO_MISSIONS.map((mission, index) => {
-        const progress =
-          mission.progressKey === "taps"
-            ? Math.min(state.taps, mission.target)
-            : state.visitedMatches
-              ? 1
-              : 0;
+      {DEMO_MISSIONS.map((mission) => {
+        const progress = Math.min(state.taps, mission.target);
         const complete = progress >= mission.target;
         const claimed = state.claimedMissionIds.includes(mission.id);
-        const Icon = mission.progressKey === "taps" ? Target : CircleCheck;
+        const Icon = Target;
         return (
           <section key={mission.id} className="gold-card rounded-2xl p-4">
             <div className="flex items-start gap-3">
@@ -90,7 +80,7 @@ function Missions() {
                 <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
                   {mission.progressKey === "taps"
                     ? "Play the main tap game and reach the required number of touches."
-                    : "Visit the Match Centre for the first time to complete this discovery objective."}
+                    : "Complete the in-game objective to unlock this reward."}
                 </p>
               </div>
             </div>

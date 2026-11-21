@@ -102,9 +102,11 @@ function Tasks() {
           ? "Make your first successful touch today to start a streak."
           : "Your previous streak has ended. A new one can start with today’s first touch.";
   const visibleTasks =
-    filter === "All" || filter === "Community"
+    filter === "All"
       ? DEMO_TASKS
-      : DEMO_TASKS.filter((task) => task.cadence === filter.toLowerCase());
+      : filter === "Community"
+        ? []
+        : DEMO_TASKS.filter((task) => task.cadence === filter.toLowerCase());
   const showCommunity = filter === "All" || filter === "Community";
   const completed = DEMO_TASKS.filter(
     (task) => progressFor(task, state, now) >= task.target,
@@ -304,10 +306,10 @@ function Tasks() {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider">
-                Official community missions
+                Community links
               </h3>
               <p className="mt-1 text-[10px] text-muted-foreground">
-                Stay connected across our platforms.
+                Follow Football Coin updates when official links are available.
               </p>
             </div>
             <DemoBadge>Community</DemoBadge>
@@ -338,7 +340,12 @@ function Tasks() {
                 >
                   {task.actionLabel} <ExternalLink className="size-3.5" />
                 </a>
-              ) : null}
+              ) : (
+                <p className="surface mt-3 rounded-lg px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
+                  Official destination link has not been configured yet. This activity is optional
+                  and does not award FC.
+                </p>
+              )}
             </section>
           ))}
         </section>

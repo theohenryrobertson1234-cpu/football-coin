@@ -77,7 +77,7 @@ function Profile() {
           </p>
         </div>
       </section>
-      <section className="grid grid-cols-4 gap-2">
+      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="gold-card rounded-xl p-3 text-center">
             <p className="font-display text-lg font-semibold tabular-nums">{s.value}</p>
@@ -196,7 +196,7 @@ function Profile() {
         <Row
           icon={Receipt}
           label="Activity history"
-          desc="Recent taps, XP milestones and EP claims"
+          desc="Recent taps, FC rewards and progression milestones"
         >
           <Link to="/activity" className="text-xs font-bold text-primary">
             Open →

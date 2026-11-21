@@ -63,14 +63,20 @@ function Referrals() {
       setCode(savedCode);
 
       const params = new URLSearchParams(window.location.search);
-      const startParam = params.get("tgWebAppStartParam");
+      const telegramStartParam = (
+        window as Window & {
+          Telegram?: { WebApp?: { initDataUnsafe?: { start_param?: string } } };
+        }
+      ).Telegram?.WebApp?.initDataUnsafe?.start_param;
+      const startParam = telegramStartParam ?? params.get("tgWebAppStartParam");
       const incoming =
         params.get("ref") ?? (startParam?.startsWith("ref_") ? startParam.slice(4) : null);
-      if (incoming && incoming !== savedCode) {
+      const existingSource = localStorage.getItem(REFERRAL_SOURCE_KEY);
+      if (incoming && incoming !== savedCode && !existingSource) {
         localStorage.setItem(REFERRAL_SOURCE_KEY, incoming);
         setIncomingReferral(true);
       } else {
-        setIncomingReferral(Boolean(localStorage.getItem(REFERRAL_SOURCE_KEY)));
+        setIncomingReferral(Boolean(existingSource));
       }
     } catch {
       setShareMessage("Your invite link could not be prepared on this device.");
