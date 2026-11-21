@@ -320,10 +320,10 @@ function Ball3D({
         if (timeLocation) gl.uniform1f(timeLocation, now / 1000);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
       }
-      frame = requestAnimationFrame(draw);
+      if (animate) frame = requestAnimationFrame(draw);
     };
     if (animate) frame = requestAnimationFrame(draw);
-    else draw(0);
+    else draw(1000);
     return () => {
       running = false;
       cancelAnimationFrame(frame);
