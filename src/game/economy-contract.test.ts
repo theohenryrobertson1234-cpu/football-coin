@@ -95,12 +95,12 @@ describe("authoritative economy contract", () => {
       idempotencyKey: "task-claim-1",
       ledgerEntryId: "ledger-task-1",
       taskId: "daily-training-20",
-      awardedEp: 2,
+      awardedFc: 100,
       wallet,
       serverTime: wallet.serverTime,
     };
     expect(isTaskClaimReceipt(receipt)).toBe(true);
-    expect(isTaskClaimReceipt({ ...receipt, awardedEp: -1 })).toBe(false);
+    expect(isTaskClaimReceipt({ ...receipt, awardedFc: -1 })).toBe(false);
     expect(isTaskClaimReceipt({ ...receipt, ledgerEntryId: "" })).toBe(false);
     expect(isTaskClaimReceipt({ ...receipt, wallet: { ...wallet, playerId: "" } })).toBe(false);
   });
