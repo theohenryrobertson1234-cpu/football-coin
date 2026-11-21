@@ -13,7 +13,7 @@ export const Route = createFileRoute("/")({
       { title: "Football Coin — Tap to Play" },
       {
         name: "description",
-        content: "Tap the football, earn FC, level up. A premium football tap game prototype.",
+        content: "Tap the football, earn FC, level up. A premium football tap game. Tap the ball, build your club and rise through the ranks.",
       },
       { property: "og:title", content: "Football Coin — Tap to Play" },
       { property: "og:description", content: "Tap the football, earn FC, level up." },
