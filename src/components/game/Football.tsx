@@ -310,7 +310,7 @@ function Ball3D({
     gl.viewport(0, 0, canvas.width, canvas.height);
 
     let frame = 0;
-    let last = 0;
+    let last = -1000;
     let running = true;
     const draw = (now: number) => {
       if (!running) return;
