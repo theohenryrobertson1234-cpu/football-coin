@@ -361,7 +361,13 @@ function Ball3D({
 
   return (
     <span className={`relative block ${className}`}>
-      <BallSvg base={base} panel={panel} accent={accent} pattern={pattern} className="absolute inset-0 size-full" />
+      <BallSvg
+        base={base}
+        panel={panel}
+        accent={accent}
+        pattern={pattern}
+        className="absolute inset-0 size-full"
+      />
       <canvas
         ref={canvasRef}
         className="relative z-10 block size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.62)]"
@@ -459,7 +465,12 @@ function BallSvg({
         {pattern === "aurora" && (
           <g fill="none" stroke={accent} strokeLinecap="round" strokeWidth="7" opacity=".9">
             <path d="M-12 122 C28 80 46 170 92 121 S154 67 214 104" />
-            <path d="M-8 145 C32 103 55 191 101 143 S162 91 211 126" stroke="#fff" strokeWidth="2.5" opacity=".85" />
+            <path
+              d="M-8 145 C32 103 55 191 101 143 S162 91 211 126"
+              stroke="#fff"
+              strokeWidth="2.5"
+              opacity=".85"
+            />
           </g>
         )}
         {pattern === "storm" && (
@@ -472,7 +483,16 @@ function BallSvg({
         {pattern === "eclipse" && (
           <g fill="none" stroke={accent} strokeWidth="5" opacity=".78">
             <ellipse cx="100" cy="100" rx="78" ry="31" transform="rotate(-38 100 100)" />
-            <ellipse cx="100" cy="100" rx="60" ry="22" transform="rotate(-38 100 100)" stroke="#fff" strokeWidth="2" opacity=".7" />
+            <ellipse
+              cx="100"
+              cy="100"
+              rx="60"
+              ry="22"
+              transform="rotate(-38 100 100)"
+              stroke="#fff"
+              strokeWidth="2"
+              opacity=".7"
+            />
           </g>
         )}
         <g fill="#fff" opacity=".09">

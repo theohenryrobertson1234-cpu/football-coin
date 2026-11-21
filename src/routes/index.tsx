@@ -76,21 +76,23 @@ function HomeCinematicBackdrop() {
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       <div className="home-cinematic-fallback absolute inset-0" />
-      {!videoDisabled && <video
-        ref={videoRef}
-        key={HOME_CLIPS[clipIndex]}
-        className={`home-cinematic-video ${videoReady ? "is-visible" : "is-incoming"}`}
-        src={HOME_CLIPS[clipIndex]}
-        autoPlay
-        muted
-        playsInline
-        loop={false}
-        preload="metadata"
-        onCanPlay={handleCanPlay}
-        onEnded={advance}
-        onError={skipUnavailableClip}
-        onStalled={skipUnavailableClip}
-      />}
+      {!videoDisabled && (
+        <video
+          ref={videoRef}
+          key={HOME_CLIPS[clipIndex]}
+          className={`home-cinematic-video ${videoReady ? "is-visible" : "is-incoming"}`}
+          src={HOME_CLIPS[clipIndex]}
+          autoPlay
+          muted
+          playsInline
+          loop={false}
+          preload="metadata"
+          onCanPlay={handleCanPlay}
+          onEnded={advance}
+          onError={skipUnavailableClip}
+          onStalled={skipUnavailableClip}
+        />
+      )}
       <div className="home-cinematic-shade absolute inset-0" />
     </div>
   );

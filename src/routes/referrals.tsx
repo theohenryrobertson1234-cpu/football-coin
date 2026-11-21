@@ -36,7 +36,10 @@ export const Route = createFileRoute("/referrals")({
   head: () => ({
     meta: [
       { title: "Referral Centre — Football Coin" },
-      { name: "description", content: "Invite friends and explore Football Coin referral programmes." },
+      {
+        name: "description",
+        content: "Invite friends and explore Football Coin referral programmes.",
+      },
     ],
   }),
   component: Referrals,
@@ -59,7 +62,8 @@ function Referrals() {
 
       const params = new URLSearchParams(window.location.search);
       const startParam = params.get("tgWebAppStartParam");
-      const incoming = params.get("ref") ?? (startParam?.startsWith("ref_") ? startParam.slice(4) : null);
+      const incoming =
+        params.get("ref") ?? (startParam?.startsWith("ref_") ? startParam.slice(4) : null);
       if (incoming && incoming !== savedCode) {
         localStorage.setItem(REFERRAL_SOURCE_KEY, incoming);
         setIncomingReferral(true);
@@ -78,7 +82,8 @@ function Referrals() {
     return url.toString();
   }, [code]);
 
-  const shareText = "Join me on Football Coin. Tap the ball, build your progress and let's grow together.";
+  const shareText =
+    "Join me on Football Coin. Tap the ball, build your progress and let's grow together.";
 
   const shareGame = async () => {
     if (!inviteUrl) return;
@@ -147,7 +152,9 @@ function Referrals() {
         </p>
         <div className="surface relative mt-4 flex items-center justify-between gap-3 rounded-xl p-3">
           <div className="min-w-0">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Your referral code</p>
+            <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+              Your referral code
+            </p>
             <p className="mt-1 truncate font-display text-xl font-bold tracking-[0.18em] text-gold">
               {code || "PREPARING"}
             </p>
@@ -159,7 +166,11 @@ function Referrals() {
             className="gold-icon flex size-10 shrink-0 items-center justify-center rounded-lg disabled:opacity-50"
             aria-label="Copy referral link"
           >
-            {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4 text-primary" />}
+            {copied ? (
+              <Check className="size-4 text-primary" />
+            ) : (
+              <Copy className="size-4 text-primary" />
+            )}
           </button>
         </div>
         <button
@@ -170,7 +181,11 @@ function Referrals() {
         >
           <Share2 className="size-4" /> Share invite link
         </button>
-        {shareMessage && <p role="status" className="relative mt-2 text-center text-[10px] text-muted-foreground">{shareMessage}</p>}
+        {shareMessage && (
+          <p role="status" className="relative mt-2 text-center text-[10px] text-muted-foreground">
+            {shareMessage}
+          </p>
+        )}
       </section>
 
       <section className="gold-card space-y-4 rounded-2xl p-4">
@@ -180,11 +195,15 @@ function Referrals() {
               <Gift className="size-5 text-primary" />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Programme 01</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+                Programme 01
+              </p>
               <h3 className="text-sm font-bold">Free referrals</h3>
             </div>
           </div>
-          <span className="rounded-full border border-primary/30 px-2 py-1 text-[9px] font-bold uppercase text-primary">Open to all</span>
+          <span className="rounded-full border border-primary/30 px-2 py-1 text-[9px] font-bold uppercase text-primary">
+            Open to all
+          </span>
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Every player can share an invite link. There is no booster purchase requirement to
@@ -195,12 +214,14 @@ function Referrals() {
           <div>
             <p className="text-xs font-semibold">Verified invitations</p>
             <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
-              Referred accounts will appear here after server-side registration and duplicate-account checks are enabled.
+              Referred accounts will appear here after server-side registration and
+              duplicate-account checks are enabled.
             </p>
           </div>
         </div>
         <p className="text-[10px] text-muted-foreground">
-          The free programme is available now for sharing; verified referral totals and any free-programme reward rules will be connected to your account service.
+          The free programme is available now for sharing; verified referral totals and any
+          free-programme reward rules will be connected to your account service.
         </p>
       </section>
 
@@ -212,7 +233,9 @@ function Referrals() {
               <Wallet className="size-5 text-primary" />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Programme 02</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+                Programme 02
+              </p>
               <h3 className="text-sm font-bold">Paid referrals</h3>
             </div>
           </div>
@@ -222,9 +245,15 @@ function Referrals() {
         </div>
 
         <div className="surface relative mt-4 rounded-xl p-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Earn for every milestone</p>
-          <p className="mt-1 font-display text-3xl font-black text-gold">₦{PAID_REFERRAL_REWARD.toLocaleString("en-NG")}</p>
-          <p className="text-xs text-muted-foreground">For every {PAID_REFERRAL_COUNT} verified successful referrals</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Earn for every milestone
+          </p>
+          <p className="mt-1 font-display text-3xl font-black text-gold">
+            ₦{PAID_REFERRAL_REWARD.toLocaleString("en-NG")}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            For every {PAID_REFERRAL_COUNT} verified successful referrals
+          </p>
         </div>
 
         <div className="relative mt-3 flex items-start gap-3">
@@ -232,8 +261,9 @@ function Referrals() {
           <div>
             <p className="text-xs font-bold">Unlock requirement</p>
             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              Purchase and successfully activate a booster worth at least ₦{PAID_REFERRAL_THRESHOLD.toLocaleString("en-NG")}.
-              The unlock must be confirmed by the payment server.
+              Purchase and successfully activate a booster worth at least ₦
+              {PAID_REFERRAL_THRESHOLD.toLocaleString("en-NG")}. The unlock must be confirmed by the
+              payment server.
             </p>
           </div>
         </div>
@@ -241,17 +271,17 @@ function Referrals() {
         <div className="relative mt-4 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
           <p className="text-xs font-semibold">Paid referrals are not active yet</p>
           <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-            Your eligibility, verified referral milestones and payout balance will appear here
-            after booster payment verification, anti-fraud checks and the payout service are connected.
-            No cash reward is being counted or promised by this preview.
+            Your eligibility, verified referral milestones and payout balance will appear here after
+            booster payment verification, anti-fraud checks and the payout service are connected. No
+            cash reward is being counted or promised by this preview.
           </p>
         </div>
       </section>
 
       <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">
         Referral rewards must be based on genuine new accounts, not self-referrals, duplicate
-        accounts or automated sign-ups. Cash payouts require verified identity, server records
-        and a secure payout process.
+        accounts or automated sign-ups. Cash payouts require verified identity, server records and a
+        secure payout process.
       </p>
     </div>
   );

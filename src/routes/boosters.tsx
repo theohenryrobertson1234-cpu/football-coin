@@ -13,24 +13,22 @@ import {
   Zap,
 } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
-import {
-  BOOSTER_PRICING,
-  BOOSTER_RANKS as RANKS,
-  BOOSTER_SUBLEVELS,
-} from "@/game/config";
+import { BOOSTER_PRICING, BOOSTER_RANKS as RANKS, BOOSTER_SUBLEVELS } from "@/game/config";
 
 const EFFECTS = [
   {
     title: "Tap Power",
     icon: Zap,
     unit: "FC per tap",
-    description: "Earn more Football Coin from each successful ball tap while the booster is active.",
+    description:
+      "Earn more Football Coin from each successful ball tap while the booster is active.",
   },
   {
     title: "Energy Capacity",
     icon: BatteryCharging,
     unit: "Maximum energy",
-    description: "Increase your energy reserve so you can complete longer sessions before recharging.",
+    description:
+      "Increase your energy reserve so you can complete longer sessions before recharging.",
   },
   {
     title: "Energy Regeneration",
@@ -96,8 +94,8 @@ function Boosters() {
               <span className="text-gold">your game.</span>
             </h2>
             <p className="mt-3 max-w-[245px] text-xs leading-relaxed text-muted-foreground">
-              Choose a tier, review its price and activate your next level when checkout is available.
-              Standard play remains free.
+              Choose a tier, review its price and activate your next level when checkout is
+              available. Standard play remains free.
             </p>
           </div>
           <div className="gold-icon flex size-14 shrink-0 items-center justify-center rounded-2xl">
