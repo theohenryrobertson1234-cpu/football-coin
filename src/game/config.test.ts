@@ -20,7 +20,9 @@ describe("game catalogue contracts", () => {
   it("keeps every task identifier unique and every reward non-negative", () => {
     const ids = DEMO_TASKS.map((task) => task.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(DEMO_TASKS.every((task) => task.target > 0 && task.rewardFc >= 100 && task.rewardEp >= 0)).toBe(true);
+    expect(
+      DEMO_TASKS.every((task) => task.target > 0 && task.rewardFc >= 100 && task.rewardEp >= 0),
+    ).toBe(true);
   });
 
   it("keeps community actions uniquely identified with an explicit cadence", () => {
