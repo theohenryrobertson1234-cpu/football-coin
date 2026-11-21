@@ -50,11 +50,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/compete': typeof CompeteRoute
   '/matches': typeof MatchesRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
-  '/squad': typeof SquadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
