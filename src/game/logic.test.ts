@@ -29,12 +29,12 @@ describe("energy", () => {
     expect(canTap(0, 1)).toBe(false);
     expect(canTap(1, 1)).toBe(true);
   });
-  it("keeps the free-play energy budget deliberately limited", () => {
+  it("uses the Rookie energy capacity and quick refill", () => {
     expect(GAME_CONFIG.energy).toEqual({
-      max: 120,
+      max: 500,
       costPerTap: 1,
       regenAmount: 1,
-      regenIntervalMs: 90_000,
+      regenIntervalMs: 4_000,
     });
     expect(GAME_CONFIG.rewards.fcPerTap).toBe(1);
   });
