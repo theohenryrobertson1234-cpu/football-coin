@@ -269,7 +269,7 @@ function Boosters() {
         )}
         <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 size-3 shrink-0" />
-          Stars are estimates using a planning reference of about ₦35 per Star. The final amount
+          Stars are estimates using a planning reference of about ₦36.7 per Star. The final amount
           must come from Telegram's live XTR checkout and may differ by region or platform.
         </p>
         <div className="flex items-center gap-2 text-[10px] text-primary">
