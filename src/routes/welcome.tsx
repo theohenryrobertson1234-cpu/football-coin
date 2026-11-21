@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, AudioLines, Crown, Shield, Sparkles, Trophy, Zap } from "lucide-react";
+import { ArrowRight, Crown, Shield, Sparkles, Trophy, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
