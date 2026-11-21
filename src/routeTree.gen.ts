@@ -43,11 +43,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/compete': typeof CompeteRoute
   '/matches': typeof MatchesRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
-  '/squad': typeof SquadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -60,10 +58,9 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/compete' | '/matches' | '/profile' | '/referrals' | '/squad'
+  fullPaths: '/' | '/matches' | '/profile' | '/referrals'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/compete' | '/matches' | '/profile' | '/referrals' | '/squad'
+  to: '/' | '/matches' | '/profile' | '/referrals'
   id:
     | '__root__'
     | '/'
