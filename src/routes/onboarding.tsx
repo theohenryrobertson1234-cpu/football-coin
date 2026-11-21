@@ -10,8 +10,6 @@ import {
   ShieldCheck,
   Sparkles,
   Trophy,
-  Volume2,
-  VolumeX,
   Accessibility,
 } from "lucide-react";
 import { useGame } from "@/game/state";
@@ -42,7 +40,7 @@ const STEPS = [
   {
     eyebrow: "03 · YOUR CLUB",
     title: "More than a balance.",
-    body: "FC is your core in-game balance. EP is for optional activities and events. Neither is cash or a promise of financial returns.",
+    body: "Build your collection, complete club activities and unlock new milestones as your football journey grows.",
     icon: Coins,
   },
 ];
@@ -131,8 +129,7 @@ function Onboarding() {
             <div className="gold-card mt-7 flex items-center gap-3 rounded-2xl p-4">
               <Gauge className="size-5 shrink-0 text-primary" />
               <p className="text-xs leading-5 text-muted-foreground">
-                Energy restores automatically. You don't need to spend money to keep playing this
-                prototype.
+                Energy restores automatically. Your energy refills while you take a break, so there is always another chance to play.
               </p>
             </div>
           )}
@@ -149,8 +146,7 @@ function Onboarding() {
             <div className="gold-card mt-7 flex items-center gap-3 rounded-2xl p-4">
               <Coins className="size-5 shrink-0 text-primary" />
               <p className="text-xs leading-5 text-muted-foreground">
-                These are demo balances stored locally on this device. They are not withdrawable or
-                transferable.
+                FC tracks your football activity, XP measures your progress, and EP powers special club activities.
               </p>
             </div>
           )}
@@ -167,29 +163,9 @@ function Onboarding() {
             Make it yours.
           </h1>
           <p className="mx-auto mt-4 max-w-xs text-center text-sm leading-6 text-muted-foreground">
-            Choose how Football Coin feels on your device. You can change these options later in
-            Profile.
+            Your arena is ready. Choose a comfortable motion style before kickoff.
           </p>
           <div className="gold-card mt-8 space-y-1 rounded-2xl p-2">
-            <button
-              type="button"
-              onClick={() => setSettings({ sound: !settings.sound })}
-              aria-pressed={settings.sound}
-              className="flex min-h-16 w-full items-center gap-3 rounded-xl px-3 text-left"
-            >
-              <span className="gold-icon flex size-10 items-center justify-center rounded-xl">
-                {settings.sound ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
-              </span>
-              <span className="flex-1">
-                <span className="block text-sm font-semibold">Tap sounds</span>
-                <span className="text-xs text-muted-foreground">Feedback when you play</span>
-              </span>
-              <span
-                className={`rounded-full px-3 py-1 text-[10px] font-bold ${settings.sound ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}
-              >
-                {settings.sound ? "ON" : "OFF"}
-              </span>
-            </button>
             <div className="h-px bg-border" />
             <button
               type="button"
@@ -224,7 +200,7 @@ function Onboarding() {
           {isLast ? "Start playing" : "Continue"} <ArrowRight className="size-5" />
         </button>
         <p className="text-center text-[10px] text-muted-foreground">
-          {isLast ? "Your preferences can be changed anytime." : `Step ${step + 1} of 4`}
+          {isLast ? "Your arena is ready." : `Step ${step + 1} of 4`}
         </p>
       </footer>
     </div>
