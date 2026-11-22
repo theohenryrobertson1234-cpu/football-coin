@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Crown, Shield, Sparkles, Trophy, Zap } from "lucide-react";
+import { ArrowRight, Crown, Shield, Sparkles, Trophy, Volume2, Zap } from "lucide-react";
+import { speakFootballCoin } from "@/game/voice";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -29,36 +30,12 @@ function Welcome() {
     } catch {
       setReturning(false);
     }
-    return () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    };
   }, []);
 
   const greeting = returning ? RETURN_GREETING : FIRST_GREETING;
 
   const speakGreeting = () => {
-    // Speech starts from the player's Enter button, which is a real user gesture.
-    // Some Android browsers block autoplay before that gesture.
-    try {
-      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
-      const synth = window.speechSynthesis;
-      synth.cancel();
-      const utterance = new SpeechSynthesisUtterance(greeting);
-      utterance.rate = 0.91;
-      utterance.pitch = 1.08;
-      utterance.volume = 0.95;
-      const voices = synth.getVoices();
-      const preferred =
-        voices.find((voice) =>
-          /female|woman|samantha|victoria|zira|aria|jenny|susan/i.test(voice.name),
-        ) ??
-        voices.find((voice) => /en[-_](GB|US|NG)/i.test(voice.lang)) ??
-        voices.find((voice) => voice.lang.toLowerCase().startsWith("en"));
-      if (preferred) utterance.voice = preferred;
-      synth.speak(utterance);
-    } catch {
-      // The player can still enter if the device does not expose speech synthesis.
-    }
+    speakFootballCoin(greeting);
   };
 
   return (
@@ -128,6 +105,13 @@ function Welcome() {
       </main>
 
       <footer className="space-y-3">
+        <button
+          type="button"
+          onClick={speakGreeting}
+          className="mx-auto flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-4 text-xs font-bold text-primary"
+        >
+          <Volume2 className="size-4" /> Hear welcome voice
+        </button>
         <Link
           to={returning ? "/" : "/onboarding"}
           onClick={speakGreeting}
