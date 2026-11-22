@@ -198,7 +198,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
     title: "Join our Telegram channel",
     description: "Get official Football Coin announcements, updates and event news.",
     actionLabel: "Open Telegram channel",
-    url: "",
+    url: "https://t.me/+LrIIwtqBLgo0ZmVk",
     verification:
       "Membership can be checked by our Telegram bot once it has the required channel permissions.",
   },
@@ -209,7 +209,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
     title: "Join our Telegram community",
     description: "Meet other players and take part in moderated community discussions.",
     actionLabel: "Open Telegram group",
-    url: "",
+    url: "https://t.me/+6kpAhVH0LlpiNTE0",
     verification:
       "Membership must be checked by the official bot; group links and bot permissions are not configured yet.",
   },
@@ -220,7 +220,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
     title: "Follow our WhatsApp Channel",
     description: "Receive important announcements and community highlights on WhatsApp.",
     actionLabel: "Open WhatsApp Channel",
-    url: "",
+    url: "https://whatsapp.com/channel/0029VbEVaI0GzzKZtu3EZn0W",
     verification:
       "WhatsApp Channel membership is not reliably exposed for independent reward verification; this is an optional community action.",
   },
@@ -231,7 +231,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
     title: "Visit our YouTube channel",
     description: "Watch tutorials, match highlights and Football Coin videos.",
     actionLabel: "Visit YouTube",
-    url: "",
+    url: "https://www.youtube.com/@FootballCoinOfficial",
     verification:
       "YouTube subscriptions can be private, so the game cannot reliably verify every subscription. No reward is attached.",
   },
@@ -242,7 +242,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
     title: "Follow Football Coin on X",
     description: "Keep up with product news, announcements and community posts.",
     actionLabel: "Visit our X profile",
-    url: "",
+    url: "https://x.com/FootballCoinHQ",
     verification:
       "Follow status requires an approved, policy-compliant verification method and is not enabled for rewards.",
   },
@@ -253,7 +253,7 @@ export const SOCIAL_TASKS: SocialTask[] = [
     title: "Explore our latest videos",
     description: "Watch and share feedback on new Football Coin videos. Likes are optional.",
     actionLabel: "Watch our videos",
-    url: "",
+    url: "https://www.youtube.com/@FootballCoinOfficial",
     verification:
       "Video likes are not used as a reward condition. We will not ask players to prove or submit screenshots of likes.",
   },
