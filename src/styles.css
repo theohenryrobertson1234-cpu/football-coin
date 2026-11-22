@@ -247,8 +247,23 @@ body::after {
   box-shadow: 0 1px 0 oklch(1 0 0 / .09) inset, 0 -2px 0 #000 inset, 0 0 26px -16px oklch(0.82 0.14 88 / .6);
   backdrop-filter: blur(18px);
 }
-.gold-nav a[data-status="active"] svg { filter: drop-shadow(0 0 7px oklch(0.9 0.13 88 / .72)); animation: icon-thrum 2.8s ease-in-out infinite; }
-.gold-nav a[data-status="active"] span:last-child { box-shadow: 0 0 9px oklch(0.9 0.13 88 / .8); }
+.gold-nav a {
+  min-height: 3.35rem;
+  justify-content: center;
+  border: 1px solid transparent;
+}
+.gold-nav a[data-status="active"] {
+  border-color: oklch(0.84 0.13 88 / .36);
+  background: linear-gradient(180deg, oklch(0.4 0.07 78 / .5), oklch(0.17 0.015 265 / .78));
+  box-shadow: 0 1px 0 oklch(1 0 0 / .12) inset, 0 4px 12px -8px oklch(0.88 0.14 88 / .9);
+}
+.gold-nav a[data-status="active"] svg {
+  filter: drop-shadow(0 0 7px oklch(0.9 0.13 88 / .72));
+  animation: icon-thrum 2.8s ease-in-out infinite;
+}
+.gold-nav a[data-status="active"] span:last-child {
+  box-shadow: 0 0 9px oklch(0.9 0.13 88 / .8);
+}
 .gold-meter {
   height: 100%;
   border-radius: inherit;
