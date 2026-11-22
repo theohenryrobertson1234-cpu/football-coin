@@ -440,11 +440,29 @@ function BallSvg({
       <g clipPath={`url(#${clipId})`}>
         {/* Original flowing multi-panel match-ball artwork with embossed curved seams. */}
         <g stroke={panel} strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
-          <path d="M-18 38 C18 3 55 15 83 43 C112 72 151 76 218 24 L218 62 C165 116 126 107 91 79 C54 49 24 51 -18 91 Z" fill={panel} />
-          <path d="M-18 115 C25 76 57 88 88 116 C119 145 157 153 218 102 L218 143 C165 191 120 177 82 151 C47 126 21 130 -18 164 Z" fill={accent} />
-          <path d="M18 10 C49 1 73 20 96 44 C120 69 148 75 181 57 C157 92 120 101 87 77 C59 57 42 37 18 10 Z" fill={base} />
-          <path d="M22 175 C57 145 80 147 106 168 C132 188 158 190 184 174 L171 211 L30 211 Z" fill={panel} />
-          <path d="M-10 76 C22 53 48 58 70 78 M91 101 C121 128 151 132 190 105 M-5 151 C29 119 53 123 78 142 M115 162 C143 181 169 179 197 160" fill="none" stroke="#fff" strokeOpacity=".72" strokeWidth="2" />
+          <path
+            d="M-18 38 C18 3 55 15 83 43 C112 72 151 76 218 24 L218 62 C165 116 126 107 91 79 C54 49 24 51 -18 91 Z"
+            fill={panel}
+          />
+          <path
+            d="M-18 115 C25 76 57 88 88 116 C119 145 157 153 218 102 L218 143 C165 191 120 177 82 151 C47 126 21 130 -18 164 Z"
+            fill={accent}
+          />
+          <path
+            d="M18 10 C49 1 73 20 96 44 C120 69 148 75 181 57 C157 92 120 101 87 77 C59 57 42 37 18 10 Z"
+            fill={base}
+          />
+          <path
+            d="M22 175 C57 145 80 147 106 168 C132 188 158 190 184 174 L171 211 L30 211 Z"
+            fill={panel}
+          />
+          <path
+            d="M-10 76 C22 53 48 58 70 78 M91 101 C121 128 151 132 190 105 M-5 151 C29 119 53 123 78 142 M115 162 C143 181 169 179 197 160"
+            fill="none"
+            stroke="#fff"
+            strokeOpacity=".72"
+            strokeWidth="2"
+          />
         </g>
         <g fill="none" stroke={accent} strokeOpacity=".72" strokeWidth="1.4">
           <path d="M-18 38 C18 3 55 15 83 43 C112 72 151 76 218 24" />
@@ -453,7 +471,11 @@ function BallSvg({
         {pattern === "aurora" && (
           <g fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="5" opacity=".92">
             <path d="M-12 99 C32 61 61 75 92 103 S155 142 214 91" />
-            <path d="M-8 111 C35 75 62 89 95 116 S158 154 211 105" stroke={accent} strokeWidth="2.5" />
+            <path
+              d="M-8 111 C35 75 62 89 95 116 S158 154 211 105"
+              stroke={accent}
+              strokeWidth="2.5"
+            />
           </g>
         )}
         {pattern === "storm" && (

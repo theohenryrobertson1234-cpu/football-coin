@@ -267,7 +267,8 @@ function Boosters() {
         )}
         <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 size-3 shrink-0" />
-          Naira is the reference price. The exact Stars amount must be set and confirmed by our live Telegram XTR invoice; Telegram buyer pricing can vary by platform and region.
+          Naira is the reference price. The exact Stars amount must be set and confirmed by our live
+          Telegram XTR invoice; Telegram buyer pricing can vary by platform and region.
         </p>
         <div className="flex items-center gap-2 text-[10px] text-primary">
           <CheckCircle2 className="size-3.5" />
