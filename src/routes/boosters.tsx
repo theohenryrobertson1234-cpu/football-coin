@@ -155,7 +155,7 @@ function Boosters() {
                   {naira(tierPrice.naira)}
                 </p>
                 <p className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
-                  ≈ {tierPrice.stars} Telegram Stars
+                  Telegram Stars · confirmed at checkout
                 </p>
               </button>
             );
@@ -243,8 +243,8 @@ function Boosters() {
               <p className="mt-1 font-display text-2xl font-bold text-gold">{naira(price.naira)}</p>
             </div>
             <div className="text-right">
-              <p className="text-xs font-bold">{price.stars} ⭐</p>
-              <p className="text-[9px] text-muted-foreground">Estimated Stars</p>
+              <p className="text-xs font-bold">XTR checkout</p>
+              <p className="text-[9px] text-muted-foreground">Live Stars amount</p>
             </div>
           </div>
         </div>
@@ -267,8 +267,7 @@ function Boosters() {
         )}
         <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 size-3 shrink-0" />
-          Stars are estimates using a planning reference of about ₦36.7 per Star. The final amount
-          must come from Telegram's live XTR checkout and may differ by region or platform.
+          Naira is the reference price. The exact Stars amount must be set and confirmed by our live Telegram XTR invoice; Telegram buyer pricing can vary by platform and region.
         </p>
         <div className="flex items-center gap-2 text-[10px] text-primary">
           <CheckCircle2 className="size-3.5" />
