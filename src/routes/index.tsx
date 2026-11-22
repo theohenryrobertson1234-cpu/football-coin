@@ -34,8 +34,9 @@ function HomeCinematicBackdrop() {
 
   const resumeVideo = () => {
     const video = videoRef.current;
-    if (!video || document.visibilityState !== "visible" || video.error) return;
+    if (!video || document.visibilityState !== "visible" || video.error || videoFailed) return;
     if (video.paused) {
+      // A rejected autoplay promise must not remove the visual stadium fallback.
       void video.play().catch(() => setVideoFailed(true));
     }
   };
@@ -45,21 +46,20 @@ function HomeCinematicBackdrop() {
     if (!video) return;
     const handleVisibility = () => {
       if (document.visibilityState === "visible") resumeVideo();
+      else video.pause();
     };
     document.addEventListener("visibilitychange", handleVisibility);
     return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
+  }, [videoFailed]);
 
-  const handleCanPlay = () => {
-    setVideoReady(true);
-    resumeVideo();
-  };
+  const handlePlaying = () => setVideoReady(true);
 
   return (
     <div
       aria-hidden="true"
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
+      {/* This designed stadium scene is always present, including offline and video-error states. */}
       <div className="home-cinematic-fallback absolute inset-0" />
       {!videoFailed && (
         <video
@@ -70,11 +70,9 @@ function HomeCinematicBackdrop() {
           muted
           playsInline
           loop
-          preload="metadata"
-          onCanPlay={handleCanPlay}
-          onLoadedData={handleCanPlay}
-          onPause={resumeVideo}
-          onStalled={resumeVideo}
+          preload="auto"
+          onCanPlay={resumeVideo}
+          onPlaying={handlePlaying}
           onError={() => setVideoFailed(true)}
         />
       )}
