@@ -135,8 +135,7 @@ function Referrals() {
         <div className="surface flex items-start gap-2 rounded-xl p-3 text-xs">
           <Gift className="mt-0.5 size-4 shrink-0 text-primary" />
           <p className="text-muted-foreground">
-            An invite was detected on this device. Referral credit is confirmed only after your
-            account is registered and the server verifies the invitation.
+            An invite link has been detected. Welcome to the Football Coin community.
           </p>
         </div>
       )}
@@ -230,14 +229,12 @@ function Referrals() {
           <div>
             <p className="text-xs font-semibold">Verified invitations</p>
             <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
-              Referred accounts will appear here after server-side registration and
-              duplicate-account checks are enabled.
+              Your verified invitations and referral milestones will appear here.
             </p>
           </div>
         </div>
         <p className="text-[10px] text-muted-foreground">
-          Your reward is 500 FC for every 10 genuine, verified referrals. Referral counting and coin
-          crediting will activate when the account and anti-fraud service is connected.
+          Earn 500 FC at each milestone of 10 genuine, verified new-player referrals.
         </p>
       </section>
 
@@ -278,26 +275,21 @@ function Referrals() {
             <p className="text-xs font-bold">Unlock requirement</p>
             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
               Purchase and successfully activate a booster worth at least ₦
-              {PAID_REFERRAL_THRESHOLD.toLocaleString("en-NG")}. The unlock must be confirmed by the
-              payment server.
+              {PAID_REFERRAL_THRESHOLD.toLocaleString("en-NG")} to unlock this programme.
             </p>
           </div>
         </div>
 
         <div className="relative mt-4 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
-          <p className="text-xs font-semibold">Paid referrals are not active yet</p>
+          <p className="text-xs font-semibold">Referral milestones</p>
           <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-            Your eligibility, verified referral milestones and payout balance will appear here after
-            booster payment verification, anti-fraud checks and the payout service are connected. No
-            cash reward is being counted or promised by this preview.
+            Complete the programme requirements and build your verified referral milestones here.
           </p>
         </div>
       </section>
 
       <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">
-        Referral rewards must be based on genuine new accounts, not self-referrals, duplicate
-        accounts or automated sign-ups. Cash payouts require verified identity, server records and a
-        secure payout process.
+        Only genuine new players count toward referral milestones.
       </p>
     </div>
   );

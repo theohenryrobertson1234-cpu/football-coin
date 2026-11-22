@@ -163,7 +163,7 @@ function Ball3D({
     if (!canvas) return;
     const gl = canvas.getContext("webgl", {
       alpha: true,
-      antialias: true,
+      antialias: false,
       powerPreference: "low-power",
     });
     if (!gl) return;
@@ -198,37 +198,24 @@ function Ball3D({
       varying vec2 vUv;
       varying vec3 vNormal;
       varying vec3 vPosition;
-      float hexDistance(vec2 p) {
-        p = abs(p);
-        return max(p.x * 0.866025 + p.y * 0.5, p.y);
-      }
       void main() {
-        vec2 grid = vUv * vec2(12.0, 7.0);
-        grid.x += mod(floor(grid.y), 2.0) * 0.5;
-        vec2 cell = floor(grid);
-        vec2 local = fract(grid) - 0.5;
-        float edge = 0.5 - hexDistance(local);
-        float seam = 1.0 - smoothstep(0.012, 0.035, edge);
-        float patchId = mod(cell.x * 3.0 + cell.y * 5.0, 11.0);
-        float accentPatch = step(8.0, patchId);
-        vec3 panelColour = mix(uPanel, uAccent, 0.42 + 0.12 * uPattern);
-        vec3 leather = mix(uBase, panelColour, accentPatch * 0.82);
-        float auroraMark = 1.0 - smoothstep(0.015, 0.12, abs(sin((vUv.x * 3.0 + sin(vUv.y * 8.0) * 0.075) * 3.1415926)));
-        float stormMark = 1.0 - smoothstep(0.02, 0.13, abs(sin((vUv.x * 8.0 - vUv.y * 3.0 + sin(vUv.y * 11.0) * 0.08) * 3.1415926)));
-        float eclipseMark = 1.0 - smoothstep(0.018, 0.09, abs(sin(length((vUv - vec2(0.5, 0.5)) * vec2(1.0, 1.35)) * 29.0)));
-        float styleMark = mix(auroraMark, stormMark, step(1.5, uPattern));
+        float longitude = vUv.x * 6.2831853;
+        float latitude = (vUv.y - 0.5) * 6.2831853;
+        float panelWave = longitude * 5.0 + sin(latitude) * 0.48;
+        float panelSeam = 1.0 - smoothstep(0.018, 0.052, abs(sin(panelWave)));
+        float crossSeam = 1.0 - smoothstep(0.018, 0.05, abs(sin(vUv.y * 12.56637 + cos(longitude * 5.0) * 0.18)));
+        float panelIndex = mod(floor((longitude / 6.2831853) * 5.0 + 0.5), 5.0);
+        float alternatePanel = step(3.5, mod(panelIndex + floor(vUv.y * 4.0), 5.0));
+        vec3 panelTone = mix(uPanel, uAccent, 0.18 + 0.12 * uPattern);
+        vec3 leather = mix(uBase, panelTone, alternatePanel * 0.88);
+        float velocityMark = 1.0 - smoothstep(0.02, 0.085, abs(fract(vUv.x * 5.0 + vUv.y * 0.68) - 0.5));
+        float flameMark = 1.0 - smoothstep(0.02, 0.09, abs(fract(vUv.x * 5.0 - vUv.y * 0.52) - 0.5));
+        float eclipseMark = 1.0 - smoothstep(0.02, 0.09, abs(sin(longitude * 2.5 + sin(latitude * 1.5) * 0.55)));
+        float styleMark = mix(velocityMark, flameMark, step(1.5, uPattern));
         styleMark = mix(styleMark, eclipseMark, step(2.5, uPattern));
         styleMark *= step(0.5, uPattern);
-        vec3 motifTone = mix(uPanel, uAccent, step(0.5, uPattern));
-        leather = mix(leather, motifTone, styleMark * 0.34);
-
-        float pentagonCell = step(8.0, mod(cell.x * 5.0 + cell.y * 3.0, 13.0));
-        float pentAngle = atan(local.y, local.x);
-        float pentSector = mod(pentAngle + 3.1415926, 1.256637) - 0.6283185;
-        float pentDistance = length(local) * cos(pentSector);
-        float pentagonShape = 1.0 - smoothstep(0.19, 0.22, pentDistance);
-        leather = mix(leather, uPanel * 0.82, pentagonCell * pentagonShape);
-        leather = mix(leather, uPanel * 0.62, seam * 0.94);
+        leather = mix(leather, uAccent, styleMark * 0.32);
+        leather = mix(leather, uPanel * 0.55, max(panelSeam, crossSeam) * 0.9);
 
         vec3 n = normalize(vNormal);
         vec3 lightDir = normalize(vec3(-0.48, 0.72, 0.92));
@@ -237,11 +224,9 @@ function Ball3D({
         vec3 halfDir = normalize(lightDir + viewDir);
         float specular = pow(max(dot(n, halfDir), 0.0), 34.0);
         float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.2);
-        float grain = fract(sin(dot(vUv * 900.0, vec2(12.9898, 78.233))) * 43758.5453);
-        leather *= 0.42 + diffuse * 0.68;
+          leather *= 0.42 + diffuse * 0.68;
         leather += vec3(0.10, 0.09, 0.07) * specular;
         leather += uAccent * (0.08 * rim);
-        leather *= 0.985 + grain * 0.03;
         gl_FragColor = vec4(leather, 1.0);
       }`;
 
@@ -270,8 +255,8 @@ function Ball3D({
     const positions: number[] = [];
     const uvs: number[] = [];
     const indices: number[] = [];
-    const rings = 36,
-      segments = 56;
+    const rings = 24,
+      segments = 36;
     for (let y = 0; y <= rings; y++) {
       const v = y / rings;
       const phi = v * Math.PI;
@@ -328,16 +313,17 @@ function Ball3D({
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.clearColor(0, 0, 0, 0);
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = 320;
+    canvas.height = 320;
     gl.viewport(0, 0, canvas.width, canvas.height);
 
     let frame = 0;
     let last = -1000;
     let running = true;
+    let inView = true;
     const draw = (now: number) => {
-      if (!running) return;
-      if (now - last >= 32) {
+      if (!running || !inView || document.visibilityState !== "visible") return;
+      if (now - last >= 40) {
         last = now;
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         if (timeLocation) gl.uniform1f(timeLocation, now / 1000);
@@ -345,11 +331,35 @@ function Ball3D({
       }
       if (animate) frame = requestAnimationFrame(draw);
     };
-    if (animate) frame = requestAnimationFrame(draw);
+    const start = () => {
+      if (animate && inView && document.visibilityState === "visible" && !frame) {
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const visibilityChange = () => {
+      if (document.visibilityState === "visible") start();
+      else stop();
+    };
+    const observer = typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => {
+          inView = Boolean(entry?.isIntersecting);
+          if (inView) start();
+          else stop();
+        }, { threshold: 0.05 })
+      : null;
+    observer?.observe(canvas);
+    document.addEventListener("visibilitychange", visibilityChange);
+    if (animate) start();
     else draw(1000);
     return () => {
       running = false;
-      cancelAnimationFrame(frame);
+      stop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", visibilityChange);
       gl.deleteBuffer(positionBuffer);
       gl.deleteBuffer(uvBuffer);
       gl.deleteBuffer(indexBuffer);

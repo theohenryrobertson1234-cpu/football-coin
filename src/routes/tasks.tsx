@@ -3,12 +3,10 @@ import { useState } from "react";
 import {
   Check,
   ChevronRight,
-  ClipboardList,
   Coins,
   Dumbbell,
   Flag,
   Target,
-  Trophy,
   ExternalLink,
   MessageCircle,
   Youtube,
@@ -342,8 +340,7 @@ function Tasks() {
                 </a>
               ) : (
                 <p className="surface mt-3 rounded-lg px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
-                  Official destination link has not been configured yet. This activity is optional
-                  and does not award FC.
+                  Official Football Coin link will appear here soon.
                 </p>
               )}
             </section>
@@ -351,18 +348,6 @@ function Tasks() {
         </section>
       )}
 
-      <section className="surface rounded-2xl p-4">
-        <div className="flex items-center gap-2">
-          <Trophy className="size-4 text-primary" />
-          <h3 className="text-sm font-bold">Fair-play task rewards</h3>
-        </div>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          FC is awarded only for supported, verifiable in-game objectives in this prototype.
-          Community links are for discovery, not paid engagement. We will not reward likes,
-          subscriptions or follows unless the relevant platform expressly permits the mechanic and a
-          reliable, privacy-respecting verification method is available.
-        </p>
-      </section>
     </div>
   );
 }

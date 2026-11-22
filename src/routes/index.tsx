@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Zap, Sparkles, Target, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
@@ -25,49 +25,35 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const HOME_CLIPS = [
-  "https://videos.pexels.com/video-files/35002181/14828539_3840_2160_30fps.mp4",
-  "https://videos.pexels.com/video-files/15489831/15489831-uhd_2880_2160_60fps.mp4",
-  "https://videos.pexels.com/video-files/35147275/14889491_1920_1080_60fps.mp4",
-  "https://videos.pexels.com/video-files/19423148/19423148-hd_1920_1080_60fps.mp4",
-];
+const HOME_CLIP =
+  "https://videos.pexels.com/video-files/35147275/14889491_1920_1080_60fps.mp4";
 
 function HomeCinematicBackdrop() {
-  const [clipIndex, setClipIndex] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
-  const [videoDisabled, setVideoDisabled] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const failedAttempts = useRef(0);
 
-  const skipUnavailableClip = useCallback(() => {
-    setVideoReady(false);
-    failedAttempts.current += 1;
-    if (failedAttempts.current >= HOME_CLIPS.length) {
-      setVideoDisabled(true);
-      return;
+  const resumeVideo = () => {
+    const video = videoRef.current;
+    if (!video || document.visibilityState !== "visible" || video.error) return;
+    if (video.paused) {
+      void video.play().catch(() => setVideoFailed(true));
     }
-    setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
-  }, []);
-
-  useEffect(() => {
-    if (videoReady || videoDisabled) return;
-    const timeout = window.setTimeout(skipUnavailableClip, 8_000);
-    return () => window.clearTimeout(timeout);
-  }, [clipIndex, videoReady, videoDisabled, skipUnavailableClip]);
-
-  const advance = () => {
-    failedAttempts.current = 0;
-    setVideoReady(false);
-    setClipIndex((current) => (current + 1) % HOME_CLIPS.length);
   };
 
-  const handleCanPlay = () => {
-    failedAttempts.current = 0;
-    setVideoReady(true);
+  useEffect(() => {
     const video = videoRef.current;
-    if (video?.paused) {
-      void video.play().catch(() => setVideoReady(false));
-    }
+    if (!video) return;
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") resumeVideo();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  const handleCanPlay = () => {
+    setVideoReady(true);
+    resumeVideo();
   };
 
   return (
@@ -76,21 +62,21 @@ function HomeCinematicBackdrop() {
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       <div className="home-cinematic-fallback absolute inset-0" />
-      {!videoDisabled && (
+      {!videoFailed && (
         <video
           ref={videoRef}
-          key={HOME_CLIPS[clipIndex]}
           className={`home-cinematic-video ${videoReady ? "is-visible" : "is-incoming"}`}
-          src={HOME_CLIPS[clipIndex]}
+          src={HOME_CLIP}
           autoPlay
           muted
           playsInline
-          loop={false}
+          loop
           preload="metadata"
           onCanPlay={handleCanPlay}
-          onEnded={advance}
-          onError={skipUnavailableClip}
-          onStalled={skipUnavailableClip}
+          onLoadedData={handleCanPlay}
+          onPause={resumeVideo}
+          onStalled={resumeVideo}
+          onError={() => setVideoFailed(true)}
         />
       )}
       <div className="home-cinematic-shade absolute inset-0" />

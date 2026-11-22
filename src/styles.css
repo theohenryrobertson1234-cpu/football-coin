@@ -449,7 +449,7 @@ body::after {
   object-fit: cover;
   object-position: center;
   filter: saturate(.78) contrast(1.06);
-  transition: opacity 2200ms ease-in-out;
+  transition: opacity 700ms ease-in-out;
   will-change: opacity;
 }
 .home-cinematic-video.is-visible { opacity: .42; }
@@ -462,7 +462,7 @@ body::after {
 }
 .home-cinematic-content .gold-card {
   background: linear-gradient(145deg, oklch(0.2 0.02 78 / .82), oklch(0.1 0.008 265 / .84) 62%);
-  backdrop-filter: blur(9px);
+  backdrop-filter: blur(5px);
 }
 @media (prefers-reduced-motion: reduce) {
   .home-cinematic-video { transition: none; }
