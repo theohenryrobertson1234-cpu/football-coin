@@ -484,25 +484,46 @@ body::after {
 }
 
 
-/* Reliable cinematic fallback: always paints a composed stadium scene before video loads. */
+/* Reliable cinematic fallback: a complete CSS stadium scene always paints before video loads. */
 .home-cinematic-fallback {
   background:
-    radial-gradient(ellipse at 50% 25%, oklch(0.52 0.16 82 / .24), transparent 24%),
-    radial-gradient(ellipse at 12% 18%, oklch(0.78 0.13 88 / .22), transparent 16%),
-    radial-gradient(ellipse at 88% 18%, oklch(0.78 0.13 88 / .18), transparent 18%),
-    repeating-linear-gradient(90deg, transparent 0 8%, oklch(0.9 0.12 88 / .025) 8.1% 8.2%, transparent 8.3% 16%),
-    linear-gradient(180deg, oklch(0.18 0.025 255), oklch(0.12 0.025 155) 58%, oklch(0.08 0.008 265));
+    radial-gradient(ellipse at 50% 19%, oklch(0.88 0.12 88 / .19), transparent 30%),
+    radial-gradient(ellipse at 9% 17%, oklch(0.94 0.1 88 / .58) 0 1.1%, transparent 5%),
+    radial-gradient(ellipse at 91% 17%, oklch(0.94 0.1 88 / .54) 0 1.1%, transparent 5%),
+    radial-gradient(ellipse at 50% 52%, oklch(0.28 0.08 150 / .34), transparent 54%),
+    linear-gradient(180deg, #111722 0%, #17202b 34%, #101a19 57%, #07100e 100%);
+}
+.home-cinematic-fallback::before {
+  content: "";
+  position: absolute;
+  inset: 13% -8% 38%;
+  opacity: .9;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3.4%, oklch(0.76 0.08 85 / .11) 3.5% 3.8%, transparent 3.9% 6.8%),
+    repeating-linear-gradient(180deg, transparent 0 13%, oklch(0.9 0.08 85 / .12) 13.2% 13.7%, transparent 14% 25%),
+    radial-gradient(ellipse at 50% 100%, oklch(0.68 0.1 145 / .22), transparent 64%),
+    linear-gradient(180deg, oklch(0.24 0.02 255 / .95), oklch(0.12 0.02 255 / .88));
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  border-top: 1px solid oklch(0.9 0.1 88 / .2);
+  box-shadow: 0 0 50px oklch(0.82 0.12 88 / .12);
 }
 .home-cinematic-fallback::after {
   content: "";
   position: absolute;
-  inset: 38% 0 0;
-  opacity: .34;
+  inset: 48% -8% -9%;
+  opacity: .78;
   background:
-    linear-gradient(180deg, transparent, oklch(0.12 0.025 155 / .42)),
-    repeating-linear-gradient(0deg, transparent 0 34px, oklch(0.88 0.12 88 / .045) 35px 36px, transparent 37px 68px);
-  transform: perspective(420px) rotateX(8deg) scale(1.18);
+    linear-gradient(90deg, transparent 49.7%, oklch(0.9 0.1 88 / .32) 49.9% 50.1%, transparent 50.3%),
+    radial-gradient(ellipse at 50% 0%, transparent 0 21%, oklch(0.9 0.1 88 / .25) 21.2% 21.5%, transparent 21.8%),
+    linear-gradient(180deg, oklch(0.26 0.09 145 / .9), oklch(0.09 0.04 145 / .98));
+  transform: perspective(420px) rotateX(10deg) scale(1.18);
   transform-origin: center bottom;
+  border-top: 1px solid oklch(0.9 0.1 88 / .18);
 }
 .home-cinematic-video.is-incoming { opacity: 0; }
-.home-cinematic-video.is-visible { opacity: .4; }
+.home-cinematic-video.is-visible { opacity: .36; }
+@media (prefers-reduced-motion: reduce) {
+  .home-cinematic-video { display: none; }
+  .home-cinematic-fallback::before,
+  .home-cinematic-fallback::after { transform: none; }
+}
