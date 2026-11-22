@@ -201,21 +201,18 @@ function Ball3D({
       void main() {
         float longitude = vUv.x * 6.2831853;
         float latitude = (vUv.y - 0.5) * 6.2831853;
-        float panelWave = longitude * 5.0 + sin(latitude) * 0.48;
-        float panelSeam = 1.0 - smoothstep(0.018, 0.052, abs(sin(panelWave)));
-        float crossSeam = 1.0 - smoothstep(0.018, 0.05, abs(sin(vUv.y * 12.56637 + cos(longitude * 5.0) * 0.18)));
-        float panelIndex = mod(floor((longitude / 6.2831853) * 5.0 + 0.5), 5.0);
-        float alternatePanel = step(3.5, mod(panelIndex + floor(vUv.y * 4.0), 5.0));
-        vec3 panelTone = mix(uPanel, uAccent, 0.18 + 0.12 * uPattern);
-        vec3 leather = mix(uBase, panelTone, alternatePanel * 0.88);
-        float velocityMark = 1.0 - smoothstep(0.02, 0.085, abs(fract(vUv.x * 5.0 + vUv.y * 0.68) - 0.5));
-        float flameMark = 1.0 - smoothstep(0.02, 0.09, abs(fract(vUv.x * 5.0 - vUv.y * 0.52) - 0.5));
-        float eclipseMark = 1.0 - smoothstep(0.02, 0.09, abs(sin(longitude * 2.5 + sin(latitude * 1.5) * 0.55)));
-        float styleMark = mix(velocityMark, flameMark, step(1.5, uPattern));
-        styleMark = mix(styleMark, eclipseMark, step(2.5, uPattern));
-        styleMark *= step(0.5, uPattern);
-        leather = mix(leather, uAccent, styleMark * 0.32);
-        leather = mix(leather, uPanel * 0.55, max(panelSeam, crossSeam) * 0.9);
+        // Broad flowing tournament-style panel ribbons, not a repeated honeycomb/grid.
+        float sweepA = sin(longitude * 2.0 + sin(latitude * 2.7) * 0.92);
+        float sweepB = sin(longitude * 3.0 - sin(latitude * 2.1) * 0.62 + 1.25);
+        float seamA = 1.0 - smoothstep(0.025, 0.075, abs(sweepA));
+        float seamB = 1.0 - smoothstep(0.03, 0.085, abs(sweepB));
+        float panelFill = smoothstep(-0.22, 0.34, sweepA + 0.22 * cos(latitude * 3.0));
+        vec3 leather = mix(uBase, uPanel, panelFill * 0.78);
+        float accentBand = 1.0 - smoothstep(0.045, 0.17, abs(sin(longitude * (1.65 + uPattern * 0.18) + sin(latitude * 3.15) * 0.9 + uPattern * 0.8)));
+        float secondaryBand = 1.0 - smoothstep(0.05, 0.16, abs(sin(longitude * 2.8 - sin(latitude * 2.2) * 0.72 + 2.1)));
+        leather = mix(leather, uAccent, accentBand * 0.86);
+        leather = mix(leather, uBase, secondaryBand * 0.22);
+        leather = mix(leather, uPanel * 0.42, max(seamA, seamB) * 0.92);
 
         vec3 n = normalize(vNormal);
         vec3 lightDir = normalize(vec3(-0.48, 0.72, 0.92));
@@ -441,72 +438,35 @@ function BallSvg({
 
       <circle cx="100" cy="100" r="92" fill={`url(#${leatherId})`} />
       <g clipPath={`url(#${clipId})`}>
-        {/* Traditional stitched football panels: a central pentagon surrounded by curved hexagonal sections. */}
-        <g stroke={panel} strokeWidth="2.4" strokeLinejoin="round">
-          <path
-            d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
-            fill={accent}
-            fillOpacity=".82"
-          />
-          <path
-            d="M100 25 L128 38 L143 65 L132 91 L104 101 L77 88 L66 61 L78 36 Z"
-            fill="none"
-            stroke="#fff"
-            strokeOpacity=".24"
-            strokeWidth="1"
-          />
-          <path d="M-8 24 Q42 9 78 36 L66 61 L28 72 L-8 56 Z" fill={base} />
-          <path d="M128 38 Q164 17 210 35 L208 83 L171 94 L143 65 Z" fill={panel} />
-          <path d="M-10 56 L28 72 L37 112 L12 145 L-12 132 Z" fill={panel} />
-          <path d="M28 72 L66 61 L77 88 L64 126 L37 112 Z" fill={base} />
-          <path d="M143 65 L171 94 L164 132 L132 151 L118 122 L132 91 Z" fill={base} />
-          <path d="M171 94 L208 83 L212 145 L181 164 L164 132 Z" fill={accent} fillOpacity=".68" />
-          <path
-            d="M37 112 L64 126 L78 164 L52 196 L12 174 L12 145 Z"
-            fill={accent}
-            fillOpacity=".62"
-          />
-          <path d="M64 126 L104 101 L118 122 L132 151 L112 184 L78 164 Z" fill={panel} />
-          <path d="M132 151 L164 132 L181 164 L161 202 L112 184 Z" fill={base} />
+        {/* Original flowing multi-panel match-ball artwork with embossed curved seams. */}
+        <g stroke={panel} strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
+          <path d="M-18 38 C18 3 55 15 83 43 C112 72 151 76 218 24 L218 62 C165 116 126 107 91 79 C54 49 24 51 -18 91 Z" fill={panel} />
+          <path d="M-18 115 C25 76 57 88 88 116 C119 145 157 153 218 102 L218 143 C165 191 120 177 82 151 C47 126 21 130 -18 164 Z" fill={accent} />
+          <path d="M18 10 C49 1 73 20 96 44 C120 69 148 75 181 57 C157 92 120 101 87 77 C59 57 42 37 18 10 Z" fill={base} />
+          <path d="M22 175 C57 145 80 147 106 168 C132 188 158 190 184 174 L171 211 L30 211 Z" fill={panel} />
+          <path d="M-10 76 C22 53 48 58 70 78 M91 101 C121 128 151 132 190 105 M-5 151 C29 119 53 123 78 142 M115 162 C143 181 169 179 197 160" fill="none" stroke="#fff" strokeOpacity=".72" strokeWidth="2" />
         </g>
-        {/* Fine seams and embossed panel grain make the finish read as stitched match-ball leather. */}
-        <g fill="none" stroke="#101114" strokeOpacity=".72" strokeWidth="2.2" strokeLinecap="round">
-          <path d="M78 36 Q45 31 28 72 M66 61 Q51 86 37 112 M77 88 Q72 112 64 126 M104 101 Q93 145 78 164 M132 91 Q146 111 164 132 M143 65 Q158 76 171 94 M118 122 Q125 139 132 151 M28 72 Q14 102 12 145 M164 132 Q175 150 181 164" />
-        </g>
-        <g fill="none" stroke={accent} strokeOpacity=".42" strokeWidth="1">
-          <path d="M78 36 Q45 31 28 72 M66 61 Q51 86 37 112 M77 88 Q72 112 64 126 M104 101 Q93 145 78 164 M132 91 Q146 111 164 132 M143 65 Q158 76 171 94 M118 122 Q125 139 132 151" />
+        <g fill="none" stroke={accent} strokeOpacity=".72" strokeWidth="1.4">
+          <path d="M-18 38 C18 3 55 15 83 43 C112 72 151 76 218 24" />
+          <path d="M-18 115 C25 76 57 88 88 116 C119 145 157 153 218 102" />
         </g>
         {pattern === "aurora" && (
-          <g fill="none" stroke={accent} strokeLinecap="round" strokeWidth="7" opacity=".9">
-            <path d="M-12 122 C28 80 46 170 92 121 S154 67 214 104" />
-            <path
-              d="M-8 145 C32 103 55 191 101 143 S162 91 211 126"
-              stroke="#fff"
-              strokeWidth="2.5"
-              opacity=".85"
-            />
+          <g fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="5" opacity=".92">
+            <path d="M-12 99 C32 61 61 75 92 103 S155 142 214 91" />
+            <path d="M-8 111 C35 75 62 89 95 116 S158 154 211 105" stroke={accent} strokeWidth="2.5" />
           </g>
         )}
         {pattern === "storm" && (
-          <g fill={accent} opacity=".9">
-            <path d="M18 14 L76 36 L54 76 L91 91 L34 82 L51 51 Z" />
-            <path d="M144 104 L188 88 L166 128 L194 144 L139 151 L158 126 Z" />
-            <path d="M62 152 L99 133 L86 166 L113 180 L66 178 L79 161 Z" opacity=".72" />
+          <g fill={accent} opacity=".92">
+            <path d="M18 17 L72 37 L45 70 L93 91 L29 82 L50 51 Z" />
+            <path d="M143 106 L190 87 L164 126 L201 145 L136 150 L160 124 Z" />
+            <path d="M62 151 L104 132 L86 168 L120 184 L64 178 L79 159 Z" opacity=".78" />
           </g>
         )}
         {pattern === "eclipse" && (
-          <g fill="none" stroke={accent} strokeWidth="5" opacity=".78">
-            <ellipse cx="100" cy="100" rx="78" ry="31" transform="rotate(-38 100 100)" />
-            <ellipse
-              cx="100"
-              cy="100"
-              rx="60"
-              ry="22"
-              transform="rotate(-38 100 100)"
-              stroke="#fff"
-              strokeWidth="2"
-              opacity=".7"
-            />
+          <g fill="none" stroke={accent} strokeWidth="6" opacity=".9">
+            <path d="M-12 143 C34 68 83 43 131 56 S186 102 215 43" />
+            <path d="M-7 158 C39 83 86 60 133 72 S185 117 210 59" stroke="#fff" strokeWidth="2.4" />
           </g>
         )}
         <g fill="#fff" opacity=".09">
