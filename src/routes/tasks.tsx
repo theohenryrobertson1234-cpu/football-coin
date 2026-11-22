@@ -347,7 +347,6 @@ function Tasks() {
           ))}
         </section>
       )}
-
     </div>
   );
 }

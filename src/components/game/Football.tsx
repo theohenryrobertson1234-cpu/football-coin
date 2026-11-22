@@ -344,13 +344,17 @@ function Ball3D({
       if (document.visibilityState === "visible") start();
       else stop();
     };
-    const observer = typeof IntersectionObserver !== "undefined"
-      ? new IntersectionObserver(([entry]) => {
-          inView = Boolean(entry?.isIntersecting);
-          if (inView) start();
-          else stop();
-        }, { threshold: 0.05 })
-      : null;
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              inView = Boolean(entry?.isIntersecting);
+              if (inView) start();
+              else stop();
+            },
+            { threshold: 0.05 },
+          )
+        : null;
     observer?.observe(canvas);
     document.addEventListener("visibilitychange", visibilityChange);
     if (animate) start();

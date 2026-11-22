@@ -25,8 +25,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const HOME_CLIP =
-  "https://videos.pexels.com/video-files/35147275/14889491_1920_1080_60fps.mp4";
+const HOME_CLIP = "https://videos.pexels.com/video-files/35147275/14889491_1920_1080_60fps.mp4";
 
 function HomeCinematicBackdrop() {
   const [videoReady, setVideoReady] = useState(false);
