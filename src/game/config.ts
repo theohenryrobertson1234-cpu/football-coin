@@ -42,16 +42,16 @@ export const BOOSTER_RANKS = [
 ] as const;
 
 export const BOOSTER_PRICING = [
-  { rankId: "rookie", naira: 500, stars: 14 },
-  { rankId: "amateur", naira: 1_000, stars: 27 },
-  { rankId: "professional", naira: 2_000, stars: 55 },
-  { rankId: "elite", naira: 4_000, stars: 109 },
-  { rankId: "champion", naira: 7_000, stars: 191 },
-  { rankId: "legendary", naira: 10_000, stars: 273 },
+  { rankId: "rookie", naira: 500 },
+  { rankId: "amateur", naira: 1_000 },
+  { rankId: "professional", naira: 2_000 },
+  { rankId: "elite", naira: 4_000 },
+  { rankId: "champion", naira: 7_000 },
+  { rankId: "legendary", naira: 10_000 },
 ] as const;
 
-// Planning estimate only: approximately ₦36.7 per Star. Telegram checkout must
-// use the live XTR invoice amount; regional store pricing and taxes can vary.
+// Booster prices are NGN reference prices. The production bot must set a verified
+// Telegram XTR invoice amount; buyer-side Stars pricing varies by platform and region.
 
 export type BoosterRankId = (typeof BOOSTER_RANKS)[number]["id"];
 export type BoosterRankName = (typeof BOOSTER_RANKS)[number]["name"];
