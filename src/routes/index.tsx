@@ -25,59 +25,18 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const HOME_CLIP = aticBackdrop() {
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const resumeVideo = () => {
-    const video = videoRef.current;
-    if (!video || document.visibilityState !== "visible" || video.error || videoFailed) return;
-    if (video.paused) {
-      // A rejected autoplay promise must not remove the visual stadium fallback.
-      void video.play().catch(() => setVideoFailed(true));
-    }
-  };
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") resumeVideo();
-      else video.pause();
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, [videoFailed]);
-
-  const handlePlaying = () => setVideoReady(true);
-
+function HomeCinematicBackdrop() {
   return (
     <div
       aria-hidden="true"
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* This designed stadium scene is always present, including offline and video-error states. */}
       <div className="home-cinematic-fallback absolute inset-0" />
-      {!videoFailed && (
-        <video
-          ref={videoRef}
-          className={`home-cinematic-video ${videoReady ? "is-visible" : "is-incoming"}`}
-          src={HOME_CLIP}
-          autoPlay
-          muted
-          playsInline
-          loop
-          preload="auto"
-          onCanPlay={resumeVideo}
-          onPlaying={handlePlaying}
-          onError={() => setVideoFailed(true)}
-        />
-      )}
       <div className="home-cinematic-shade absolute inset-0" />
     </div>
   );
 }
+
 function fmtTime(s: number) {
   const m = Math.floor(s / 60),
     h = Math.floor(m / 60);
