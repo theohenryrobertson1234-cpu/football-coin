@@ -451,79 +451,66 @@ body::after {
 }
 
 
-/* Cinematic home backdrop: slow, muted football footage dissolves behind the UI. */
+/* Home stadium backdrop: fully local CSS, no remote video or network dependency. */
 .home-cinematic-backdrop {
-  min-height: 100%;
-  background: radial-gradient(ellipse at 50% 30%, oklch(0.28 0.05 145 / .55), oklch(0.08 0.008 265));
-}
-.home-cinematic-video {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  filter: saturate(.78) contrast(1.06);
-  transition: opacity 700ms ease-in-out;
-  will-change: opacity;
-}
-.home-cinematic-video.is-visible { opacity: .42; }
-.home-cinematic-video.is-outgoing { opacity: .08; }
-.home-cinematic-video.is-incoming { opacity: 0; }
-.home-cinematic-shade {
+  min-height: 100%;
+  overflow: hidden;
+  isolation: isolate;
   background:
-    linear-gradient(180deg, oklch(0.08 0.008 265 / .62), oklch(0.09 0.01 265 / .28) 34%, oklch(0.09 0.01 265 / .76) 82%, oklch(0.08 0.008 265 / .96)),
-    linear-gradient(90deg, oklch(0.08 0.008 265 / .44), transparent 55%, oklch(0.08 0.008 265 / .32));
+    radial-gradient(ellipse at 50% 15%, rgba(226, 190, 103, .24), transparent 28%),
+    radial-gradient(ellipse at 7% 22%, rgba(255, 239, 190, .48), transparent 8%),
+    radial-gradient(ellipse at 93% 22%, rgba(255, 239, 190, .45), transparent 8%),
+    linear-gradient(180deg, #111a29 0%, #182433 32%, #101d1b 58%, #07100d 100%);
 }
-.home-cinematic-content .gold-card {
-  background: linear-gradient(145deg, oklch(0.2 0.02 78 / .82), oklch(0.1 0.008 265 / .84) 62%);
-  backdrop-filter: blur(5px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-cinematic-video { transition: none; }
-}
-
-
-/* Reliable cinematic fallback: a complete CSS stadium scene always paints before video loads. */
 .home-cinematic-fallback {
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(ellipse at 50% 19%, oklch(0.88 0.12 88 / .19), transparent 30%),
-    radial-gradient(ellipse at 9% 17%, oklch(0.94 0.1 88 / .58) 0 1.1%, transparent 5%),
-    radial-gradient(ellipse at 91% 17%, oklch(0.94 0.1 88 / .54) 0 1.1%, transparent 5%),
-    radial-gradient(ellipse at 50% 52%, oklch(0.28 0.08 150 / .34), transparent 54%),
-    linear-gradient(180deg, #111722 0%, #17202b 34%, #101a19 57%, #07100e 100%);
+    radial-gradient(ellipse at 50% 42%, rgba(39, 101, 65, .18), transparent 50%),
+    linear-gradient(180deg, transparent 0 42%, rgba(4, 14, 10, .12) 43%, rgba(3, 12, 8, .62) 100%);
 }
 .home-cinematic-fallback::before {
   content: "";
   position: absolute;
-  inset: 13% -8% 38%;
-  opacity: .9;
+  inset: 12% -12% 48%;
+  opacity: .96;
   background:
-    repeating-linear-gradient(90deg, transparent 0 3.4%, oklch(0.76 0.08 85 / .11) 3.5% 3.8%, transparent 3.9% 6.8%),
-    repeating-linear-gradient(180deg, transparent 0 13%, oklch(0.9 0.08 85 / .12) 13.2% 13.7%, transparent 14% 25%),
-    radial-gradient(ellipse at 50% 100%, oklch(0.68 0.1 145 / .22), transparent 64%),
-    linear-gradient(180deg, oklch(0.24 0.02 255 / .95), oklch(0.12 0.02 255 / .88));
+    repeating-linear-gradient(90deg, transparent 0 4.4%, rgba(239, 207, 137, .16) 4.55% 4.85%, transparent 5% 8.8%),
+    repeating-linear-gradient(180deg, transparent 0 17%, rgba(236, 214, 163, .13) 17.3% 18%, transparent 18.4% 34%),
+    radial-gradient(ellipse at 50% 100%, rgba(94, 155, 107, .25), transparent 64%),
+    linear-gradient(180deg, #263346 0%, #172638 72%, #17251f 100%);
   clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
-  border-top: 1px solid oklch(0.9 0.1 88 / .2);
-  box-shadow: 0 0 50px oklch(0.82 0.12 88 / .12);
+  border-top: 1px solid rgba(239, 207, 137, .28);
+  box-shadow: 0 0 65px rgba(218, 179, 91, .12);
 }
 .home-cinematic-fallback::after {
   content: "";
   position: absolute;
-  inset: 48% -8% -9%;
-  opacity: .78;
+  inset: 48% -8% -8%;
+  opacity: .92;
   background:
-    linear-gradient(90deg, transparent 49.7%, oklch(0.9 0.1 88 / .32) 49.9% 50.1%, transparent 50.3%),
-    radial-gradient(ellipse at 50% 0%, transparent 0 21%, oklch(0.9 0.1 88 / .25) 21.2% 21.5%, transparent 21.8%),
-    linear-gradient(180deg, oklch(0.26 0.09 145 / .9), oklch(0.09 0.04 145 / .98));
-  transform: perspective(420px) rotateX(10deg) scale(1.18);
+    linear-gradient(90deg, transparent 49.75%, rgba(240, 221, 167, .34) 49.9% 50.1%, transparent 50.25%),
+    radial-gradient(ellipse at 50% 0%, transparent 0 20.8%, rgba(240, 221, 167, .3) 21% 21.3%, transparent 21.5%),
+    linear-gradient(180deg, #173c2b 0%, #0b2419 60%, #06130e 100%);
+  transform: perspective(520px) rotateX(9deg) scale(1.15);
   transform-origin: center bottom;
-  border-top: 1px solid oklch(0.9 0.1 88 / .18);
+  border-top: 1px solid rgba(240, 221, 167, .24);
 }
-.home-cinematic-video.is-incoming { opacity: 0; }
-.home-cinematic-video.is-visible { opacity: .36; }
+.home-cinematic-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 8, 13, .38), rgba(5, 8, 13, .12) 34%, rgba(5, 8, 13, .58) 80%, rgba(5, 8, 13, .82)),
+    linear-gradient(90deg, rgba(5, 8, 13, .28), transparent 55%, rgba(5, 8, 13, .22));
+}
+.home-cinematic-content .gold-card {
+  background: linear-gradient(145deg, rgba(39, 34, 24, .86), rgba(9, 11, 15, .9) 62%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
 @media (prefers-reduced-motion: reduce) {
-  .home-cinematic-video { display: none; }
   .home-cinematic-fallback::before,
   .home-cinematic-fallback::after { transform: none; }
 }
