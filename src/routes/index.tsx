@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Zap, Sparkles, Target, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
@@ -25,9 +25,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const HOME_CLIP = "https://videos.pexels.com/video-files/35147275/14889491_1920_1080_60fps.mp4";
-
-function HomeCinematicBackdrop() {
+const HOME_CLIP = aticBackdrop() {
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
