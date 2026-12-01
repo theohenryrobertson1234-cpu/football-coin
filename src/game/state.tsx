@@ -38,6 +38,8 @@ export type ActivityEntry = {
 };
 export type GameState = Balances & {
   energy: number;
+  energyMax: number;
+  energyRegenSeconds: number;
   lastRegenTs: number;
   taps: number;
   visitedMatches: boolean;
@@ -108,6 +110,8 @@ const fresh = (): GameState => ({
   xp: 0,
   ep: 0,
   energy: 0,
+  energyMax: GAME_CONFIG.energy.max,
+  energyRegenSeconds: GAME_CONFIG.energy.regenIntervalMs / 1000,
   lastRegenTs: Date.now(),
   taps: 0,
   visitedMatches: false,
@@ -133,6 +137,8 @@ function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
     xp: Number(balance.xp) || 0,
     ep: Number(balance.ep) || 0,
     energy: pickNumber(energy, "current", "current_energy", "available", "value", "energy") ?? 0,
+    energyMax: pickNumber(energy, "maximum", "max", "capacity", "max_energy") ?? GAME_CONFIG.energy.max,
+    energyRegenSeconds: pickNumber(energy, "regenIntervalSeconds", "regen_interval_seconds", "regen_seconds") ?? GAME_CONFIG.energy.regenIntervalMs / 1000,
     lastRegenTs: Date.now(),
   };
 }
