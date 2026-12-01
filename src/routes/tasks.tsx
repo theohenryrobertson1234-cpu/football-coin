@@ -115,54 +115,15 @@ function Tasks() {
         : streakAge === Number.POSITIVE_INFINITY
           ? "Make your first successful touch today to start a streak."
           : "Your previous streak has ended. A new one can start with today’s first touch.";
-  const visibleTasks =
-    filter === "All"
-      ? DEMO_TASKS
-      : filter === "Community"
-        ? []
-        : DEMO_TASKS.filter((task) => task.cadence === filter.toLowerCase());
+  const visibleTasks: TaskDefinition[] = [];
   const showCommunity = filter === "All" || filter === "Community";
-  const completed = DEMO_TASKS.filter(
-    (task) => progressFor(task, state, now) >= task.target,
-  ).length;
-  const claimed = DEMO_TASKS.filter((task) =>
-    state.claimedTaskIds.includes(claimKey(task, now)),
-  ).length;
-  const available = DEMO_TASKS.reduce((sum, task) => {
-    const done = progressFor(task, state, now) >= task.target;
-    return sum + (done && !state.claimedTaskIds.includes(claimKey(task, now)) ? task.rewardFc : 0);
-  }, 0);
+  const completed = 0;
+  const claimed = 0;
+  const available = 0;
 
   return (
     <div className="gold-world space-y-4">
-      <PageTitle title="Task centre" subtitle="Small goals. Extra FC. Back to the pitch." />
-
-      <section className="gold-card relative overflow-hidden rounded-2xl p-4">
-        <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-primary/10 blur-2xl" />
-        <div className="relative flex items-center gap-3">
-          <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-            <Flame className="size-5 text-primary" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
-              Training consistency
-            </p>
-            <h3 className="font-display text-xl font-bold">
-              {activeStreak} day{activeStreak === 1 ? "" : "s"} in a row
-            </h3>
-          </div>
-          <div className="text-right">
-            <p className="font-display text-xl font-bold">{state.dailyStreak.best}</p>
-            <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Best streak</p>
-          </div>
-        </div>
-        <p className="relative mt-3 text-xs leading-relaxed text-muted-foreground">
-          {streakStatus}
-        </p>
-        <p className="relative mt-2 text-[10px] text-muted-foreground">
-          A day counts after at least one successful pitch touch. Keep your training rhythm going.
-        </p>
-      </section>
+      <PageTitle title="Task centre" subtitle="Verified community tasks and server-authoritative rewards." />
 
       {false && filter === "All" && (
         <section className="gold-card relative overflow-hidden rounded-2xl p-4">
