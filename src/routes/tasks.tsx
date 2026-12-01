@@ -123,7 +123,10 @@ function Tasks() {
 
   return (
     <div className="gold-world space-y-4">
-      <PageTitle title="Task centre" subtitle="Verified community tasks and server-authoritative rewards." />
+      <PageTitle
+        title="Task centre"
+        subtitle="Verified community tasks and server-authoritative rewards."
+      />
 
       {false && filter === "All" && (
         <section className="gold-card relative overflow-hidden rounded-2xl p-4">
