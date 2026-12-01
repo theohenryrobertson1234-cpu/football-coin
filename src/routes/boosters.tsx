@@ -68,7 +68,6 @@ export const Route = createFileRoute("/boosters")({
 function Boosters() {
   const [rankIndex, setRankIndex] = useState(0);
   const [level, setLevel] = useState(1);
-  const [checkoutNotice, setCheckoutNotice] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutMessage, setCheckoutMessage] = useState("");
   const { playerData, authenticated, refreshPlayerData, refreshWallet } = useGame();
@@ -180,7 +179,6 @@ function Boosters() {
                 onClick={() => {
                   setRankIndex(index);
                   setLevel(1);
-                  setCheckoutNotice(false);
                 }}
                 className={
                   "gold-card rounded-xl bg-gradient-to-br p-3 text-left transition-all active:scale-[0.98] " +
