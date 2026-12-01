@@ -186,7 +186,7 @@ function Home() {
                   setMiningMessage("");
                   try {
                     const result = await claimAutoMining();
-                    const amount = Number(result.fcAwarded ?? 0);
+                    const amount = Number(result["fcAwarded"] ?? 0);
                     setMiningMessage(
                       amount > 0
                         ? `Collected ${amount.toLocaleString("en-NG")} FC. Wallet refreshed.`
