@@ -59,7 +59,16 @@ function Profile() {
           {lvl.level}
         </div>
         <div>
-          <p className="font-semibold">{String(pick(profile ?? playerData.profile, "username", "display_name", "telegram_username") ?? "Verified Telegram player")}</p>
+          <p className="font-semibold">
+            {String(
+              pick(
+                profile ?? playerData.profile,
+                "username",
+                "display_name",
+                "telegram_username",
+              ) ?? "Verified Telegram player",
+            )}
+          </p>
           <p className="mt-1 text-[10px] text-muted-foreground">
             Authenticated player profile · synced from Football Coin
           </p>
@@ -193,8 +202,8 @@ function Profile() {
             Open →
           </Link>
         </Row>
-</section>
-</div>
+      </section>
+    </div>
   );
 }
 

@@ -137,8 +137,11 @@ function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
     xp: Number(balance.xp) || 0,
     ep: Number(balance.ep) || 0,
     energy: pickNumber(energy, "current", "current_energy", "available", "value", "energy") ?? 0,
-    energyMax: pickNumber(energy, "maximum", "max", "capacity", "max_energy") ?? GAME_CONFIG.energy.max,
-    energyRegenSeconds: pickNumber(energy, "regenIntervalSeconds", "regen_interval_seconds", "regen_seconds") ?? GAME_CONFIG.energy.regenIntervalMs / 1000,
+    energyMax:
+      pickNumber(energy, "maximum", "max", "capacity", "max_energy") ?? GAME_CONFIG.energy.max,
+    energyRegenSeconds:
+      pickNumber(energy, "regenIntervalSeconds", "regen_interval_seconds", "regen_seconds") ??
+      GAME_CONFIG.energy.regenIntervalMs / 1000,
     lastRegenTs: Date.now(),
   };
 }

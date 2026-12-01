@@ -25,8 +25,12 @@ function Missions() {
             <Sparkles className="size-6 text-primary" />
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">Engagement points</p>
-            <h2 className="mt-1 font-display text-2xl font-bold uppercase">{state.ep.toLocaleString("en-NG")} EP</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
+              Engagement points
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold uppercase">
+              {state.ep.toLocaleString("en-NG")} EP
+            </h2>
           </div>
         </div>
         <div className="surface relative mt-5 flex items-start gap-3 rounded-xl p-4">
@@ -34,7 +38,10 @@ function Missions() {
           <div>
             <p className="text-sm font-bold">Missions are being connected to server progress</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              The backend details supplied so far cover wallet balances, taps, play-time, task claims and referrals. They do not include a mission catalogue or EP claim contract. Prototype missions are hidden so this screen cannot display or grant unverified rewards.
+              The backend details supplied so far cover wallet balances, taps, play-time, task
+              claims and referrals. They do not include a mission catalogue or EP claim contract.
+              Prototype missions are hidden so this screen cannot display or grant unverified
+              rewards.
             </p>
           </div>
         </div>

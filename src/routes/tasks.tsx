@@ -90,7 +90,9 @@ function Tasks() {
       await claimTask(taskId);
       setTaskNotice("The server has verified your membership and processed the claim.");
     } catch (error) {
-      setTaskNotice(error instanceof Error ? error.message : "The server could not verify this task.");
+      setTaskNotice(
+        error instanceof Error ? error.message : "The server could not verify this task.",
+      );
     } finally {
       setClaimingTask(null);
     }
@@ -244,7 +246,9 @@ function Tasks() {
         <section className="gold-card rounded-2xl p-4">
           <h3 className="text-sm font-bold">Live task catalogue</h3>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Daily, weekly and career task definitions and verified progress are not yet exposed by the backend read API supplied for this build. Demo objectives are hidden so they cannot promise or display unverified FC rewards.
+            Daily, weekly and career task definitions and verified progress are not yet exposed by
+            the backend read API supplied for this build. Demo objectives are hidden so they cannot
+            promise or display unverified FC rewards.
           </p>
         </section>
       )}
@@ -369,7 +373,9 @@ function Tasks() {
                       onClick={() => void verifyCommunityTask(task.id)}
                       className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-primary/40 px-3 text-xs font-bold text-primary disabled:opacity-50"
                     >
-                      {claimingTask === task.id ? "Checking membership…" : "Verify membership & claim"}
+                      {claimingTask === task.id
+                        ? "Checking membership…"
+                        : "Verify membership & claim"}
                     </button>
                   )}
                 </>
@@ -380,8 +386,16 @@ function Tasks() {
               )}
             </section>
           ))}
-          {taskNotice && <p role="status" className="text-xs text-primary">{taskNotice}</p>}
-          {actionError && <p role="alert" className="text-xs text-destructive">{actionError}</p>}
+          {taskNotice && (
+            <p role="status" className="text-xs text-primary">
+              {taskNotice}
+            </p>
+          )}
+          {actionError && (
+            <p role="alert" className="text-xs text-destructive">
+              {actionError}
+            </p>
+          )}
         </section>
       )}
     </div>

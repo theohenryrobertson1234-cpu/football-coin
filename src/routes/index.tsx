@@ -151,7 +151,11 @@ function Home() {
           </div>
           <Meter value={state.energy / max} label="Energy" />
           <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
-            {empty ? "Energy depleted. The server controls recovery and booster effects." : state.energy >= max ? "Energy reserve full" : "Energy recovery is managed by the Football Coin server."}
+            {empty
+              ? "Energy depleted. The server controls recovery and booster effects."
+              : state.energy >= max
+                ? "Energy reserve full"
+                : "Energy recovery is managed by the Football Coin server."}
           </p>
         </section>
 
@@ -198,7 +202,6 @@ function Home() {
             </span>
           </section>
         </div>
-
 
         <Link
           to="/tasks"
