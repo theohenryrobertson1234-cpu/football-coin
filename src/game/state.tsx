@@ -292,7 +292,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
           dailyStreak: {
             current: currentStreak ?? current.dailyStreak.current,
             best: bestStreak ?? current.dailyStreak.best,
-            lastActiveDayKey: typeof lastActive === "string" ? lastActive : current.dailyStreak.lastActiveDayKey,
+            lastActiveDayKey:
+              typeof lastActive === "string" ? lastActive : current.dailyStreak.lastActiveDayKey,
           },
         }));
       }

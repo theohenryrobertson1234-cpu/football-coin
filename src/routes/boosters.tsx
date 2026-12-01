@@ -78,7 +78,18 @@ function Boosters() {
     [rank.name, level],
   );
   const catalogItem = playerData.boosterCatalog.find((row: Row) => {
-    const values = ["rank_id", "rank", "name", "title", "booster_rank", "display_name", "sublevel", "level", "tier", "booster_level"]
+    const values = [
+      "rank_id",
+      "rank",
+      "name",
+      "title",
+      "booster_rank",
+      "display_name",
+      "sublevel",
+      "level",
+      "tier",
+      "booster_level",
+    ]
       .map((key) => String(row[key] ?? "").toLowerCase())
       .join(" ");
     const tokens = values.split(/[^a-z0-9]+/);
