@@ -59,7 +59,7 @@ export function Football() {
       <button
         type="button"
         aria-label={
-          empty ? "Out of energy" : `Tap the football to earn ${GAME_CONFIG.rewards.fcPerTap} FC`
+          empty ? "Out of energy" : "Tap the football to submit a server-verified tap"
         }
         aria-disabled={empty}
         disabled={empty}
