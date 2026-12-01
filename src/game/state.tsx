@@ -148,6 +148,9 @@ function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
     energyRegenSeconds:
       pickNumber(energy, "regenIntervalSeconds", "regen_interval_seconds", "regen_seconds") ??
       GAME_CONFIG.energy.regenIntervalMs / 1000,
+    progressionLevel: pickNumber(snapshot.progression as Row, "level") ?? 1,
+    progressionRank: String(pick(snapshot.progression as Row, "rank") ?? "Rookie"),
+    xpToNext: pickNumber(snapshot.progression as Row, "xpToNext", "xp_to_next") ?? null,
     lastRegenTs: Date.now(),
   };
 }
@@ -274,7 +277,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (next.dailyStats.length) {
       const stats = next.dailyStats[0]!;
       const totalTaps = pickNumber(stats, "total_taps", "tap_count", "totalTapCount", "taps");
-      if (totalTaps !== undefined) setState((current) => ({ ...current, taps: totalTaps }));
+      const currentStreak = pickNumber(stats, "current_streak", "streak_current");
+      const bestStreak = pickNumber(stats, "best_streak", "streak_best");
+      const lastActive = pick(stats, "last_active_day_key", "last_active_date");
+      if (totalTaps !== undefined || currentStreak !== undefined || bestStreak !== undefined) {
+        setState((current) => ({
+          ...current,
+          ...(totalTaps !== undefined ? { taps: totalTaps } : {}),
+          dailyStreak: {
+            current: currentStreak ?? current.dailyStreak.current,
+            best: bestStreak ?? current.dailyStreak.best,
+            lastActiveDayKey: typeof lastActive === "string" ? lastActive : current.dailyStreak.lastActiveDayKey,
+          },
+        }));
+      }
     }
     if (next.activity.length) {
       setState((current) => ({ ...current, activityLog: mapActivity(next.activity) }));
