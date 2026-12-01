@@ -24,7 +24,7 @@ function ActivityHistory() {
     <div className="gold-world space-y-4">
       <PageTitle
         title="Activity history"
-        subtitle="A record of your recent taps, FC rewards and progression milestones."
+        subtitle="Recent activity events returned by your authenticated player record."
       />
 
       <section className="gold-card relative overflow-hidden rounded-3xl p-5">
@@ -47,9 +47,9 @@ function ActivityHistory() {
           </div>
           <div className="surface rounded-xl p-3">
             <p className="font-display text-xl font-bold text-ep">
-              {fmt(state.claimedMissionIds.length)}
+              {fmt(state.dailyStreak.current)}
             </p>
-            <p className="text-[10px] text-muted-foreground">Missions claimed</p>
+            <p className="text-[10px] text-muted-foreground">Current streak</p>
           </div>
           <div className="surface rounded-xl p-3">
             <p className="font-display text-xl font-bold">{entries.length}</p>
@@ -105,7 +105,7 @@ function ActivityHistory() {
           <div className="gold-icon mx-auto flex size-14 items-center justify-center rounded-2xl">
             <Activity className="size-7 text-primary" />
           </div>
-          <h3 className="mt-4 text-sm font-bold">Your story starts here</h3>
+          <h3 className="mt-4 text-sm font-bold">No verified activity yet</h3>
           <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground">
             Play a few touches, reach a progression milestone or claim a mission reward. Your latest
             activity will appear here.
@@ -120,11 +120,9 @@ function ActivityHistory() {
       )}
 
       <section className="surface rounded-2xl p-4">
-        <p className="text-xs font-bold">Prototype record only</p>
+        <p className="text-xs font-bold">Server activity feed</p>
         <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
-          This device stores up to 50 recent activity entries. It is not a financial statement or
-          secure transaction ledger. Production balances, payments and rewards must come from the
-          verified game server.
+          This list is read from the player activity table under Row Level Security. The authoritative wallet and reward ledger remain on the backend.
         </p>
       </section>
       <Link to="/profile" className="block text-center text-xs font-semibold text-primary">
