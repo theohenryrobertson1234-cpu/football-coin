@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Accessibility, Award, Receipt, RotateCcw, Lock, Check } from "lucide-react";
+import { Accessibility, Award, Receipt, Lock, Check } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { BallPreview } from "@/components/game/Football";
 import { Switch } from "@/components/ui/switch";
 import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
+import { pick } from "@/game/backend";
 import { BALL_SKINS } from "@/game/ballSkins";
 import {
   AlertDialog,
@@ -33,8 +33,7 @@ export const Route = createFileRoute("/profile")({
 });
 
 function Profile() {
-  const { state, settings, setSettings, resetDemo, equipBallSkin } = useGame();
-  const [resetOpen, setResetOpen] = useState(false);
+  const { state, settings, setSettings, equipBallSkin, profile, playerData } = useGame();
   const lvl = levelFor(state.xp);
   const achievements = [
     {
@@ -71,9 +70,9 @@ function Profile() {
           {lvl.level}
         </div>
         <div>
-          <p className="font-semibold">Football Coin player</p>
+          <p className="font-semibold">{String(pick(profile ?? playerData.profile, "username", "display_name", "telegram_username") ?? "Verified Telegram player")}</p>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            Local profile · account sync will arrive with the backend
+            Authenticated player profile · synced from Football Coin
           </p>
           <p className="text-xs text-muted-foreground">
             Level {lvl.level} · {lvl.rank}
