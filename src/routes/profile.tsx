@@ -22,6 +22,7 @@ export const Route = createFileRoute("/profile")({
 
 function Profile() {
   const { state, settings, setSettings, equipBallSkin, profile, playerData } = useGame();
+  const currentProfile = { ...(playerData.profile ?? {}), ...(profile ?? {}) };
   const lvl = { level: state.progressionLevel, rank: state.progressionRank };
   const achievements = [
     {
