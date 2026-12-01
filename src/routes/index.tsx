@@ -4,7 +4,6 @@ import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins } f
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
 import { GAME_CONFIG } from "@/game/config";
-import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
 
 export const Route = createFileRoute("/")({
@@ -63,7 +62,7 @@ function Home() {
       void navigate({ to: "/welcome", replace: true });
     }
   }, [ready, navigate]);
-  const lvl = levelFor(state.xp);
+  const lvl = { level: state.progressionLevel, rank: state.progressionRank, nextXp: state.xpToNext };
   const max = state.energyMax;
   const empty = state.energy < GAME_CONFIG.energy.costPerTap;
 
@@ -222,9 +221,8 @@ function Home() {
                 {lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP
               </span>
             </div>
-            <Meter value={lvl.progress} className="bg-accent" label="XP progress" />
             <p className="mt-2 text-[10px] text-muted-foreground">
-              Slow progression: 1 XP per 20 taps. First-time discovery rewards are occasional.
+              {lvl.nextXp === null ? "You have reached the current progression ceiling." : `${fmt(lvl.nextXp)} XP remaining to the next level, according to the server.`}
             </p>
           </section>
           <section
