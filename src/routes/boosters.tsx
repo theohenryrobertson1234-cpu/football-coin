@@ -78,10 +78,20 @@ function Boosters() {
     [rank.name, level],
   );
   const catalogItem = playerData.boosterCatalog.find((row: Row) => {
-    const rankValue = String(pick(row, "rank_id", "rank", "name", "title", "booster_rank") ?? "").toLowerCase();
-    const levelValue = String(pick(row, "sublevel", "level", "tier", "booster_level") ?? "").toLowerCase();
-    const rankMatches = rankValue === rank.id || rankValue === rank.name.toLowerCase() || rankValue.includes(rank.name.toLowerCase());
-    const levelMatches = levelValue === String(level) || levelValue === BOOSTER_SUBLEVELS[level - 1]!.toLowerCase() || levelValue.endsWith(BOOSTER_SUBLEVELS[level - 1]!.toLowerCase());
+    const rankValue = String(
+      pick(row, "rank_id", "rank", "name", "title", "booster_rank") ?? "",
+    ).toLowerCase();
+    const levelValue = String(
+      pick(row, "sublevel", "level", "tier", "booster_level") ?? "",
+    ).toLowerCase();
+    const rankMatches =
+      rankValue === rank.id ||
+      rankValue === rank.name.toLowerCase() ||
+      rankValue.includes(rank.name.toLowerCase());
+    const levelMatches =
+      levelValue === String(level) ||
+      levelValue === BOOSTER_SUBLEVELS[level - 1]!.toLowerCase() ||
+      levelValue.endsWith(BOOSTER_SUBLEVELS[level - 1]!.toLowerCase());
     return rankMatches && levelMatches;
   });
   const catalogItemId = catalogItem ? pick(catalogItem, "id", "booster_id", "item_id") : undefined;
@@ -91,7 +101,9 @@ function Boosters() {
       return;
     }
     if (typeof catalogItemId !== "string") {
-      setCheckoutMessage("This exact booster level is not present in the live booster catalogue. No payment has been started.");
+      setCheckoutMessage(
+        "This exact booster level is not present in the live booster catalogue. No payment has been started.",
+      );
       return;
     }
     setCheckoutBusy(true);
@@ -99,20 +111,29 @@ function Boosters() {
     try {
       const checkout = await purchaseBooster(catalogItemId);
       const invoice = checkout.checkoutUrl ?? checkout.invoice_url;
-      if (!invoice) throw new Error("The purchase service did not return a Telegram Stars invoice URL.");
+      if (!invoice)
+        throw new Error("The purchase service did not return a Telegram Stars invoice URL.");
       const status = await openInvoice(invoice);
       await Promise.all([refreshPlayerData(), refreshWallet()]);
       if (status === "paid") {
-        setCheckoutMessage("Telegram reports payment submitted. Your booster will appear after the server webhook verifies and fulfils the purchase.");
+        setCheckoutMessage(
+          "Telegram reports payment submitted. Your booster will appear after the server webhook verifies and fulfils the purchase.",
+        );
       } else if (status === "cancelled") {
         setCheckoutMessage("Checkout was cancelled. No booster was activated.");
       } else if (status === "external") {
-        setCheckoutMessage("Invoice opened outside Telegram. Return to the Mini App after payment; the server will confirm fulfilment.");
+        setCheckoutMessage(
+          "Invoice opened outside Telegram. Return to the Mini App after payment; the server will confirm fulfilment.",
+        );
       } else {
-        setCheckoutMessage("Payment was not confirmed. Your booster inventory has not been changed by the frontend.");
+        setCheckoutMessage(
+          "Payment was not confirmed. Your booster inventory has not been changed by the frontend.",
+        );
       }
     } catch (error) {
-      setCheckoutMessage(error instanceof Error ? error.message : "Unable to start secure checkout.");
+      setCheckoutMessage(
+        error instanceof Error ? error.message : "Unable to start secure checkout.",
+      );
     } finally {
       setCheckoutBusy(false);
     }
@@ -297,13 +318,15 @@ function Boosters() {
           disabled={checkoutBusy || !authenticated || typeof catalogItemId !== "string"}
           className="gold-button min-h-12 w-full rounded-xl px-4 text-sm font-extrabold uppercase tracking-wider disabled:opacity-50"
         >
-          <Zap className="size-4" /> {checkoutBusy ? "Opening secure checkout…" : "Activate with Stars"}
+          <Zap className="size-4" />{" "}
+          {checkoutBusy ? "Opening secure checkout…" : "Activate with Stars"}
         </button>
         {(checkoutMessage || !catalogItemId) && (
           <div role="status" className="surface flex items-start gap-2 rounded-xl p-3 text-xs">
             <Info className="mt-0.5 size-4 shrink-0 text-primary" />
             <span className="text-muted-foreground">
-              {checkoutMessage || "Waiting for the live booster catalogue to provide the exact item ID. Checkout is disabled until the server catalogue is available."}
+              {checkoutMessage ||
+                "Waiting for the live booster catalogue to provide the exact item ID. Checkout is disabled until the server catalogue is available."}
             </span>
           </div>
         )}
