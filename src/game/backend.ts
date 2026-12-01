@@ -10,7 +10,9 @@ const PROJECT_URL = (
   import.meta.env["VITE_SUPABASE_URL"] || "https://tqujrbfbnnzxnyndfpow.supabase.co"
 ).replace(/\/$/, "");
 const PUBLIC_KEY: string =
-  import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || import.meta.env["VITE_SUPABASE_ANON_KEY"] || "";
+  import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+  import.meta.env["VITE_SUPABASE_ANON_KEY"] ||
+  "";
 
 const SESSION_KEY = "football-coin.supabase-session.v1";
 
@@ -131,7 +133,8 @@ export function newIdempotencyKey(prefix = "fc") {
 
 function errorMessage(body: unknown, fallback: string) {
   const record = body && typeof body === "object" ? (body as Row) : {};
-  const value = record["message"] ?? record["error"] ?? record["msg"] ?? record["error_description"];
+  const value =
+    record["message"] ?? record["error"] ?? record["msg"] ?? record["error_description"];
   return typeof value === "string" && value ? value : fallback;
 }
 
@@ -222,7 +225,11 @@ async function getSession(): Promise<SupabaseSession> {
   return session;
 }
 
-async function authenticatedFetch(path: string, init: RequestInit = {}, retried = false): Promise<unknown> {
+async function authenticatedFetch(
+  path: string,
+  init: RequestInit = {},
+  retried = false,
+): Promise<unknown> {
   const session = await getSession();
   const response = await fetch(`${PROJECT_URL}${path}`, {
     ...init,
@@ -273,10 +280,16 @@ export function referralCodeFromStartParam(startParam: string | null) {
 
 export async function authenticateTelegram(
   extra: { favorite_player?: string } = {},
-): Promise<{ session: SupabaseSession; profile: Row; wallet: WalletSnapshot | null; isNew: boolean }> {
+): Promise<{
+  session: SupabaseSession;
+  profile: Row;
+  wallet: WalletSnapshot | null;
+  isNew: boolean;
+}> {
   const app = getTelegramWebApp();
   const initData = app?.initData;
-  if (!initData) throw new BackendError("Open Football Coin using its Telegram Mini App button.", 401);
+  if (!initData)
+    throw new BackendError("Open Football Coin using its Telegram Mini App button.", 401);
   app?.ready?.();
   app?.expand?.();
 
@@ -288,7 +301,9 @@ export async function authenticateTelegram(
   const response = await fetch(`${PROJECT_URL}/functions/v1/telegram-auth`, {
     method: "POST",
     // Legacy anon keys are JWTs and satisfy verify_jwt; sb_publishable_ keys must not be sent as Bearer.
-    headers: publicHeaders(PUBLIC_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${PUBLIC_KEY}` } : {}),
+    headers: publicHeaders(
+      PUBLIC_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${PUBLIC_KEY}` } : {},
+    ),
     body: JSON.stringify({
       init_data: initData,
       ...(username ? { username } : {}),
@@ -323,11 +338,17 @@ export async function rpc<T = unknown>(name: string, args: Row = {}): Promise<T>
 }
 
 /** Read-only PostgREST select. RLS decides which rows the player may see. */
-export async function selectRows<T = Row>(table: string, query: Record<string, string> = {}): Promise<T[]> {
+export async function selectRows<T = Row>(
+  table: string,
+  query: Record<string, string> = {},
+): Promise<T[]> {
   const params = new URLSearchParams({ select: "*", ...query });
-  const result = await authenticatedFetch(`/rest/v1/${encodeURIComponent(table)}?${params.toString()}`, {
-    method: "GET",
-  });
+  const result = await authenticatedFetch(
+    `/rest/v1/${encodeURIComponent(table)}?${params.toString()}`,
+    {
+      method: "GET",
+    },
+  );
   return (Array.isArray(result) ? result : []) as T[];
 }
 
