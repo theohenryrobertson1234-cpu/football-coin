@@ -8,9 +8,7 @@ const PROJECT_URL = (
   import.meta.env.VITE_SUPABASE_URL || "https://tqujrbfbnnzxnyndfpow.supabase.co"
 ).replace(/\/$/, "");
 const PUBLIC_KEY =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  "";
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || "";
 
 const SESSION_KEY = "football-coin.supabase-session.v1";
 
@@ -130,10 +128,16 @@ async function refreshSession(session: SupabaseSession): Promise<SupabaseSession
     body: JSON.stringify({ refresh_token: session.refresh_token }),
   });
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok || typeof body.access_token !== "string" || typeof body.refresh_token !== "string") {
+  if (
+    !response.ok ||
+    typeof body.access_token !== "string" ||
+    typeof body.refresh_token !== "string"
+  ) {
     clearBackendSession();
     throw new BackendError(
-      typeof body.msg === "string" ? body.msg : "Your Football Coin session has expired. Reopen the game in Telegram.",
+      typeof body.msg === "string"
+        ? body.msg
+        : "Your Football Coin session has expired. Reopen the game in Telegram.",
       response.status,
     );
   }
@@ -176,7 +180,12 @@ async function authenticatedFetch(path: string, init: RequestInit = {}) {
   if (!response.ok) {
     const record = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
     throw new BackendError(
-      String(record.message || record.error || record.msg || `Backend request failed (${response.status})`),
+      String(
+        record.message ||
+          record.error ||
+          record.msg ||
+          `Backend request failed (${response.status})`,
+      ),
       response.status,
       typeof record.code === "string" ? record.code : undefined,
     );
@@ -199,10 +208,12 @@ export async function authenticateTelegram(): Promise<{
   wallet: WalletSnapshot;
   isNew: boolean;
 }> {
-  if (typeof window === "undefined") throw new BackendError("Telegram sign-in is only available in the app.");
+  if (typeof window === "undefined")
+    throw new BackendError("Telegram sign-in is only available in the app.");
   const app = window.Telegram?.WebApp;
   const initData = app?.initData;
-  if (!initData) throw new BackendError("Open Football Coin using its Telegram Mini App button.", 401);
+  if (!initData)
+    throw new BackendError("Open Football Coin using its Telegram Mini App button.", 401);
   app?.ready?.();
   app?.expand?.();
 
@@ -210,9 +221,7 @@ export async function authenticateTelegram(): Promise<{
   const referralCode = startParam?.startsWith("ref_") ? startParam.slice(4) : undefined;
   const user = app?.initDataUnsafe?.user;
   const username =
-    user?.username ||
-    [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-    undefined;
+    user?.username || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || undefined;
 
   const response = await fetch(`${PROJECT_URL}/functions/v1/telegram-auth`, {
     method: "POST",
@@ -248,7 +257,10 @@ export function hasStoredSession() {
   return Boolean(readSession());
 }
 
-export async function rpc<T = unknown>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T = unknown>(
+  name: string,
+  args: Record<string, unknown> = {},
+): Promise<T> {
   return (await authenticatedFetch(`/rest/v1/rpc/${encodeURIComponent(name)}`, {
     method: "POST",
     body: JSON.stringify(args),
@@ -295,7 +307,9 @@ export async function recordPlayHeartbeat() {
 }
 
 export async function claimAutoMining() {
-  return invokeFunction<{ status: string; fcAwarded: number; balance: number }>("claim-auto-mining");
+  return invokeFunction<{ status: string; fcAwarded: number; balance: number }>(
+    "claim-auto-mining",
+  );
 }
 
 export async function claimTaskOnServer(taskId: string, periodKey?: string) {
@@ -315,10 +329,10 @@ export async function purchaseBooster(itemId: string) {
 }
 
 export async function purchaseSquadUpgrade(itemId: string) {
-  return invokeFunction<{ new_balance: number; mining_per_hour: number }>(
-    "purchae--item",
-    { kind: "squad_upgrade", item_id: itemId },
-  );
+  return invokeFunction<{ new_balance: number; mining_per_hour: number }>("purchae--item", {
+    kind: "squad_upgrade",
+    item_id: itemId,
+  });
 }
 
 export async function claimReferralMilestones() {
