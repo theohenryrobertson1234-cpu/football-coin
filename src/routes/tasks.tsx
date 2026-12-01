@@ -80,7 +80,21 @@ function CommunityIcon({ platform }: { platform: string }) {
 }
 
 function Tasks() {
-  const { state, claimTask } = useGame();
+  const { state, claimTask, actionError } = useGame();
+  const [claimingTask, setClaimingTask] = useState<string | null>(null);
+  const [taskNotice, setTaskNotice] = useState("");
+  const verifyCommunityTask = async (taskId: string) => {
+    setClaimingTask(taskId);
+    setTaskNotice("");
+    try {
+      await claimTask(taskId);
+      setTaskNotice("The server has verified your membership and processed the claim.");
+    } catch (error) {
+      setTaskNotice(error instanceof Error ? error.message : "The server could not verify this task.");
+    } finally {
+      setClaimingTask(null);
+    }
+  };
   const [filter, setFilter] = useState<Filter>("All");
   const now = new Date();
   const todayKey = dayKey(now);
@@ -148,7 +162,7 @@ function Tasks() {
         </p>
       </section>
 
-      {filter === "All" && (
+      {false && filter === "All" && (
         <section className="gold-card relative overflow-hidden rounded-2xl p-4">
           <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative flex items-center justify-between gap-2">
@@ -225,6 +239,15 @@ function Tasks() {
           </button>
         ))}
       </div>
+
+      {filter !== "Community" && (
+        <section className="gold-card rounded-2xl p-4">
+          <h3 className="text-sm font-bold">Live task catalogue</h3>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            Daily, weekly and career task definitions and verified progress are not yet exposed by the backend read API supplied for this build. Demo objectives are hidden so they cannot promise or display unverified FC rewards.
+          </p>
+        </section>
+      )}
 
       {filter !== "Community" &&
         visibleTasks.map((task) => {
@@ -330,14 +353,26 @@ function Tasks() {
                 </div>
               </div>
               {task.url ? (
-                <a
-                  href={task.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gold-button mt-3 flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold"
-                >
-                  {task.actionLabel} <ExternalLink className="size-3.5" />
-                </a>
+                <>
+                  <a
+                    href={task.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="gold-button mt-3 flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold"
+                  >
+                    {task.actionLabel} <ExternalLink className="size-3.5" />
+                  </a>
+                  {task.platform === "Telegram" && (
+                    <button
+                      type="button"
+                      disabled={claimingTask === task.id}
+                      onClick={() => void verifyCommunityTask(task.id)}
+                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-primary/40 px-3 text-xs font-bold text-primary disabled:opacity-50"
+                    >
+                      {claimingTask === task.id ? "Checking membership…" : "Verify membership & claim"}
+                    </button>
+                  )}
+                </>
               ) : (
                 <p className="surface mt-3 rounded-lg px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
                   Official Football Coin link will appear here soon.
@@ -345,6 +380,8 @@ function Tasks() {
               )}
             </section>
           ))}
+          {taskNotice && <p role="status" className="text-xs text-primary">{taskNotice}</p>}
+          {actionError && <p role="alert" className="text-xs text-destructive">{actionError}</p>}
         </section>
       )}
     </div>
