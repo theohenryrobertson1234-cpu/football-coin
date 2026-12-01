@@ -64,6 +64,7 @@ type PlayerData = {
   dailyPlay: Row[];
   purchases: Row[];
   boosterCatalog: Row[];
+  boosterBenefits: Row[];
   squadCatalog: Row[];
   squadUpgrades: Row[];
   referrals: Row[];
@@ -104,6 +105,7 @@ const emptyPlayerData: PlayerData = {
   dailyPlay: [],
   purchases: [],
   boosterCatalog: [],
+  boosterBenefits: [],
   squadCatalog: [],
   squadUpgrades: [],
   referrals: [],
@@ -260,6 +262,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
           break;
         case "booster_catalog":
           next.boosterCatalog = rows;
+          break;
+        case "booster_benefits":
+          next.boosterBenefits = rows;
           break;
         case "squad_upgrade_catalog":
           next.squadCatalog = rows;
