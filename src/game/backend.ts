@@ -12,7 +12,7 @@ const PROJECT_URL = (
 const PUBLIC_KEY: string =
   import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
   import.meta.env["VITE_SUPABASE_ANON_KEY"] ||
-  "";
+  "sb_publishable_GliVj1_sdKuz4O4ioVopxw_ScULLmUu";
 
 const SESSION_KEY = "football-coin.supabase-session.v1";
 
@@ -111,6 +111,10 @@ export class BackendError extends Error {
 
 export function isBackendConfigured() {
   return Boolean(PUBLIC_KEY);
+}
+
+export function hasBackendSession() {
+  return Boolean(memorySession ?? readSession());
 }
 
 function publicHeaders(extra: Record<string, string> = {}) {
