@@ -95,6 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: [{ src: "https://telegram.org/js/telegram-web-app.js" }],
     links: [
       {
         rel: "stylesheet",
