@@ -13,6 +13,8 @@ import {
   Zap,
 } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
+import { useGame } from "@/game/state";
+import { openInvoice, pick, purchaseBooster, type Row } from "@/game/backend";
 import { BOOSTER_PRICING, BOOSTER_RANKS as RANKS, BOOSTER_SUBLEVELS } from "@/game/config";
 
 const EFFECTS = [
@@ -67,12 +69,55 @@ function Boosters() {
   const [rankIndex, setRankIndex] = useState(0);
   const [level, setLevel] = useState(1);
   const [checkoutNotice, setCheckoutNotice] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutMessage, setCheckoutMessage] = useState("");
+  const { playerData, authenticated, refreshPlayerData, refreshWallet } = useGame();
   const rank = RANKS[rankIndex]!;
   const price = BOOSTER_PRICING[rankIndex]!;
   const selected = useMemo(
     () => rank.name + " " + BOOSTER_SUBLEVELS[level - 1],
     [rank.name, level],
   );
+  const catalogItem = playerData.boosterCatalog.find((row: Row) => {
+    const rankValue = String(pick(row, "rank_id", "rank", "name", "title", "booster_rank") ?? "").toLowerCase();
+    const levelValue = String(pick(row, "sublevel", "level", "tier", "booster_level") ?? "").toLowerCase();
+    const rankMatches = rankValue === rank.id || rankValue === rank.name.toLowerCase() || rankValue.includes(rank.name.toLowerCase());
+    const levelMatches = levelValue === String(level) || levelValue === BOOSTER_SUBLEVELS[level - 1]!.toLowerCase() || levelValue.endsWith(BOOSTER_SUBLEVELS[level - 1]!.toLowerCase());
+    return rankMatches && levelMatches;
+  });
+  const catalogItemId = catalogItem ? pick(catalogItem, "id", "booster_id", "item_id") : undefined;
+  const startCheckout = async () => {
+    if (!authenticated) {
+      setCheckoutMessage("Open Football Coin inside Telegram to sign in before purchasing.");
+      return;
+    }
+    if (typeof catalogItemId !== "string") {
+      setCheckoutMessage("This exact booster level is not present in the live booster catalogue. No payment has been started.");
+      return;
+    }
+    setCheckoutBusy(true);
+    setCheckoutMessage("");
+    try {
+      const checkout = await purchaseBooster(catalogItemId);
+      const invoice = checkout.checkoutUrl ?? checkout.invoice_url;
+      if (!invoice) throw new Error("The purchase service did not return a Telegram Stars invoice URL.");
+      const status = await openInvoice(invoice);
+      await Promise.all([refreshPlayerData(), refreshWallet()]);
+      if (status === "paid") {
+        setCheckoutMessage("Telegram reports payment submitted. Your booster will appear after the server webhook verifies and fulfils the purchase.");
+      } else if (status === "cancelled") {
+        setCheckoutMessage("Checkout was cancelled. No booster was activated.");
+      } else if (status === "external") {
+        setCheckoutMessage("Invoice opened outside Telegram. Return to the Mini App after payment; the server will confirm fulfilment.");
+      } else {
+        setCheckoutMessage("Payment was not confirmed. Your booster inventory has not been changed by the frontend.");
+      }
+    } catch (error) {
+      setCheckoutMessage(error instanceof Error ? error.message : "Unable to start secure checkout.");
+    } finally {
+      setCheckoutBusy(false);
+    }
+  };
 
   return (
     <div className="gold-world space-y-4">
@@ -250,18 +295,17 @@ function Boosters() {
         </div>
         <button
           type="button"
-          onClick={() => setCheckoutNotice(true)}
-          className="gold-button min-h-12 w-full rounded-xl px-4 text-sm font-extrabold uppercase tracking-wider"
+          onClick={() => void startCheckout()}
+          disabled={checkoutBusy || !authenticated || typeof catalogItemId !== "string"}
+          className="gold-button min-h-12 w-full rounded-xl px-4 text-sm font-extrabold uppercase tracking-wider disabled:opacity-50"
         >
-          <Zap className="size-4" /> Activate with Stars
+          <Zap className="size-4" /> {checkoutBusy ? "Opening secure checkout…" : "Activate with Stars"}
         </button>
-        {checkoutNotice && (
+        {(checkoutMessage || !catalogItemId) && (
           <div role="status" className="surface flex items-start gap-2 rounded-xl p-3 text-xs">
             <Info className="mt-0.5 size-4 shrink-0 text-primary" />
             <span className="text-muted-foreground">
-              Your {rank.name} booster is selected. Secure Telegram Stars checkout will open here
-              once the official payment bot and server verification are connected. No payment has
-              been taken and no booster has been activated yet.
+              {checkoutMessage || "Waiting for the live booster catalogue to provide the exact item ID. Checkout is disabled until the server catalogue is available."}
             </span>
           </div>
         )}
