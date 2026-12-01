@@ -3,7 +3,6 @@ import { Accessibility, Award, Receipt, Lock, Check } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { BallPreview } from "@/components/game/Football";
 import { Switch } from "@/components/ui/switch";
-import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
 import { pick } from "@/game/backend";
 import { BALL_SKINS } from "@/game/ballSkins";
@@ -23,7 +22,7 @@ export const Route = createFileRoute("/profile")({
 
 function Profile() {
   const { state, settings, setSettings, equipBallSkin, profile, playerData } = useGame();
-  const lvl = levelFor(state.xp);
+  const lvl = { level: state.progressionLevel, rank: state.progressionRank };
   const achievements = [
     {
       name: "First Touch",
