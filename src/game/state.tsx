@@ -293,7 +293,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       applyWallet(receipt.wallet);
       setActionError(null);
       setPendingTaps(queueRef.current);
-      if (queueRef.current > 0) void flushTapQueue();
     } catch (error) {
       // Keep the same batch and idempotency key: a retry cannot double-credit.
       setActionError(error instanceof Error ? error.message : "Tap sync failed. Retrying shortly.");
