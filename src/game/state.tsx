@@ -40,6 +40,9 @@ export type GameState = Balances & {
   energy: number;
   energyMax: number;
   energyRegenSeconds: number;
+  progressionLevel: number;
+  progressionRank: string;
+  xpToNext: number | null;
   lastRegenTs: number;
   taps: number;
   visitedMatches: boolean;
@@ -112,6 +115,9 @@ const fresh = (): GameState => ({
   energy: 0,
   energyMax: GAME_CONFIG.energy.max,
   energyRegenSeconds: GAME_CONFIG.energy.regenIntervalMs / 1000,
+  progressionLevel: 1,
+  progressionRank: "Rookie",
+  xpToNext: 600,
   lastRegenTs: Date.now(),
   taps: 0,
   visitedMatches: false,
