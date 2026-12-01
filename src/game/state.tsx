@@ -408,6 +408,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
           setActionError(error instanceof Error ? error.message : "Play-time sync failed.");
       }
     };
+    void sendHeartbeat();
     const timer = window.setInterval(() => {
       void sendHeartbeat();
     }, 30_000);
