@@ -118,6 +118,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/referrals'
+    | '/squad'
     | '/tasks'
     | '/welcome'
   fileRoutesByTo: FileRoutesByTo
