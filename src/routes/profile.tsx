@@ -7,17 +7,6 @@ import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
 import { pick } from "@/game/backend";
 import { BALL_SKINS } from "@/game/ballSkins";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
@@ -204,37 +193,8 @@ function Profile() {
             Open →
           </Link>
         </Row>
-        <Row icon={RotateCcw} label="Reset progress" desc="Start your football journey again">
-          <button
-            type="button"
-            onClick={() => setResetOpen(true)}
-            className="gold-button px-4 py-2 text-xs font-bold"
-          >
-            Reset
-          </button>
-        </Row>
-      </section>
-      <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
-        <AlertDialogContent className="gold-card border-primary/25 sm:rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset your progress?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will restore your FC, XP, EP, energy, task progress, achievements and activity
-              history on this device. This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl">Keep my progress</AlertDialogCancel>
-            <AlertDialogAction
-              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={resetDemo}
-            >
-              Reset progress
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+</section>
+</div>
   );
 }
 
