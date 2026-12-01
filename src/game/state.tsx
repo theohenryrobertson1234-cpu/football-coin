@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components -- intentional shared exports */
+/* eslint-disable react-refresh/only-export-components -- shared game context */
 import {
   createContext,
   useCallback,
@@ -8,13 +8,24 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { DEMO_MISSIONS, DEMO_TASKS, GAME_CONFIG } from "./config";
-import { canTap, regenerate } from "./logic";
+import { GAME_CONFIG } from "./config";
+import {
+  authenticateTelegram,
+  claimAutoMining as claimAutoMiningRequest,
+  claimTaskOnServer,
+  getWalletSnapshot,
+  isTelegramLaunch,
+  newIdempotencyKey,
+  pick,
+  pickNumber,
+  recordPlayHeartbeat,
+  selectRows,
+  syncTaps,
+  type HeartbeatReceipt,
+  type Row,
+  type WalletSnapshot,
+} from "./backend";
 
-/**
- * PROTOTYPE STATE ONLY. Balances live in the browser and are trivially editable.
- * Replace this provider's internals with server calls (e.g. Supabase) — the shape is the contract.
- */
 export type Balances = { fc: number; xp: number; ep: number };
 export type Settings = { sound: boolean; reducedMotion: boolean };
 export type ActivityEntry = {
@@ -39,25 +50,64 @@ export type GameState = Balances & {
   activityLog: ActivityEntry[];
 };
 
+type PlayerData = {
+  profile: Row | null;
+  inventory: Row[];
+  activeBoosters: Row[];
+  activity: Row[];
+  dailyStats: Row[];
+  dailyPlay: Row[];
+  purchases: Row[];
+  boosterCatalog: Row[];
+  squadCatalog: Row[];
+  squadUpgrades: Row[];
+  referrals: Row[];
+};
+
 type Ctx = {
   state: GameState;
   settings: Settings;
   ready: boolean;
+  authenticated: boolean;
+  authLoading: boolean;
+  authError: string | null;
+  profile: Row | null;
+  playerData: PlayerData;
+  heartbeat: HeartbeatReceipt | null;
+  pendingTaps: number;
+  actionError: string | null;
   tap: () => boolean;
+  refreshWallet: () => Promise<void>;
+  refreshPlayerData: () => Promise<void>;
+  claimAutoMining: () => Promise<Row>;
   awardXp: (amount: number) => void;
   equipBallSkin: (skinId: string) => void;
   setSettings: (s: Partial<Settings>) => void;
   markVisitedMatches: () => void;
   claimMission: (missionId: string) => void;
-  claimTask: (taskId: string) => void;
+  claimTask: (taskId: string) => Promise<void>;
   resetDemo: () => void;
 };
 
-const KEY = "fc-prototype-v1";
 const SKEY = "fc-prototype-settings-v2";
+const emptyPlayerData: PlayerData = {
+  profile: null,
+  inventory: [],
+  activeBoosters: [],
+  activity: [],
+  dailyStats: [],
+  dailyPlay: [],
+  purchases: [],
+  boosterCatalog: [],
+  squadCatalog: [],
+  squadUpgrades: [],
+  referrals: [],
+};
 const fresh = (): GameState => ({
-  ...GAME_CONFIG.demoStart,
-  energy: GAME_CONFIG.energy.max,
+  fc: 0,
+  xp: 0,
+  ep: 0,
+  energy: 0,
   lastRegenTs: Date.now(),
   taps: 0,
   visitedMatches: false,
@@ -66,120 +116,44 @@ const fresh = (): GameState => ({
   claimedMissionIds: [],
   claimedTaskIds: [],
   taskCounters: {
-    dayKey: getDayKey(Date.now()),
+    dayKey: new Date().toISOString().slice(0, 10),
     dayTaps: 0,
-    weekKey: getWeekKey(Date.now()),
+    weekKey: new Date().toISOString().slice(0, 10),
     weekTaps: 0,
   },
   dailyStreak: { current: 0, best: 0, lastActiveDayKey: null },
   activityLog: [],
 });
 
-// Older prototype saves may predate newer fields. Normalize them before the UI
-// reads them so a stale or partially-corrupted save cannot break the collection.
-function normalizeState(value: unknown): GameState {
-  const defaults = fresh();
-  if (!value || typeof value !== "object") return defaults;
-  const raw = value as Partial<GameState>;
-  const finite = (n: unknown, fallback: number) =>
-    typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : fallback;
-  const unlocked = Array.isArray(raw.unlockedBallSkins)
-    ? raw.unlockedBallSkins.filter((id): id is string => typeof id === "string")
-    : defaults.unlockedBallSkins;
-  const equipped =
-    typeof raw.equippedBallSkin === "string" && unlocked.includes(raw.equippedBallSkin)
-      ? raw.equippedBallSkin
-      : (unlocked[0] ?? "classic-gold");
+function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
+  const energy = (snapshot.energy ?? {}) as Row;
+  const balance = snapshot.balances ?? { fc: 0, xp: 0, ep: 0 };
   return {
-    fc: finite(raw.fc, defaults.fc),
-    xp: finite(raw.xp, defaults.xp),
-    ep: finite(raw.ep, defaults.ep),
-    energy: Math.min(GAME_CONFIG.energy.max, finite(raw.energy, defaults.energy)),
-    lastRegenTs: finite(raw.lastRegenTs, Date.now()),
-    taps: finite(raw.taps, defaults.taps),
-    visitedMatches: raw.visitedMatches === true,
-    unlockedBallSkins: unlocked.length ? unlocked : defaults.unlockedBallSkins,
-    equippedBallSkin: equipped,
-    claimedMissionIds: Array.isArray(raw.claimedMissionIds)
-      ? raw.claimedMissionIds.filter((id): id is string => typeof id === "string")
-      : [],
-    claimedTaskIds: Array.isArray(raw.claimedTaskIds)
-      ? raw.claimedTaskIds.filter((id): id is string => typeof id === "string")
-      : [],
-    taskCounters: {
-      dayKey:
-        typeof raw.taskCounters?.dayKey === "string"
-          ? raw.taskCounters.dayKey
-          : getDayKey(Date.now()),
-      dayTaps: finite(raw.taskCounters?.dayTaps, 0),
-      weekKey:
-        typeof raw.taskCounters?.weekKey === "string"
-          ? raw.taskCounters.weekKey
-          : getWeekKey(Date.now()),
-      weekTaps: finite(raw.taskCounters?.weekTaps, 0),
-    },
-    dailyStreak: {
-      current: finite(raw.dailyStreak?.current, 0),
-      best: Math.max(finite(raw.dailyStreak?.best, 0), finite(raw.dailyStreak?.current, 0)),
-      lastActiveDayKey:
-        typeof raw.dailyStreak?.lastActiveDayKey === "string"
-          ? raw.dailyStreak.lastActiveDayKey
-          : null,
-    },
-    activityLog: Array.isArray(raw.activityLog)
-      ? raw.activityLog
-          .filter((entry): entry is ActivityEntry => {
-            if (!entry || typeof entry !== "object") return false;
-            const item = entry as ActivityEntry;
-            return (
-              typeof item.id === "string" &&
-              typeof item.title === "string" &&
-              typeof item.detail === "string" &&
-              typeof item.amount === "number" &&
-              Number.isFinite(item.amount) &&
-              ["FC", "XP", "EP"].includes(item.currency) &&
-              typeof item.createdAt === "number" &&
-              Number.isFinite(item.createdAt)
-            );
-          })
-          .slice(0, 50)
-      : [],
+    fc: Number(balance.fc) || 0,
+    xp: Number(balance.xp) || 0,
+    ep: Number(balance.ep) || 0,
+    energy: pickNumber(energy, "current", "available", "value", "energy") ?? 0,
+    lastRegenTs: Date.now(),
   };
 }
 
-function normalizeSettings(value: unknown, fallback: Settings): Settings {
-  if (!value || typeof value !== "object") return fallback;
-  const raw = value as Partial<Settings>;
-  return {
-    sound: typeof raw.sound === "boolean" ? raw.sound : fallback.sound,
-    reducedMotion:
-      typeof raw.reducedMotion === "boolean" ? raw.reducedMotion : fallback.reducedMotion,
-  };
-}
-
-function getDayKey(timestamp: number) {
-  const date = new Date(timestamp);
-  return (
-    date.getFullYear() +
-    "-" +
-    String(date.getMonth() + 1).padStart(2, "0") +
-    "-" +
-    String(date.getDate()).padStart(2, "0")
-  );
-}
-
-function calendarDayDistance(fromKey: string, toKey: string) {
-  const from = Date.parse(fromKey + "T00:00:00Z");
-  const to = Date.parse(toKey + "T00:00:00Z");
-  if (!Number.isFinite(from) || !Number.isFinite(to)) return Number.POSITIVE_INFINITY;
-  return Math.round((to - from) / 86_400_000);
-}
-
-function getWeekKey(timestamp: number) {
-  const date = new Date(timestamp);
-  const day = (date.getDay() + 6) % 7;
-  date.setDate(date.getDate() - day);
-  return getDayKey(date.getTime());
+function mapActivity(rows: Row[]): ActivityEntry[] {
+  return rows.slice(0, 50).flatMap((row, index) => {
+    const amount = pickNumber(row, "amount", "delta", "fc_amount", "xp_amount", "ep_amount");
+    const rawCurrency = String(pick(row, "currency", "asset", "balance_type") ?? "FC").toUpperCase();
+    const currency = rawCurrency.includes("XP") ? "XP" : rawCurrency.includes("EP") ? "EP" : "FC";
+    if (amount === undefined) return [];
+    const created = pick(row, "created_at", "createdAt", "occurred_at");
+    const date = created ? new Date(String(created)).getTime() : Date.now();
+    return [{
+      id: String(pick(row, "id", "event_id", "ledger_entry_id") ?? index),
+      title: String(pick(row, "title", "event_type", "type", "description") ?? "Game activity"),
+      detail: String(pick(row, "detail", "description", "source") ?? "Verified player activity"),
+      amount: Math.abs(amount),
+      currency: currency as ActivityEntry["currency"],
+      createdAt: Number.isFinite(date) ? date : Date.now(),
+    }];
+  });
 }
 
 const GameContext = createContext<Ctx | null>(null);
@@ -188,254 +162,238 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(fresh);
   const [settings, setS] = useState<Settings>({ sound: true, reducedMotion: false });
   const [ready, setReady] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Row | null>(null);
+  const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
+  const [heartbeat, setHeartbeat] = useState<HeartbeatReceipt | null>(null);
+  const [pendingTaps, setPendingTaps] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const queueRef = useRef(0);
+  const batchRef = useRef<{ taps: number; key: string } | null>(null);
+  const flushingRef = useRef(false);
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setState(normalizeState(JSON.parse(raw)));
-      const sr = localStorage.getItem(SKEY);
-      const legacy = localStorage.getItem("fc-prototype-settings-v1");
-      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const oldReducedMotion = legacy ? JSON.parse(legacy).reducedMotion : undefined;
-      setS(
-        normalizeSettings(sr ? JSON.parse(sr) : null, {
-          sound: true,
-          reducedMotion: oldReducedMotion ?? prefersReduced,
-        }),
-      );
-    } catch {
-      /* corrupted demo state: keep defaults */
+  const applyWallet = useCallback((snapshot: WalletSnapshot) => {
+    setState((current) => ({ ...current, ...mapWallet(snapshot) }));
+  }, []);
+
+  const refreshWallet = useCallback(async () => {
+    const snapshot = await getWalletSnapshot();
+    applyWallet(snapshot);
+  }, [applyWallet]);
+
+  const refreshPlayerData = useCallback(async () => {
+    const names = [
+      "profiles",
+      "user_booster_inventory",
+      "user_boosters",
+      "player_activity_events",
+      "player_game_stats",
+      "player_daily_play_time",
+      "purchases",
+      "booster_catalog",
+      "booster_benefits",
+      "squad_upgrade_catalog",
+      "user_squad_upgrades",
+      "referrals",
+    ] as const;
+    const results = await Promise.allSettled(names.map((name) =>
+      selectRows(name, name === "player_activity_events" ? { order: "created_at.desc", limit: "50" } : { limit: "100" }),
+    ));
+    const next = { ...emptyPlayerData };
+    results.forEach((result, index) => {
+      if (result.status !== "fulfilled") return;
+      const rows = result.value;
+      switch (names[index]) {
+        case "profiles": next.profile = rows[0] ?? null; break;
+        case "user_booster_inventory": next.inventory = rows; break;
+        case "user_boosters": next.activeBoosters = rows; break;
+        case "player_activity_events": next.activity = rows; break;
+        case "player_game_stats": next.dailyStats = rows; break;
+        case "player_daily_play_time": next.dailyPlay = rows; break;
+        case "purchases": next.purchases = rows; break;
+        case "booster_catalog": next.boosterCatalog = rows; break;
+        case "squad_upgrade_catalog": next.squadCatalog = rows; break;
+        case "user_squad_upgrades": next.squadUpgrades = rows; break;
+        case "referrals": next.referrals = rows; break;
+      }
+    });
+    setPlayerData(next);
+    if (next.profile) setProfile(next.profile);
+    if (next.activity.length) {
+      setState((current) => ({ ...current, activityLog: mapActivity(next.activity) }));
     }
-    setReady(true);
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
+    let cancelled = false;
+    const boot = async () => {
+      try {
+        if (!isTelegramLaunch()) {
+          throw new Error("Open Football Coin from its Telegram Mini App button to sign in securely.");
+        }
+        const auth = await authenticateTelegram();
+        if (cancelled) return;
+        if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
+        if (auth.wallet) applyWallet(auth.wallet);
+        const snapshot = await getWalletSnapshot();
+        if (cancelled) return;
+        applyWallet(snapshot);
+        setAuthenticated(true);
+        await refreshPlayerData();
+      } catch (error) {
+        if (!cancelled) {
+          setAuthError(error instanceof Error ? error.message : "Unable to sign in to Football Coin.");
+          setAuthenticated(false);
+        }
+      } finally {
+        if (!cancelled) {
+          setAuthLoading(false);
+          setReady(true);
+        }
+      }
+    };
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const sr = localStorage.getItem(SKEY);
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const saved = sr ? JSON.parse(sr) as Partial<Settings> : {};
+      setS({
+        sound: typeof saved.sound === "boolean" ? saved.sound : true,
+        reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : prefersReduced,
+      });
     } catch {
-      // Gameplay remains usable when browser storage is unavailable or full.
+      setS({ sound: true, reducedMotion: false });
     }
-  }, [state, ready]);
+    void boot();
+    return () => { cancelled = true; };
+  }, [applyWallet, refreshPlayerData]);
+
   useEffect(() => {
     if (!ready) return;
-    try {
-      localStorage.setItem(SKEY, JSON.stringify(settings));
-    } catch {
-      // Settings fall back to in-memory values for this session.
-    }
+    try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch { /* optional preference cache */ }
     document.documentElement.classList.toggle("reduce-motion", settings.reducedMotion);
   }, [settings, ready]);
 
+  const flushTapQueue = useCallback(async () => {
+    if (!authenticated || flushingRef.current) return;
+    if (!batchRef.current && queueRef.current > 0) {
+      const taps = Math.min(500, queueRef.current);
+      queueRef.current -= taps;
+      batchRef.current = { taps, key: newIdempotencyKey("tap") };
+    }
+    const batch = batchRef.current;
+    if (!batch) return;
+    flushingRef.current = true;
+    try {
+      const receipt = await syncTaps(batch.taps, batch.key);
+      batchRef.current = null;
+      applyWallet(receipt.wallet);
+      setActionError(null);
+      setPendingTaps(queueRef.current);
+      if (queueRef.current > 0) void flushTapQueue();
+    } catch (error) {
+      // Keep the same batch and idempotency key: a retry cannot double-credit.
+      setActionError(error instanceof Error ? error.message : "Tap sync failed. Retrying shortly.");
+    } finally {
+      flushingRef.current = false;
+    }
+  }, [authenticated, applyWallet]);
+
   useEffect(() => {
-    const id = setInterval(() => {
-      setState((s) => {
-        const r = regenerate(s.energy, s.lastRegenTs, Date.now());
-        return r.energy === s.energy && r.lastTs === s.lastRegenTs
-          ? s
-          : { ...s, energy: r.energy, lastRegenTs: r.lastTs };
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
+    if (!authenticated) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void flushTapQueue();
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [authenticated, flushTapQueue]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    const sendHeartbeat = async () => {
+      if (!active || document.visibilityState !== "visible" || !document.hasFocus()) return;
+      try {
+        const result = await recordPlayHeartbeat();
+        if (active) setHeartbeat(result);
+      } catch (error) {
+        if (active) setActionError(error instanceof Error ? error.message : "Play-time sync failed.");
+      }
+    };
+    const timer = window.setInterval(() => { void sendHeartbeat(); }, 30_000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void sendHeartbeat(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [authenticated]);
 
   const tap = useCallback(() => {
-    const { costPerTap, max } = GAME_CONFIG.energy;
-    if (!canTap(stateRef.current.energy, costPerTap)) return false;
-    setState((s) => {
-      if (!canTap(s.energy, costPerTap)) return s;
-      const nextTapCount = s.taps + 1;
-      const earnsXp = nextTapCount % GAME_CONFIG.progression.tapsPerXp === 0;
-      const now = Date.now();
-      const xpEarned = earnsXp ? GAME_CONFIG.progression.xpPerTapMilestone : 0;
-      const todayKey = getDayKey(now);
-      const lastActiveDayKey = s.dailyStreak.lastActiveDayKey;
-      const daysSinceLastSession = lastActiveDayKey
-        ? calendarDayDistance(lastActiveDayKey, todayKey)
-        : Number.POSITIVE_INFINITY;
-      const currentStreak =
-        daysSinceLastSession === 0
-          ? s.dailyStreak.current
-          : daysSinceLastSession === 1
-            ? s.dailyStreak.current + 1
-            : 1;
-      const tapEntry: ActivityEntry = {
-        id: "tap-" + nextTapCount + "-" + now,
-        title: "Ball tap",
-        detail: "Successful touch reward",
-        amount: GAME_CONFIG.rewards.fcPerTap,
-        currency: "FC",
-        createdAt: now,
-      };
-      const xpEntry: ActivityEntry | null =
-        xpEarned > 0
-          ? {
-              id: "tap-xp-" + nextTapCount + "-" + now,
-              title: "Tap milestone",
-              detail: "Slow progression milestone",
-              amount: xpEarned,
-              currency: "XP",
-              createdAt: now,
-            }
-          : null;
-      return {
-        ...s,
-        energy: s.energy - costPerTap,
-        lastRegenTs: s.energy >= max ? now : s.lastRegenTs,
-        fc: s.fc + GAME_CONFIG.rewards.fcPerTap,
-        xp: s.xp + xpEarned,
-        taps: nextTapCount,
-        dailyStreak:
-          daysSinceLastSession === 0
-            ? s.dailyStreak
-            : {
-                current: currentStreak,
-                best: Math.max(s.dailyStreak.best, currentStreak),
-                lastActiveDayKey: todayKey,
-              },
-        taskCounters: {
-          dayKey: todayKey,
-          dayTaps: (s.taskCounters.dayKey === todayKey ? s.taskCounters.dayTaps : 0) + 1,
-          weekKey: getWeekKey(now),
-          weekTaps: (s.taskCounters.weekKey === getWeekKey(now) ? s.taskCounters.weekTaps : 0) + 1,
-        },
-        activityLog: [tapEntry, ...(xpEntry ? [xpEntry] : []), ...s.activityLog].slice(0, 50),
-      };
-    });
+    if (!authenticated || authLoading) return false;
+    const energy = stateRef.current.energy;
+    if (queueRef.current + (batchRef.current?.taps ?? 0) >= energy) return false;
+    queueRef.current += 1;
+    setPendingTaps(queueRef.current + (batchRef.current?.taps ?? 0));
+    setActionError(null);
     return true;
-  }, []);
+  }, [authenticated, authLoading]);
 
-  const markVisitedMatches = useCallback(() => {
-    setState((s) => {
-      if (s.visitedMatches) return s;
-      const now = Date.now();
-      return {
-        ...s,
-        visitedMatches: true,
-        xp: s.xp + 5,
-        activityLog: [
-          {
-            id: "matches-discovery-" + now,
-            title: "Match Centre discovered",
-            detail: "First-visit progression reward",
-            amount: 5,
-            currency: "XP" as const,
-            createdAt: now,
-          },
-          ...s.activityLog,
-        ].slice(0, 50),
-      };
-    });
-  }, []);
+  const claimTask = useCallback(async (taskId: string) => {
+    try {
+      setActionError(null);
+      await claimTaskOnServer(taskId);
+      await Promise.all([refreshWallet(), refreshPlayerData()]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Task claim failed.";
+      setActionError(message);
+      throw error;
+    }
+  }, [refreshPlayerData, refreshWallet]);
 
-  const claimMission = useCallback((missionId: string) => {
-    const mission = DEMO_MISSIONS.find((item) => item.id === missionId);
-    if (!mission) return;
-    setState((s) => {
-      if (s.claimedMissionIds.includes(mission.id)) return s;
-      const progress =
-        mission.progressKey === "taps"
-          ? Math.min(s.taps, mission.target)
-          : s.visitedMatches
-            ? 1
-            : 0;
-      if (progress < mission.target) return s;
-      return {
-        ...s,
-        ep: s.ep + mission.rewardEp,
-        claimedMissionIds: [...s.claimedMissionIds, mission.id],
-        activityLog: [
-          {
-            id: "mission-" + mission.id + "-" + Date.now(),
-            title: "Mission reward",
-            detail: mission.title,
-            amount: mission.rewardEp,
-            currency: "EP" as const,
-            createdAt: Date.now(),
-          },
-          ...s.activityLog,
-        ].slice(0, 50),
-      };
-    });
-  }, []);
-
-  const claimTask = useCallback((taskId: string) => {
-    const task = DEMO_TASKS.find((item) => item.id === taskId);
-    if (!task) return;
-    setState((s) => {
-      const now = Date.now();
-      const dayKey = getDayKey(now);
-      const weekKey = getWeekKey(now);
-      const claimKey =
-        task.cadence === "daily"
-          ? task.id + ":" + dayKey
-          : task.cadence === "weekly"
-            ? task.id + ":" + weekKey
-            : task.id;
-      if (s.claimedTaskIds.includes(claimKey)) return s;
-      const dayTaps = s.taskCounters.dayKey === dayKey ? s.taskCounters.dayTaps : 0;
-      const weekTaps = s.taskCounters.weekKey === weekKey ? s.taskCounters.weekTaps : 0;
-      const progress =
-        task.progressKey === "taps"
-          ? Math.min(s.taps, task.target)
-          : task.progressKey === "dailyTaps"
-            ? Math.min(dayTaps, task.target)
-            : task.progressKey === "weeklyTaps"
-              ? Math.min(weekTaps, task.target)
-              : task.progressKey === "matches"
-                ? s.visitedMatches
-                  ? 1
-                  : 0
-                : s.claimedMissionIds.length;
-      if (progress < task.target) return s;
-      return {
-        ...s,
-        fc: s.fc + task.rewardFc,
-        claimedTaskIds: [...s.claimedTaskIds, claimKey],
-        activityLog: [
-          {
-            id: "task-" + claimKey + "-" + now,
-            title: "Task reward",
-            detail: task.title,
-            amount: task.rewardFc,
-            currency: "FC" as const,
-            createdAt: now,
-          },
-          ...s.activityLog,
-        ].slice(0, 50),
-      };
-    });
-  }, []);
+  const claimAutoMining = useCallback(async () => {
+    const result = await claimAutoMiningRequest();
+    await refreshWallet();
+    return result as Row;
+  }, [refreshWallet]);
 
   const value: Ctx = {
     state,
     settings,
     ready,
+    authenticated,
+    authLoading,
+    authError,
+    profile,
+    playerData,
+    heartbeat,
+    pendingTaps,
+    actionError,
     tap,
-    awardXp: (amount) => {
-      if (!Number.isFinite(amount) || amount <= 0) return;
-      setState((s) => ({ ...s, xp: s.xp + Math.floor(amount) }));
-    },
-    equipBallSkin: (skinId) =>
-      setState((s) =>
-        s.unlockedBallSkins.includes(skinId) ? { ...s, equippedBallSkin: skinId } : s,
-      ),
-    setSettings: (p) => setS((s) => ({ ...s, ...p })),
-    // First-time discovery reward. The persistent flag prevents repeat farming on re-entry.
-    markVisitedMatches,
-    claimMission,
+    refreshWallet,
+    refreshPlayerData,
+    claimAutoMining,
+    awardXp: () => { /* XP is server-authoritative; no browser-side minting. */ },
+    equipBallSkin: (skinId) => setState((current) =>
+      current.unlockedBallSkins.includes(skinId) ? { ...current, equippedBallSkin: skinId } : current,
+    ),
+    setSettings: (patch) => setS((current) => ({ ...current, ...patch })),
+    markVisitedMatches: () => { /* discovery progress is server-authoritative. */ },
+    claimMission: () => { /* EP mission claims are not part of the confirmed backend contract. */ },
     claimTask,
-    resetDemo: () => setState(fresh()),
+    resetDemo: () => { /* Never reset a real server wallet from the client. */ },
   };
+
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
 
 export function useGame() {
-  const c = useContext(GameContext);
-  if (!c) throw new Error("useGame must be used inside GameProvider");
-  return c;
+  const context = useContext(GameContext);
+  if (!context) throw new Error("useGame must be used inside GameProvider");
+  return context;
 }
 
 export const fmt = (n: number) => n.toLocaleString("en-US");
