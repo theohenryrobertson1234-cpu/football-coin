@@ -106,9 +106,14 @@ function Welcome() {
         </p>
         {!authenticated && (
           <div role="status" className="surface mt-5 max-w-sm rounded-xl p-3 text-left text-xs">
-            <p className="font-bold text-primary">{authLoading ? "Connecting your player account…" : "Secure Telegram sign-in needed"}</p>
+            <p className="font-bold text-primary">
+              {authLoading ? "Connecting your player account…" : "Secure Telegram sign-in needed"}
+            </p>
             <p className="mt-1 leading-relaxed text-muted-foreground">
-              {authLoading ? "Your wallet and player progress are being loaded from the Football Coin server." : authError ?? "Open Football Coin from the official Telegram Mini App button. Browser-only access cannot create a player session."}
+              {authLoading
+                ? "Your wallet and player progress are being loaded from the Football Coin server."
+                : (authError ??
+                  "Open Football Coin from the official Telegram Mini App button. Browser-only access cannot create a player session.")}
             </p>
           </div>
         )}
@@ -128,7 +133,8 @@ function Welcome() {
             onClick={speakGreeting}
             className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em]"
           >
-            {returning ? "Return to your arena" : "Enter the arena"} <ArrowRight className="size-5" />
+            {returning ? "Return to your arena" : "Enter the arena"}{" "}
+            <ArrowRight className="size-5" />
           </Link>
         ) : (
           <button
@@ -137,7 +143,8 @@ function Welcome() {
             disabled={authLoading}
             className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em] disabled:opacity-60"
           >
-            {authLoading ? "Connecting…" : "Retry Telegram sign-in"} <ArrowRight className="size-5" />
+            {authLoading ? "Connecting…" : "Retry Telegram sign-in"}{" "}
+            <ArrowRight className="size-5" />
           </button>
         )}
         <p className="text-center text-[10px] text-muted-foreground">

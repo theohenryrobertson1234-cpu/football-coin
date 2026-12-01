@@ -44,7 +44,16 @@ function fmtTime(s: number) {
 }
 
 function Home() {
-  const { state, ready, authenticated, authLoading, authError, actionError, pendingTaps, heartbeat } = useGame();
+  const {
+    state,
+    ready,
+    authenticated,
+    authLoading,
+    authError,
+    actionError,
+    pendingTaps,
+    heartbeat,
+  } = useGame();
   const navigate = useNavigate();
   useEffect(() => {
     if (!ready) return;
@@ -88,9 +97,13 @@ function Home() {
 
         {!authenticated && (
           <section role="status" className="gold-card rounded-2xl border border-amber-400/30 p-4">
-            <p className="text-xs font-bold text-primary">{authLoading ? "Connecting to Football Coin…" : "Telegram sign-in required"}</p>
+            <p className="text-xs font-bold text-primary">
+              {authLoading ? "Connecting to Football Coin…" : "Telegram sign-in required"}
+            </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              {authLoading ? "Verifying your Telegram Mini App session and loading your secure wallet." : authError ?? "Open this game from its Telegram Mini App button to continue."}
+              {authLoading
+                ? "Verifying your Telegram Mini App session and loading your secure wallet."
+                : (authError ?? "Open this game from its Telegram Mini App button to continue.")}
             </p>
           </section>
         )}
@@ -103,7 +116,8 @@ function Home() {
 
         {authenticated && heartbeat && (
           <p className="text-center text-[10px] text-muted-foreground">
-            Daily play time remaining: {Math.floor(heartbeat.remainingSeconds / 3600)}h {Math.floor((heartbeat.remainingSeconds % 3600) / 60)}m
+            Daily play time remaining: {Math.floor(heartbeat.remainingSeconds / 3600)}h{" "}
+            {Math.floor((heartbeat.remainingSeconds % 3600) / 60)}m
           </p>
         )}
 

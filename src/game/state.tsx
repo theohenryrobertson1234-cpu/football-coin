@@ -140,19 +140,23 @@ function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
 function mapActivity(rows: Row[]): ActivityEntry[] {
   return rows.slice(0, 50).flatMap((row, index) => {
     const amount = pickNumber(row, "amount", "delta", "fc_amount", "xp_amount", "ep_amount");
-    const rawCurrency = String(pick(row, "currency", "asset", "balance_type") ?? "FC").toUpperCase();
+    const rawCurrency = String(
+      pick(row, "currency", "asset", "balance_type") ?? "FC",
+    ).toUpperCase();
     const currency = rawCurrency.includes("XP") ? "XP" : rawCurrency.includes("EP") ? "EP" : "FC";
     if (amount === undefined) return [];
     const created = pick(row, "created_at", "createdAt", "occurred_at");
     const date = created ? new Date(String(created)).getTime() : Date.now();
-    return [{
-      id: String(pick(row, "id", "event_id", "ledger_entry_id") ?? index),
-      title: String(pick(row, "title", "event_type", "type", "description") ?? "Game activity"),
-      detail: String(pick(row, "detail", "description", "source") ?? "Verified player activity"),
-      amount: Math.abs(amount),
-      currency: currency as ActivityEntry["currency"],
-      createdAt: Number.isFinite(date) ? date : Date.now(),
-    }];
+    return [
+      {
+        id: String(pick(row, "id", "event_id", "ledger_entry_id") ?? index),
+        title: String(pick(row, "title", "event_type", "type", "description") ?? "Game activity"),
+        detail: String(pick(row, "detail", "description", "source") ?? "Verified player activity"),
+        amount: Math.abs(amount),
+        currency: currency as ActivityEntry["currency"],
+        createdAt: Number.isFinite(date) ? date : Date.now(),
+      },
+    ];
   });
 }
 
@@ -200,25 +204,54 @@ export function GameProvider({ children }: { children: ReactNode }) {
       "user_squad_upgrades",
       "referrals",
     ] as const;
-    const results = await Promise.allSettled(names.map((name) =>
-      selectRows(name, name === "player_activity_events" ? { order: "created_at.desc", limit: "50" } : { limit: "100" }),
-    ));
+    const results = await Promise.allSettled(
+      names.map((name) =>
+        selectRows(
+          name,
+          name === "player_activity_events"
+            ? { order: "created_at.desc", limit: "50" }
+            : { limit: "100" },
+        ),
+      ),
+    );
     const next = { ...emptyPlayerData };
     results.forEach((result, index) => {
       if (result.status !== "fulfilled") return;
       const rows = result.value;
       switch (names[index]) {
-        case "profiles": next.profile = rows[0] ?? null; break;
-        case "user_booster_inventory": next.inventory = rows; break;
-        case "user_boosters": next.activeBoosters = rows; break;
-        case "player_activity_events": next.activity = rows; break;
-        case "player_game_stats": next.dailyStats = rows; break;
-        case "player_daily_play_time": next.dailyPlay = rows; break;
-        case "purchases": next.purchases = rows; break;
-        case "booster_catalog": next.boosterCatalog = rows; break;
-        case "squad_upgrade_catalog": next.squadCatalog = rows; break;
-        case "user_squad_upgrades": next.squadUpgrades = rows; break;
-        case "referrals": next.referrals = rows; break;
+        case "profiles":
+          next.profile = rows[0] ?? null;
+          break;
+        case "user_booster_inventory":
+          next.inventory = rows;
+          break;
+        case "user_boosters":
+          next.activeBoosters = rows;
+          break;
+        case "player_activity_events":
+          next.activity = rows;
+          break;
+        case "player_game_stats":
+          next.dailyStats = rows;
+          break;
+        case "player_daily_play_time":
+          next.dailyPlay = rows;
+          break;
+        case "purchases":
+          next.purchases = rows;
+          break;
+        case "booster_catalog":
+          next.boosterCatalog = rows;
+          break;
+        case "squad_upgrade_catalog":
+          next.squadCatalog = rows;
+          break;
+        case "user_squad_upgrades":
+          next.squadUpgrades = rows;
+          break;
+        case "referrals":
+          next.referrals = rows;
+          break;
       }
     });
     setPlayerData(next);
@@ -233,7 +266,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const boot = async () => {
       try {
         if (!isTelegramLaunch()) {
-          throw new Error("Open Football Coin from its Telegram Mini App button to sign in securely.");
+          throw new Error(
+            "Open Football Coin from its Telegram Mini App button to sign in securely.",
+          );
         }
         const auth = await authenticateTelegram();
         if (cancelled) return;
@@ -246,7 +281,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
         await refreshPlayerData();
       } catch (error) {
         if (!cancelled) {
-          setAuthError(error instanceof Error ? error.message : "Unable to sign in to Football Coin.");
+          setAuthError(
+            error instanceof Error ? error.message : "Unable to sign in to Football Coin.",
+          );
           setAuthenticated(false);
         }
       } finally {
@@ -259,21 +296,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
     try {
       const sr = localStorage.getItem(SKEY);
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const saved = sr ? JSON.parse(sr) as Partial<Settings> : {};
+      const saved = sr ? (JSON.parse(sr) as Partial<Settings>) : {};
       setS({
         sound: typeof saved.sound === "boolean" ? saved.sound : true,
-        reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : prefersReduced,
+        reducedMotion:
+          typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : prefersReduced,
       });
     } catch {
       setS({ sound: true, reducedMotion: false });
     }
     void boot();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [applyWallet, refreshPlayerData]);
 
   useEffect(() => {
     if (!ready) return;
-    try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch { /* optional preference cache */ }
+    try {
+      localStorage.setItem(SKEY, JSON.stringify(settings));
+    } catch {
+      /* optional preference cache */
+    }
     document.documentElement.classList.toggle("reduce-motion", settings.reducedMotion);
   }, [settings, ready]);
 
@@ -318,11 +362,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const result = await recordPlayHeartbeat();
         if (active) setHeartbeat(result);
       } catch (error) {
-        if (active) setActionError(error instanceof Error ? error.message : "Play-time sync failed.");
+        if (active)
+          setActionError(error instanceof Error ? error.message : "Play-time sync failed.");
       }
     };
-    const timer = window.setInterval(() => { void sendHeartbeat(); }, 30_000);
-    const onVisibility = () => { if (document.visibilityState === "visible") void sendHeartbeat(); };
+    const timer = window.setInterval(() => {
+      void sendHeartbeat();
+    }, 30_000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void sendHeartbeat();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
@@ -341,17 +390,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return true;
   }, [authenticated, authLoading]);
 
-  const claimTask = useCallback(async (taskId: string) => {
-    try {
-      setActionError(null);
-      await claimTaskOnServer(taskId);
-      await Promise.all([refreshWallet(), refreshPlayerData()]);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Task claim failed.";
-      setActionError(message);
-      throw error;
-    }
-  }, [refreshPlayerData, refreshWallet]);
+  const claimTask = useCallback(
+    async (taskId: string) => {
+      try {
+        setActionError(null);
+        await claimTaskOnServer(taskId);
+        await Promise.all([refreshWallet(), refreshPlayerData()]);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Task claim failed.";
+        setActionError(message);
+        throw error;
+      }
+    },
+    [refreshPlayerData, refreshWallet],
+  );
 
   const claimAutoMining = useCallback(async () => {
     const result = await claimAutoMiningRequest();
@@ -375,15 +427,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
     refreshWallet,
     refreshPlayerData,
     claimAutoMining,
-    awardXp: () => { /* XP is server-authoritative; no browser-side minting. */ },
-    equipBallSkin: (skinId) => setState((current) =>
-      current.unlockedBallSkins.includes(skinId) ? { ...current, equippedBallSkin: skinId } : current,
-    ),
+    awardXp: () => {
+      /* XP is server-authoritative; no browser-side minting. */
+    },
+    equipBallSkin: (skinId) =>
+      setState((current) =>
+        current.unlockedBallSkins.includes(skinId)
+          ? { ...current, equippedBallSkin: skinId }
+          : current,
+      ),
     setSettings: (patch) => setS((current) => ({ ...current, ...patch })),
-    markVisitedMatches: () => { /* discovery progress is server-authoritative. */ },
-    claimMission: () => { /* EP mission claims are not part of the confirmed backend contract. */ },
+    markVisitedMatches: () => {
+      /* discovery progress is server-authoritative. */
+    },
+    claimMission: () => {
+      /* EP mission claims are not part of the confirmed backend contract. */
+    },
     claimTask,
-    resetDemo: () => { /* Never reset a real server wallet from the client. */ },
+    resetDemo: () => {
+      /* Never reset a real server wallet from the client. */
+    },
   };
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
