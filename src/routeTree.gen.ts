@@ -16,6 +16,7 @@ import { Route as MissionsRouteImport } from './routes/missions'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReferralsRouteImport } from './routes/referrals'
+import { Route as SquadRouteImport } from './routes/squad'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 
@@ -54,6 +55,11 @@ const ReferralsRoute = ReferralsRouteImport.update({
   path: '/referrals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SquadRoute = SquadRouteImport.update({
+  id: '/squad',
+  path: '/squad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TasksRoute = TasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
+  '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
+  '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
+  '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
 }
@@ -143,6 +152,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRoute
   ReferralsRoute: typeof ReferralsRoute
+  SquadRoute: typeof SquadRoute
   TasksRoute: typeof TasksRoute
   WelcomeRoute: typeof WelcomeRoute
 }
@@ -198,6 +208,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReferralsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/squad': {
+      id: '/squad'
+      path: '/squad'
+      fullPath: '/squad'
+      preLoaderRoute: typeof SquadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tasks': {
       id: '/tasks'
       path: '/tasks'
@@ -223,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRoute,
   ReferralsRoute: ReferralsRoute,
+  SquadRoute: SquadRoute,
   TasksRoute: TasksRoute,
   WelcomeRoute: WelcomeRoute,
 }
