@@ -37,12 +37,6 @@ function HomeCinematicBackdrop() {
   );
 }
 
-function fmtTime(s: number) {
-  const m = Math.floor(s / 60),
-    h = Math.floor(m / 60);
-  return h ? `${h}h ${m % 60}m` : m ? `${m}m ${s % 60}s` : `${s}s`;
-}
-
 function Home() {
   const {
     state,
