@@ -24,8 +24,9 @@ function Referrals() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const referralCode = String(pick(profile ?? playerData.profile, "referral_code") ?? "");
-  const playerId = String(pick(profile ?? playerData.profile, "id", "user_id", "player_id") ?? "");
+  const currentProfile = { ...(playerData.profile ?? {}), ...(profile ?? {}) };
+  const referralCode = String(pick(currentProfile, "referral_code") ?? "");
+  const playerId = String(pick(currentProfile, "id", "user_id", "player_id") ?? "");
   const qualified = useMemo(
     () =>
       playerData.referrals.filter((row) => {
