@@ -282,9 +282,7 @@ export function referralCodeFromStartParam(startParam: string | null) {
   return code.length ? code : undefined;
 }
 
-export async function authenticateTelegram(
-  extra: { favorite_player?: string } = {},
-): Promise<{
+export async function authenticateTelegram(extra: { favorite_player?: string } = {}): Promise<{
   session: SupabaseSession;
   profile: Row;
   wallet: WalletSnapshot | null;
