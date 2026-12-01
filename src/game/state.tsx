@@ -132,7 +132,7 @@ function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
     fc: Number(balance.fc) || 0,
     xp: Number(balance.xp) || 0,
     ep: Number(balance.ep) || 0,
-    energy: pickNumber(energy, "current", "available", "value", "energy") ?? 0,
+    energy: pickNumber(energy, "current", "current_energy", "available", "value", "energy") ?? 0,
     lastRegenTs: Date.now(),
   };
 }
@@ -256,6 +256,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
     setPlayerData(next);
     if (next.profile) setProfile(next.profile);
+    if (next.dailyStats.length) {
+      const stats = next.dailyStats[0]!;
+      const totalTaps = pickNumber(stats, "total_taps", "tap_count", "totalTapCount", "taps");
+      if (totalTaps !== undefined) setState((current) => ({ ...current, taps: totalTaps }));
+    }
     if (next.activity.length) {
       setState((current) => ({ ...current, activityLog: mapActivity(next.activity) }));
     }
