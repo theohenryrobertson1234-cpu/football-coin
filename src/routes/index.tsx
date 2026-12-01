@@ -62,7 +62,11 @@ function Home() {
       void navigate({ to: "/welcome", replace: true });
     }
   }, [ready, navigate]);
-  const lvl = { level: state.progressionLevel, rank: state.progressionRank, nextXp: state.xpToNext };
+  const lvl = {
+    level: state.progressionLevel,
+    rank: state.progressionRank,
+    nextXp: state.xpToNext,
+  };
   const max = state.energyMax;
   const empty = state.energy < GAME_CONFIG.energy.costPerTap;
 
@@ -165,10 +169,14 @@ function Home() {
         {authenticated && playerData.activeBoosters.length > 0 && (
           <section className="gold-card rounded-2xl p-3">
             <div className="flex items-center gap-3">
-              <div className="gold-icon flex size-10 items-center justify-center rounded-xl"><Coins className="size-5 text-primary" /></div>
+              <div className="gold-icon flex size-10 items-center justify-center rounded-xl">
+                <Coins className="size-5 text-primary" />
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">Auto-mining rewards</p>
-                <p className="text-[10px] text-muted-foreground">Collect rewards calculated by the server.</p>
+                <p className="text-[10px] text-muted-foreground">
+                  Collect rewards calculated by the server.
+                </p>
               </div>
               <button
                 type="button"
@@ -179,9 +187,15 @@ function Home() {
                   try {
                     const result = await claimAutoMining();
                     const amount = Number(result.fcAwarded ?? 0);
-                    setMiningMessage(amount > 0 ? `Collected ${amount.toLocaleString("en-NG")} FC. Wallet refreshed.` : "Auto-mining checked. No FC was available to collect yet.");
+                    setMiningMessage(
+                      amount > 0
+                        ? `Collected ${amount.toLocaleString("en-NG")} FC. Wallet refreshed.`
+                        : "Auto-mining checked. No FC was available to collect yet.",
+                    );
                   } catch (error) {
-                    setMiningMessage(error instanceof Error ? error.message : "Auto-mining collection failed.");
+                    setMiningMessage(
+                      error instanceof Error ? error.message : "Auto-mining collection failed.",
+                    );
                   } finally {
                     setMiningBusy(false);
                   }
@@ -191,7 +205,11 @@ function Home() {
                 {miningBusy ? "Collecting…" : "Collect"}
               </button>
             </div>
-            {miningMessage && <p role="status" className="mt-2 text-[10px] text-muted-foreground">{miningMessage}</p>}
+            {miningMessage && (
+              <p role="status" className="mt-2 text-[10px] text-muted-foreground">
+                {miningMessage}
+              </p>
+            )}
           </section>
         )}
 
@@ -222,7 +240,9 @@ function Home() {
               </span>
             </div>
             <p className="mt-2 text-[10px] text-muted-foreground">
-              {lvl.nextXp === null ? "You have reached the current progression ceiling." : `${fmt(lvl.nextXp)} XP remaining to the next level, according to the server.`}
+              {lvl.nextXp === null
+                ? "You have reached the current progression ceiling."
+                : `${fmt(lvl.nextXp)} XP remaining to the next level, according to the server.`}
             </p>
           </section>
           <section
