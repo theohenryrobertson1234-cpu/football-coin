@@ -399,7 +399,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!authenticated) return;
     let active = true;
     const sendHeartbeat = async () => {
-      if (!active || document.visibilityState !== "visible" || !document.hasFocus()) return;
+      if (!active || document.visibilityState !== "visible") return;
       try {
         const result = await recordPlayHeartbeat();
         if (active) setHeartbeat(result);
