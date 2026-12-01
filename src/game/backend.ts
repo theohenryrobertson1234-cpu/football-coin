@@ -144,7 +144,7 @@ async function refreshSession(session: SupabaseSession): Promise<SupabaseSession
   const next: SupabaseSession = {
     access_token: body.access_token,
     refresh_token: body.refresh_token,
-    expires_in: typeof body.expires_in === "number" ? body.expires_in : undefined,
+    ...(typeof body.expires_in === "number" ? { expires_in: body.expires_in } : {}),
     expires_at:
       typeof body.expires_at === "number"
         ? body.expires_at
