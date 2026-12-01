@@ -27,7 +27,7 @@ function Referrals() {
     const inviter = String(pick(row, "inviter_id") ?? "");
     return Boolean(pick(row, "qualified_at")) && (!playerId || inviter === playerId);
   }), [playerData.referrals, playerId]);
-  const paidReferrals = useMemo(() => qualified.filter((row) => Boolean(pick(row, "reward_paid_at"))).length, [qualified]);
+
   const nextProgress = qualified.length % 10;
 
   const copyCode = async () => {
