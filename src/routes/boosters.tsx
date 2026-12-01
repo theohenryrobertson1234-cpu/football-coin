@@ -81,9 +81,10 @@ function Boosters() {
     const values = ["rank_id", "rank", "name", "title", "booster_rank", "display_name", "sublevel", "level", "tier", "booster_level"]
       .map((key) => String(row[key] ?? "").toLowerCase())
       .join(" ");
-    const rankMatches = values.includes(rank.id) || values.includes(rank.name.toLowerCase());
+    const tokens = values.split(/[^a-z0-9]+/);
+    const rankMatches = tokens.includes(rank.id) || tokens.includes(rank.name.toLowerCase());
     const roman = BOOSTER_SUBLEVELS[level - 1]!.toLowerCase();
-    const levelMatches = values.includes(roman) || values.includes(String(level));
+    const levelMatches = tokens.includes(roman) || tokens.includes(String(level));
     return rankMatches && levelMatches;
   });
   const catalogItemId = catalogItem ? pick(catalogItem, "id", "booster_id", "item_id") : undefined;
