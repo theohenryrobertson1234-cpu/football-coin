@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Zap, Sparkles, Target, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
+import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
-import { DEMO_MISSIONS, GAME_CONFIG } from "@/game/config";
-import { levelFor, secondsToFull } from "@/game/logic";
+import { GAME_CONFIG } from "@/game/config";
+import { levelFor } from "@/game/logic";
 import { fmt, useGame } from "@/game/state";
 
 export const Route = createFileRoute("/")({
@@ -66,9 +66,8 @@ function Home() {
     }
   }, [ready, navigate]);
   const lvl = levelFor(state.xp);
-  const { max } = GAME_CONFIG.energy;
+  const max = state.energyMax;
   const empty = state.energy < GAME_CONFIG.energy.costPerTap;
-  const regenSecs = GAME_CONFIG.energy.regenIntervalMs / 1000;
 
   return (
     <div className="gold-world relative isolate flex flex-col gap-4 overflow-hidden">
@@ -142,7 +141,7 @@ function Home() {
             Your pitch
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Tap the football · earn FC · build your club
+            Tap the football · submit verified touches · build your club
           </p>
         </div>
         <Football />
@@ -158,11 +157,7 @@ function Home() {
           </div>
           <Meter value={state.energy / max} label="Energy" />
           <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
-            {empty
-              ? `Out of energy — recharging +1 every ${regenSecs}s.`
-              : state.energy >= max
-                ? "Fully charged"
-                : `+1 every ${regenSecs}s · full in ${fmtTime(secondsToFull(state.energy, GAME_CONFIG.energy, Date.now(), state.lastRegenTs))}`}
+            {empty ? "Energy depleted. The server controls recovery and booster effects." : state.energy >= max ? "Energy reserve full" : "Energy recovery is managed by the Football Coin server."}
           </p>
         </section>
 
@@ -210,38 +205,6 @@ function Home() {
           </section>
         </div>
 
-        <section className="gold-card rounded-2xl p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-              <Target className="size-4 text-primary" /> Starter missions
-            </h2>
-            <Link to="/missions" className="text-[10px] font-bold text-primary">
-              Mission board →
-            </Link>
-          </div>
-          <ul className="space-y-3">
-            {DEMO_MISSIONS.map((m) => {
-              const prog =
-                m.progressKey === "taps"
-                  ? Math.min(state.taps, m.target)
-                  : state.visitedMatches
-                    ? 1
-                    : 0;
-              const claimed = state.claimedMissionIds.includes(m.id);
-              return (
-                <li key={m.id}>
-                  <div className="mb-1.5 flex justify-between text-xs">
-                    <span>{m.title}</span>
-                    <span className={claimed ? "text-muted-foreground" : "text-ep"}>
-                      {claimed ? "Claimed" : "+" + m.rewardEp + " EP"}
-                    </span>
-                  </div>
-                  <Meter value={prog / m.target} className="bg-ep" label={m.title} />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
 
         <Link
           to="/tasks"
@@ -253,7 +216,7 @@ function Home() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold">Task centre</p>
             <p className="text-[10px] text-muted-foreground">
-              Complete objectives and earn extra FC rewards
+              View community verification and available server tasks
             </p>
           </div>
           <ChevronRight className="size-4 text-muted-foreground" />
