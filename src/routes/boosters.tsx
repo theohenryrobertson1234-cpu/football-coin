@@ -78,20 +78,12 @@ function Boosters() {
     [rank.name, level],
   );
   const catalogItem = playerData.boosterCatalog.find((row: Row) => {
-    const rankValue = String(
-      pick(row, "rank_id", "rank", "name", "title", "booster_rank") ?? "",
-    ).toLowerCase();
-    const levelValue = String(
-      pick(row, "sublevel", "level", "tier", "booster_level") ?? "",
-    ).toLowerCase();
-    const rankMatches =
-      rankValue === rank.id ||
-      rankValue === rank.name.toLowerCase() ||
-      rankValue.includes(rank.name.toLowerCase());
-    const levelMatches =
-      levelValue === String(level) ||
-      levelValue === BOOSTER_SUBLEVELS[level - 1]!.toLowerCase() ||
-      levelValue.endsWith(BOOSTER_SUBLEVELS[level - 1]!.toLowerCase());
+    const values = ["rank_id", "rank", "name", "title", "booster_rank", "display_name", "sublevel", "level", "tier", "booster_level"]
+      .map((key) => String(row[key] ?? "").toLowerCase())
+      .join(" ");
+    const rankMatches = values.includes(rank.id) || values.includes(rank.name.toLowerCase());
+    const roman = BOOSTER_SUBLEVELS[level - 1]!.toLowerCase();
+    const levelMatches = values.includes(roman) || values.includes(String(level));
     return rankMatches && levelMatches;
   });
   const catalogItemId = catalogItem ? pick(catalogItem, "id", "booster_id", "item_id") : undefined;
