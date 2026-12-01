@@ -249,7 +249,7 @@ function Boosters() {
                 aria-pressed={level === n}
                 onClick={() => {
                   setLevel(n);
-                  setCheckoutNotice(false);
+
                 }}
                 className={
                   "min-h-10 rounded-lg border text-xs font-bold transition-colors " +
