@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Crown, Shield, Sparkles, Trophy, Volume2, Zap } from "lucide-react";
 import { speakFootballCoin } from "@/game/voice";
+import { useGame } from "@/game/state";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -22,6 +23,7 @@ const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena a
 
 function Welcome() {
   const [returning, setReturning] = useState(false);
+  const { authenticated, authLoading, authError } = useGame();
 
   useEffect(() => {
     try {
@@ -102,6 +104,14 @@ function Welcome() {
             ? "Your arena is ready. Pick up where your football story left off."
             : "This is more than a pitch. It is your arena to play, progress and build a legacy—one touch at a time."}
         </p>
+        {!authenticated && (
+          <div role="status" className="surface mt-5 max-w-sm rounded-xl p-3 text-left text-xs">
+            <p className="font-bold text-primary">{authLoading ? "Connecting your player account…" : "Secure Telegram sign-in needed"}</p>
+            <p className="mt-1 leading-relaxed text-muted-foreground">
+              {authLoading ? "Your wallet and player progress are being loaded from the Football Coin server." : authError ?? "Open Football Coin from the official Telegram Mini App button. Browser-only access cannot create a player session."}
+            </p>
+          </div>
+        )}
       </main>
 
       <footer className="space-y-3">
@@ -112,13 +122,24 @@ function Welcome() {
         >
           <Volume2 className="size-4" /> Hear welcome voice
         </button>
-        <Link
-          to={returning ? "/" : "/onboarding"}
-          onClick={speakGreeting}
-          className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em]"
-        >
-          {returning ? "Return to your arena" : "Enter the arena"} <ArrowRight className="size-5" />
-        </Link>
+        {authenticated ? (
+          <Link
+            to={returning ? "/" : "/onboarding"}
+            onClick={speakGreeting}
+            className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em]"
+          >
+            {returning ? "Return to your arena" : "Enter the arena"} <ArrowRight className="size-5" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            disabled={authLoading}
+            className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em] disabled:opacity-60"
+          >
+            {authLoading ? "Connecting…" : "Retry Telegram sign-in"} <ArrowRight className="size-5" />
+          </button>
+        )}
         <p className="text-center text-[10px] text-muted-foreground">
           Your arena. Your journey. Your legacy.
         </p>
