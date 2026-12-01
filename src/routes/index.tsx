@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
 import { GAME_CONFIG } from "@/game/config";
@@ -47,7 +47,11 @@ function Home() {
     actionError,
     pendingTaps,
     heartbeat,
+    playerData,
+    claimAutoMining,
   } = useGame();
+  const [miningBusy, setMiningBusy] = useState(false);
+  const [miningMessage, setMiningMessage] = useState("");
   const navigate = useNavigate();
   useEffect(() => {
     if (!ready) return;
@@ -158,6 +162,39 @@ function Home() {
                 : "Energy recovery is managed by the Football Coin server."}
           </p>
         </section>
+
+        {authenticated && playerData.activeBoosters.length > 0 && (
+          <section className="gold-card rounded-2xl p-3">
+            <div className="flex items-center gap-3">
+              <div className="gold-icon flex size-10 items-center justify-center rounded-xl"><Coins className="size-5 text-primary" /></div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold">Auto-mining rewards</p>
+                <p className="text-[10px] text-muted-foreground">Collect rewards calculated by the server.</p>
+              </div>
+              <button
+                type="button"
+                disabled={miningBusy}
+                onClick={async () => {
+                  setMiningBusy(true);
+                  setMiningMessage("");
+                  try {
+                    const result = await claimAutoMining();
+                    const amount = Number(result.fcAwarded ?? 0);
+                    setMiningMessage(amount > 0 ? `Collected ${amount.toLocaleString("en-NG")} FC. Wallet refreshed.` : "Auto-mining checked. No FC was available to collect yet.");
+                  } catch (error) {
+                    setMiningMessage(error instanceof Error ? error.message : "Auto-mining collection failed.");
+                  } finally {
+                    setMiningBusy(false);
+                  }
+                }}
+                className="gold-button min-h-9 rounded-lg px-3 text-[10px] font-bold disabled:opacity-50"
+              >
+                {miningBusy ? "Collecting…" : "Collect"}
+              </button>
+            </div>
+            {miningMessage && <p role="status" className="mt-2 text-[10px] text-muted-foreground">{miningMessage}</p>}
+          </section>
+        )}
 
         <Link
           to="/boosters"
