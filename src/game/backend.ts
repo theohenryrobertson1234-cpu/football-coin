@@ -282,18 +282,50 @@ export function referralCodeFromStartParam(startParam: string | null) {
   return code.length ? code : undefined;
 }
 
+/**
+ * Telegram's WebApp object can arrive slightly after the page bundle in some
+ * Android webviews. Wait briefly for the official SDK and signed initData.
+ * This never manufactures launch data and never authenticates from initDataUnsafe.
+ */
+async function waitForTelegramLaunch(timeoutMs = 6000): Promise<TelegramWebApp | null> {
+  if (typeof window === "undefined") return null;
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    const app = getTelegramWebApp();
+    if (app) {
+      app.ready?.();
+      app.expand?.();
+      if (typeof app.initData === "string" && app.initData.length > 0) return app;
+    }
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
+  }
+  return getTelegramWebApp();
+}
+
 export async function authenticateTelegram(extra: { favorite_player?: string } = {}): Promise<{
   session: SupabaseSession;
   profile: Row;
   wallet: WalletSnapshot | null;
   isNew: boolean;
 }> {
-  const app = getTelegramWebApp();
-  const initData = app?.initData;
-  if (!initData)
-    throw new BackendError("Open Football Coin using its Telegram Mini App button.", 401);
-  app?.ready?.();
-  app?.expand?.();
+  const app = await waitForTelegramLaunch();
+  if (!app) {
+    throw new BackendError(
+      "Telegram's Mini App SDK did not load. Close the game and reopen it from @FootballCoingamebot.",
+      401,
+      "telegram_sdk_unavailable",
+    );
+  }
+  const initData = app.initData;
+  if (typeof initData !== "string" || !initData.length) {
+    throw new BackendError(
+      "Telegram did not provide signed launch data. Reopen Football Coin using the bot's Play button inside Telegram.",
+      401,
+      "missing_init_data",
+    );
+  }
+  app.ready?.();
+  app.expand?.();
 
   const referralCode = referralCodeFromStartParam(getTelegramStartParam());
   const user = app?.initDataUnsafe?.user;
@@ -315,11 +347,12 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
   });
   const body = (await response.json().catch(() => ({}))) as Row;
   if (!response.ok) {
-    throw new BackendError(
-      errorMessage(body, "Telegram sign-in failed."),
-      response.status,
-      typeof body["code"] === "string" ? body["code"] : undefined,
-    );
+    const code = typeof body["code"] === "string" ? body["code"] : undefined;
+    const message =
+      code === "invalid_init_data"
+        ? "Telegram supplied launch data, but the server rejected its signature. The Supabase TELEGRAM_BOT_TOKEN must match the token for @FootballCoingamebot."
+        : errorMessage(body, "Telegram sign-in failed.");
+    throw new BackendError(message, response.status, code);
   }
   const session = normaliseSession((body["session"] ?? {}) as Row);
   if (!session) throw new BackendError("The sign-in service did not return a valid session.");

@@ -14,7 +14,6 @@ import {
   claimAutoMining as claimAutoMiningRequest,
   claimTaskOnServer,
   getWalletSnapshot,
-  isTelegramLaunch,
   newIdempotencyKey,
   pick,
   pickNumber,
@@ -77,6 +76,7 @@ type Ctx = {
   authenticated: boolean;
   authLoading: boolean;
   authError: string | null;
+  retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
   heartbeat: HeartbeatReceipt | null;
@@ -303,38 +303,31 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const retryAuth = useCallback(async () => {
+    setAuthLoading(true);
+    setAuthError(null);
+    setAuthenticated(false);
+    try {
+      // authenticateTelegram waits for Telegram's SDK and reads fresh signed initData.
+      const auth = await authenticateTelegram();
+      if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
+      if (auth.wallet) applyWallet(auth.wallet);
+      const snapshot = await getWalletSnapshot();
+      applyWallet(snapshot);
+      setAuthenticated(true);
+      await refreshPlayerData();
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "Unable to sign in to Football Coin.",
+      );
+      setAuthenticated(false);
+    } finally {
+      setAuthLoading(false);
+      setReady(true);
+    }
+  }, [applyWallet, refreshPlayerData]);
+
   useEffect(() => {
-    let cancelled = false;
-    const boot = async () => {
-      try {
-        if (!isTelegramLaunch()) {
-          throw new Error(
-            "Open Football Coin from its Telegram Mini App button to sign in securely.",
-          );
-        }
-        const auth = await authenticateTelegram();
-        if (cancelled) return;
-        if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
-        if (auth.wallet) applyWallet(auth.wallet);
-        const snapshot = await getWalletSnapshot();
-        if (cancelled) return;
-        applyWallet(snapshot);
-        setAuthenticated(true);
-        await refreshPlayerData();
-      } catch (error) {
-        if (!cancelled) {
-          setAuthError(
-            error instanceof Error ? error.message : "Unable to sign in to Football Coin.",
-          );
-          setAuthenticated(false);
-        }
-      } finally {
-        if (!cancelled) {
-          setAuthLoading(false);
-          setReady(true);
-        }
-      }
-    };
     try {
       const sr = localStorage.getItem(SKEY);
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -347,11 +340,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     } catch {
       setS({ sound: true, reducedMotion: false });
     }
-    void boot();
-    return () => {
-      cancelled = true;
-    };
-  }, [applyWallet, refreshPlayerData]);
+    void retryAuth();
+  }, [retryAuth]);
 
   useEffect(() => {
     if (!ready) return;
@@ -461,6 +451,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     authenticated,
     authLoading,
     authError,
+    retryAuth,
     profile,
     playerData,
     heartbeat,

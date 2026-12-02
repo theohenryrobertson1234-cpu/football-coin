@@ -31,6 +31,8 @@ The hosting provider must build the Vite/TanStack Start project using the reposi
 
 - Confirm the existing Supabase project is the target and that all named RPCs, tables and Edge Functions are deployed.
 - Keep `telegram-auth` JWT verification disabled as configured by the backend owner; it validates Telegram signed `initData` itself.
+- The Supabase Edge Function secret `TELEGRAM_BOT_TOKEN` must be the current token belonging to the official game bot `@FootballCoingamebot`. If the bot was newly created or its token regenerated, update this secret in the existing Supabase project's Edge Function secrets and redeploy/restart `telegram-auth`. Never put this token in frontend `VITE_*` variables or commit it to GitHub.
+- Configure the bot's `/start` response separately using a bot webhook or polling handler. BotFather's menu button does not automatically create a custom start message. The handler should send a Web App launch button pointing to the published app URL.
 - Keep JWT verification enabled for `purchae--item` and `submit-entry`.
 - Confirm the Telegram payment webhook is active and fulfils purchases only after Telegram confirms the Stars payment.
 - Add the official bot with suitable membership-check permissions to the official Telegram channel and group before enabling the 50 FC / 100 FC community claims.
