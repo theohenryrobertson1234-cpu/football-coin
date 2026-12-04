@@ -14,7 +14,6 @@ import {
   claimAutoMining as claimAutoMiningRequest,
   claimTaskOnServer,
   getWalletSnapshot,
-  isTelegramLaunch,
   newIdempotencyKey,
   pick,
   pickNumber,
