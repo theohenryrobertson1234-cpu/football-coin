@@ -23,7 +23,7 @@ const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena a
 
 function Welcome() {
   const [returning, setReturning] = useState(false);
-  const { authenticated, authLoading, authError } = useGame();
+  const { authenticated, authLoading, authError, retryAuth } = useGame();
 
   useEffect(() => {
     try {
@@ -139,7 +139,7 @@ function Welcome() {
         ) : (
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={() => void retryAuth()}
             disabled={authLoading}
             className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em] disabled:opacity-60"
           >
