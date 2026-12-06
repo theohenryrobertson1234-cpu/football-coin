@@ -58,7 +58,7 @@ export function Football() {
       />
       <button
         type="button"
-        aria-label={empty ? "Out of energy" : "Tap the football to submit a server-verified tap"}
+        aria-label={empty ? "Out of energy" : "Tap the football"}
         aria-disabled={empty}
         disabled={empty}
         onPointerDown={() => setPressed(true)}
