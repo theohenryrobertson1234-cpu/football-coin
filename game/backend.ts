@@ -413,10 +413,11 @@ export const claimMissionOnServer = (missionId: string) =>
   });
 
 
-export async function claimTaskOnServer(taskId: string, periodKey?: string) {
+export async function claimTaskOnServer(taskId: string, periodKey?: string, proof?: string) {
   return invokeFunction<Row>("claim-task", {
     taskId,
     ...(periodKey ? { periodKey } : {}),
+    ...(proof ? { proof } : {}),
     idempotencyKey: newIdempotencyKey("task"),
   });
 }
@@ -436,6 +437,20 @@ export const purchaseSquadUpgrade = (itemId: string) =>
 export const claimReferralMilestones = () => rpc<ReferralClaimReceipt>("claim_referral_milestones");
 
 export const canAccessReferralCentre = () => rpc<boolean>("can_access_referral_centre");
+
+export type ReferralCashoutReceipt = {
+  status: "pending";
+  requestId: string;
+  milestoneNumber: number;
+  amountNgn: number;
+};
+
+export const requestReferralCashout = (bankName: string, accountNumber: string, accountName: string) =>
+  rpc<ReferralCashoutReceipt>("request_referral_cashout", {
+    p_bank_name: bankName,
+    p_account_number: accountNumber,
+    p_account_name: accountName,
+  });
 
 export type EntryPayload =
   | { type: "prediction"; match_id: string; pick: "home" | "draw" | "away"; stake: number }

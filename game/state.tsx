@@ -91,7 +91,7 @@ type Ctx = {
   equipBallSkin: (skinId: string) => void;
   setSettings: (s: Partial<Settings>) => void;
   claimMission: (missionId: string) => Promise<void>;
-  claimTask: (taskId: string) => Promise<void>;
+  claimTask: (taskId: string, proof?: string) => Promise<Row>;
   resetDemo: () => void;
 };
 
@@ -430,11 +430,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [authenticated, authLoading]);
 
   const claimTask = useCallback(
-    async (taskId: string) => {
+    async (taskId: string, proof?: string) => {
       try {
         setActionError(null);
-        await claimTaskOnServer(taskId);
+        const result = await claimTaskOnServer(taskId, undefined, proof);
         await Promise.all([refreshWallet(), refreshPlayerData()]);
+        return result;
       } catch (error) {
         const message = "We could not complete that task. Please try again.";
         setActionError(message);
