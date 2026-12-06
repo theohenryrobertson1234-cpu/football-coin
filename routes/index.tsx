@@ -103,7 +103,7 @@ function Home() {
         {!authenticated && (
           <section role="status" className="gold-card rounded-2xl border border-amber-400/30 p-4">
             <p className="text-xs font-bold text-primary">
-              {authLoading ? "Connecting to Football Coin…" : "Telegram sign-in required"}
+              {authLoading ? "Getting your arena ready…" : "Telegram sign-in required"}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {authLoading
@@ -115,7 +115,7 @@ function Home() {
 
         {authenticated && (actionError || pendingTaps > 0) && (
           <section role="status" className="surface rounded-xl p-3 text-xs text-muted-foreground">
-            {actionError ?? `Syncing ${pendingTaps} tap(s) with the game server…`}
+            {actionError ?? `Saving ${pendingTaps} tap(s)…`}
           </section>
         )}
 
@@ -173,7 +173,7 @@ function Home() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">Auto-mining rewards</p>
                 <p className="text-[10px] text-muted-foreground">
-                  Collect rewards calculated by the server.
+                  Collect your accumulated rewards.
                 </p>
               </div>
               <button
@@ -240,7 +240,7 @@ function Home() {
             <p className="mt-2 text-[10px] text-muted-foreground">
               {lvl.nextXp === null
                 ? "You have reached the current progression ceiling."
-                : `${fmt(lvl.nextXp)} XP remaining to the next level, according to the server.`}
+                : `${fmt(lvl.nextXp)} XP remaining to the next level, `}
             </p>
           </section>
           <section
@@ -266,7 +266,7 @@ function Home() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold">Task centre</p>
             <p className="text-[10px] text-muted-foreground">
-              View community verification and available server tasks
+              Explore community tasks and challenges
             </p>
           </div>
           <ChevronRight className="size-4 text-muted-foreground" />
