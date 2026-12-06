@@ -316,9 +316,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     try {
       const auth = await authenticateTelegram();
       if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
-      if (auth.wallet) applyWallet(auth.wallet);
-      const snapshot = await getWalletSnapshot();
-      applyWallet(snapshot);
+      if (auth.wallet) {
+        applyWallet(auth.wallet);
+      } else {
+        const snapshot = await getWalletSnapshot();
+        applyWallet(snapshot);
+      }
       setAuthenticated(true);
       // Let the arena open as soon as auth succeeds; profile extras load in the background.
       void refreshPlayerData();
