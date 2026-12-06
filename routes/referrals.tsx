@@ -113,7 +113,7 @@ function Referrals() {
         </div>
         <p className="relative mt-3 text-xs leading-relaxed text-muted-foreground">
           This code is issued by your authenticated player profile. Referral attribution and
-          qualification are recorded by the Football Coin backend.
+          Eligible referrals are counted when they meet the game’s referral requirements.
         </p>
         <div className="surface relative mt-4 flex items-center justify-between gap-3 rounded-xl p-3">
           <div className="min-w-0">
