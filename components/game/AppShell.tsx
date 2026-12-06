@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { ClipboardList, Home, Share2, UserRound, Zap } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
+import { StadiumBackdrop } from "./StadiumBackdrop";
 import { playGameSound } from "@/game/sound";
 
 const NAV = [
@@ -35,11 +36,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="gold-world mx-auto flex min-h-dvh w-full max-w-md flex-col"
+      className="gold-world relative isolate mx-auto flex min-h-dvh w-full max-w-md flex-col"
       onClickCapture={handleUiSound}
     >
+      {pathname === "/" && <StadiumBackdrop />}
       <main
-        className={`min-w-0 flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}
+        className={`relative z-10 min-w-0 flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}
       >
         {children}
       </main>

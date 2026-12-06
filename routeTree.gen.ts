@@ -130,6 +130,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/referrals'
+    | '/squad'
     | '/tasks'
     | '/welcome'
   id:
@@ -141,6 +142,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/referrals'
+    | '/squad'
     | '/tasks'
     | '/welcome'
   fileRoutesById: FileRoutesById

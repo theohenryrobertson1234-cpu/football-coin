@@ -10,6 +10,10 @@ export const Route = createFileRoute("/tasks")({
     meta: [
       { title: "Tasks — Football Coin" },
       { name: "description", content: "Complete daily, weekly and community tasks to earn FC." },
+      { property: "og:title", content: "Tasks — Football Coin" },
+      { property: "og:description", content: "Complete daily, weekly and community tasks to earn FC." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Tasks,

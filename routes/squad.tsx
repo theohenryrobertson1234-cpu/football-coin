@@ -10,6 +10,10 @@ export const Route = createFileRoute("/squad")({
     meta: [
       { title: "Squad — Football Coin" },
       { name: "description", content: "Build your squad with server-managed upgrades." },
+      { property: "og:title", content: "Squad — Football Coin" },
+      { property: "og:description", content: "Build your squad with server-managed upgrades." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Squad,

@@ -79,6 +79,8 @@ type Ctx = {
   retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
+  playerDataLoading: boolean;
+  playerDataErrors: string[];
   missions: Mission[];
   refreshMissions: () => Promise<void>;
   pendingTaps: number;
@@ -190,6 +192,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Row | null>(null);
   const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
+  const [playerDataLoading, setPlayerDataLoading] = useState(false);
+  const [playerDataErrors, setPlayerDataErrors] = useState<string[]>([]);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [pendingTaps, setPendingTaps] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -218,6 +222,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshPlayerData = useCallback(async () => {
+    setPlayerDataLoading(true);
     const names = [
       "profiles",
       "user_booster_inventory",
@@ -281,10 +286,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
           break;
       }
     });
+    setPlayerDataErrors(names.filter((_, index) => results[index]?.status === "rejected"));
+    setPlayerDataLoading(false);
     setPlayerData(next);
     if (next.profile) setProfile(next.profile);
     if (next.dailyStats.length) {
-      const stats = next.dailyStats[0]!;
+      const stats = next.dailyStats[0] ?? {};
       const totalTaps = pickNumber(stats, "total_taps", "tap_count", "totalTapCount", "taps");
       const currentStreak = pickNumber(stats, "current_streak", "streak_current");
       const bestStreak = pickNumber(stats, "best_streak", "streak_best");
@@ -466,6 +473,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     retryAuth,
     profile,
     playerData,
+    playerDataLoading,
+    playerDataErrors,
     missions,
     refreshMissions,
     pendingTaps,

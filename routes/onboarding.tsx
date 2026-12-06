@@ -20,6 +20,10 @@ export const Route = createFileRoute("/onboarding")({
     meta: [
       { title: "Get Started — Football Coin" },
       { name: "description", content: "Learn how to play Football Coin." },
+      { property: "og:title", content: "Get Started — Football Coin" },
+      { property: "og:description", content: "Choose your player preferences and enter the Football Coin arena." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Onboarding,

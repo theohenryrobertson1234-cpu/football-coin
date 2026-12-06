@@ -6,7 +6,9 @@
  *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
  */
 @import "tailwindcss" source(none);
-@source "../src";
+@source "./components";
+@source "./routes";
+@source "./game";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -451,129 +453,12 @@ body::after {
 }
 
 
-/* Home stadium backdrop: fully local CSS, no remote video or network dependency. */
-.home-cinematic-backdrop {
-  position: absolute;
-  inset: 0;
-  min-height: 100%;
-  overflow: hidden;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at 50% 15%, rgba(226, 190, 103, .24), transparent 28%),
-    radial-gradient(ellipse at 7% 22%, rgba(255, 239, 190, .48), transparent 8%),
-    radial-gradient(ellipse at 93% 22%, rgba(255, 239, 190, .45), transparent 8%),
-    linear-gradient(180deg, #111a29 0%, #182433 32%, #101d1b 58%, #07100d 100%);
+/* Original stadium poster; the optional video uses the same full-bleed frame. */
+:root {
+  --stadium-shade: linear-gradient(180deg, oklch(0.10 0.004 265 / .65), oklch(0.10 0.004 265 / .18) 43%, oklch(0.10 0.004 265 / .62) 80%, var(--background));
+  --stadium-surface: color-mix(in oklab, var(--background) 76%, transparent);
 }
-.home-cinematic-fallback {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(39, 101, 65, .18), transparent 50%),
-    linear-gradient(180deg, transparent 0 42%, rgba(4, 14, 10, .12) 43%, rgba(3, 12, 8, .62) 100%);
-}
-.home-cinematic-fallback::before {
-  content: "";
-  position: absolute;
-  inset: 12% -12% 48%;
-  opacity: .96;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 4.4%, rgba(239, 207, 137, .16) 4.55% 4.85%, transparent 5% 8.8%),
-    repeating-linear-gradient(180deg, transparent 0 17%, rgba(236, 214, 163, .13) 17.3% 18%, transparent 18.4% 34%),
-    radial-gradient(ellipse at 50% 100%, rgba(94, 155, 107, .25), transparent 64%),
-    linear-gradient(180deg, #263346 0%, #172638 72%, #17251f 100%);
-  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
-  border-top: 1px solid rgba(239, 207, 137, .28);
-  box-shadow: 0 0 65px rgba(218, 179, 91, .12);
-}
-.home-cinematic-fallback::after {
-  content: "";
-  position: absolute;
-  inset: 48% -8% -8%;
-  opacity: .92;
-  background:
-    linear-gradient(90deg, transparent 49.75%, rgba(240, 221, 167, .34) 49.9% 50.1%, transparent 50.25%),
-    radial-gradient(ellipse at 50% 0%, transparent 0 20.8%, rgba(240, 221, 167, .3) 21% 21.3%, transparent 21.5%),
-    linear-gradient(180deg, #173c2b 0%, #0b2419 60%, #06130e 100%);
-  transform: perspective(520px) rotateX(9deg) scale(1.15);
-  transform-origin: center bottom;
-  border-top: 1px solid rgba(240, 221, 167, .24);
-}
-.home-cinematic-shade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(5, 8, 13, .38), rgba(5, 8, 13, .12) 34%, rgba(5, 8, 13, .58) 80%, rgba(5, 8, 13, .82)),
-    linear-gradient(90deg, rgba(5, 8, 13, .28), transparent 55%, rgba(5, 8, 13, .22));
-}
-.home-cinematic-content .gold-card {
-  background: linear-gradient(145deg, rgba(39, 34, 24, .86), rgba(9, 11, 15, .9) 62%);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-cinematic-fallback::before,
-  .home-cinematic-fallback::after { transform: none; }
-}
-
-
-/* Football Coin home arena: visible stadium, training kit and rolling match ball. */
-.home-cinematic-stands {
-  position: absolute;
-  inset: 0 0 38%;
-  opacity: .78;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 12% 15%, rgba(255,239,190,.85) 0 1.2%, rgba(255,239,190,.18) 2.8%, transparent 8%),
-    radial-gradient(ellipse at 88% 15%, rgba(255,239,190,.85) 0 1.2%, rgba(255,239,190,.18) 2.8%, transparent 8%),
-    repeating-linear-gradient(180deg, transparent 0 13px, rgba(218,190,133,.11) 14px 16px, transparent 17px 23px),
-    linear-gradient(180deg, rgba(23,34,48,.7), rgba(12,25,25,.12));
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.8) 70%, transparent 100%);
-}
-.home-cinematic-training {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: .72;
-}
-.training-cone {
-  position: absolute;
-  bottom: 12%;
-  width: 0;
-  height: 0;
-  border-left: 11px solid transparent;
-  border-right: 11px solid transparent;
-  border-bottom: 32px solid rgba(225,153,61,.68);
-  filter: drop-shadow(0 5px 5px rgba(0,0,0,.45));
-}
-.training-cone-one { left: 7%; transform: rotate(-8deg); }
-.training-cone-two { right: 9%; transform: rotate(9deg); }
-.training-hurdle {
-  position: absolute;
-  right: 20%;
-  bottom: 10%;
-  width: 52px;
-  height: 23px;
-  border: 3px solid rgba(214,192,145,.48);
-  border-bottom: 0;
-  border-radius: 7px 7px 0 0;
-  transform: perspective(120px) rotateX(-12deg);
-}
-.home-rolling-ball {
-  position: absolute;
-  z-index: 2;
-  left: 8%;
-  bottom: 22%;
-  font-size: 34px;
-  line-height: 1;
-  opacity: .7;
-  filter: drop-shadow(0 8px 8px rgba(0,0,0,.55));
-  animation: home-ball-roll 11s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-@keyframes home-ball-roll {
-  from { transform: translate3d(0,0,0) rotate(0deg); }
-  to { transform: translate3d(190px,-8px,0) rotate(260deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-rolling-ball { animation: none; }
-}
+.stadium-backdrop { z-index: -1; background: var(--background); }
+.stadium-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; }
+.stadium-shade { background: var(--stadium-shade); }
+.home-cinematic-content .gold-card { background: var(--stadium-surface); }

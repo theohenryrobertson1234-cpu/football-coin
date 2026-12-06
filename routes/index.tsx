@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
+import { Button } from "@/components/ui/button";
 import { GAME_CONFIG } from "@/game/config";
 import { fmt, useGame } from "@/game/state";
 
@@ -34,25 +35,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-function HomeCinematicBackdrop() {
-  return (
-    <div
-      aria-hidden="true"
-      className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
-    >
-      <div className="home-cinematic-fallback absolute inset-0" />
-      <div className="home-cinematic-stands absolute inset-0" />
-      <div className="home-cinematic-training absolute inset-0">
-        <span className="training-cone training-cone-one" />
-        <span className="training-cone training-cone-two" />
-        <span className="training-hurdle" />
-      </div>
-      <div className="home-rolling-ball" aria-hidden="true">⚽</div>
-      <div className="home-cinematic-shade absolute inset-0" />
-    </div>
-  );
-}
-
 function Home() {
   const navigate = useNavigate();
   const [onboardingReady, setOnboardingReady] = useState(false);
@@ -82,6 +64,10 @@ function Home() {
     );
   }
 
+  return <HomeGame />;
+}
+
+function HomeGame() {
   const {
     state,
     ready,
@@ -103,8 +89,7 @@ function Home() {
   const empty = state.energy < GAME_CONFIG.energy.costPerTap;
 
   return (
-    <div className="gold-world relative isolate flex flex-col gap-4 overflow-hidden">
-      <HomeCinematicBackdrop />
+    <div className="relative flex flex-col gap-4">
       <div className="home-cinematic-content relative z-10 flex flex-col gap-4">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -128,7 +113,7 @@ function Home() {
         </header>
 
         {!authenticated && (
-          <section role="status" className="gold-card rounded-2xl border border-amber-400/30 p-4">
+          <section role="status" className="gold-card rounded-2xl border border-primary/30 p-4">
             <p className="text-xs font-bold text-primary">
               {authLoading ? "Getting your arena ready…" : "Telegram sign-in required"}
             </p>
@@ -150,7 +135,7 @@ function Home() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">
             Club Assets · FC Balance
           </p>
-          <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums drop-shadow-[0_0_18px_oklch(0.8_0.14_86_/_0.35)]">
+          <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums">
             {ready ? (
               fmt(state.fc)
             ) : (
@@ -203,7 +188,7 @@ function Home() {
                   Collect your accumulated rewards.
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
                 disabled={miningBusy}
                 onClick={async () => {
@@ -228,7 +213,7 @@ function Home() {
                 className="gold-button min-h-9 rounded-lg px-3 text-[10px] font-bold disabled:opacity-50"
               >
                 {miningBusy ? "Collecting…" : "Collect"}
-              </button>
+              </Button>
             </div>
             {miningMessage && (
               <p role="status" className="mt-2 text-[10px] text-muted-foreground">

@@ -9,6 +9,10 @@ export const Route = createFileRoute("/missions")({
     meta: [
       { title: "Achievements — Football Coin" },
       { name: "description", content: "Track your football milestones and claim rewards." },
+      { property: "og:title", content: "Achievements — Football Coin" },
+      { property: "og:description", content: "Track your football milestones and claim rewards." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Missions,

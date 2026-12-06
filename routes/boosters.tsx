@@ -1,373 +1,64 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import {
-  Activity,
-  BatteryCharging,
-  CheckCircle2,
-  ChevronRight,
-  Coins,
-  Gauge,
-  Info,
-  Sparkles,
-  TrendingUp,
-  Zap,
-} from "lucide-react";
-import { PageTitle } from "@/components/game/ui";
-import { useGame } from "@/game/state";
-import { openInvoice, pick, purchaseBooster, type Row } from "@/game/backend";
-import { BOOSTER_PRICING, BOOSTER_RANKS as RANKS, BOOSTER_SUBLEVELS } from "@/game/config";
-
-const EFFECTS = [
-  {
-    title: "Tap Power",
-    icon: Zap,
-    unit: "FC per tap",
-    description:
-      "Earn more Football Coin from each successful ball tap while the booster is active.",
-  },
-  {
-    title: "Energy Capacity",
-    icon: BatteryCharging,
-    unit: "Maximum energy",
-    description:
-      "Increase your energy reserve so you can complete longer sessions before recharging.",
-  },
-  {
-    title: "Energy Regeneration",
-    icon: Gauge,
-    unit: "Recharge speed",
-    description: "Recover energy faster and return to tapping sooner.",
-  },
-  {
-    title: "XP Gain",
-    icon: TrendingUp,
-    unit: "Progression XP",
-    description: "Build your player level faster through eligible progression actions.",
-  },
-  {
-    title: "Auto-mining",
-    icon: Coins,
-    unit: "Passive FC",
-    description: "Build passive FC earnings between sessions and return to a stronger balance.",
-  },
-] as const;
-
-const naira = (amount: number) =>
-  "₦" + amount.toLocaleString("en-NG", { maximumFractionDigits: 0 });
-
-export const Route = createFileRoute("/boosters")({
-  head: () => ({
-    meta: [
-      { title: "Power Lab — Football Coin" },
-      { name: "description", content: "Explore and activate Football Coin booster tiers." },
-    ],
-  }),
-  component: Boosters,
-});
-
+import { createFileRoute } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { Clock3, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
+import { PageTitle } from '@/components/game/ui';
+import { Button } from '@/components/ui/button';
+import { useGame } from '@/game/state';
+import { openInvoice, pick, purchaseBooster, type Row } from '@/game/backend';
+import { BOOSTER_PRICING, BOOSTER_RANKS, BOOSTER_SUBLEVELS } from '@/game/config';
+import { boosterItemId, boosterStatus, countdown, matchesBoosterTier, verifiedBoosterBenefits } from '@/game/presentation';
+export const Route = createFileRoute('/boosters')({head:()=>({meta:[
+  {title:'Boosters — Football Coin'},{name:'description',content:'Football Coin booster tiers, verified benefits and player inventory.'},
+  {property:'og:title',content:'Boosters — Football Coin'},{property:'og:description',content:'Explore six booster tiers and your active boosters.'},
+  {property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'},
+]}),component:Boosters});
+const naira = (value:number) => `₦${value.toLocaleString('en-NG')}`;
 function Boosters() {
-  const [rankIndex, setRankIndex] = useState(0);
-  const [level, setLevel] = useState(1);
-  const [checkoutBusy, setCheckoutBusy] = useState(false);
-  const [showPaymentGuide, setShowPaymentGuide] = useState(false);
-  const [checkoutMessage, setCheckoutMessage] = useState("");
-  const { playerData, authenticated, refreshPlayerData, refreshWallet } = useGame();
-  const rank = RANKS[rankIndex]!;
-  const price = BOOSTER_PRICING[rankIndex]!;
-  const selected = useMemo(
-    () => rank.name + " " + BOOSTER_SUBLEVELS[level - 1],
-    [rank.name, level],
-  );
-  const catalogItem = playerData.boosterCatalog.find((row: Row) => {
-    const values = [
-      "rank_id",
-      "rank",
-      "name",
-      "title",
-      "booster_rank",
-      "display_name",
-      "sublevel",
-      "level",
-      "tier",
-      "booster_level",
-    ]
-      .map((key) => String(row[key] ?? "").toLowerCase())
-      .join(" ");
-    const tokens = values.split(/[^a-z0-9]+/);
-    const rankMatches = tokens.includes(rank.id) || tokens.includes(rank.name.toLowerCase());
-    const roman = BOOSTER_SUBLEVELS[level - 1]!.toLowerCase();
-    const levelMatches = tokens.includes(roman) || tokens.includes(String(level));
-    return rankMatches && levelMatches;
-  });
-  const catalogItemId = catalogItem ? pick(catalogItem, "id", "booster_id", "item_id") : undefined;
-  const startCheckout = async () => {
-    if (!authenticated) {
-      setCheckoutMessage("Please open Football Coin in Telegram to continue with your purchase.");
-      return;
-    }
-    if (typeof catalogItemId !== "string") {
-      setCheckoutMessage(
-        "This booster is temporarily unavailable. Please try another level or come back later.",
-      );
-      return;
-    }
-    setCheckoutBusy(true);
-    setCheckoutMessage("");
+  const {playerData,authenticated,authLoading,playerDataLoading,playerDataErrors,refreshPlayerData,refreshWallet} = useGame();
+  const [busy,setBusy]=useState<string|null>(null);
+  const [notice,setNotice]=useState('');
+  const [now,setNow]=useState(0);
+  const [selection,setSelection]=useState<Record<string,string>>({});
+  useEffect(()=>{setNow(Date.now());const timer=window.setInterval(()=>setNow(Date.now()),30000);return()=>window.clearInterval(timer);},[]);
+  const buy = async (item:Row) => {
+    const id=boosterItemId(item); if(!id || !authenticated || busy) return;
+    setBusy(id);setNotice('');
     try {
-      const checkout = await purchaseBooster(catalogItemId);
-      const invoice = checkout.checkoutUrl ?? checkout.invoice_url;
-      if (!invoice)
-        throw new Error("The purchase service did not return a Telegram Stars invoice URL.");
-      const status = await openInvoice(invoice);
-      await Promise.all([refreshPlayerData(), refreshWallet()]);
-      if (status === "paid") {
-        setCheckoutMessage(
-          "Telegram has received your payment. Your booster will appear in your inventory once the payment is confirmed.",
-        );
-      } else if (status === "cancelled") {
-        setCheckoutMessage("Checkout was cancelled. No booster was activated.");
-      } else if (status === "external") {
-        setCheckoutMessage(
-          "Telegram checkout has opened. Return here after completing your payment.",
-        );
-      } else {
-        setCheckoutMessage(
-          "Payment was not confirmed. Your booster inventory has not been changed by the frontend.",
-        );
-      }
-    } catch (error) {
-      setCheckoutMessage(
-        "We could not open Telegram checkout just now. Please try again in a moment.",
-      );
-    } finally {
-      setCheckoutBusy(false);
-    }
+      const checkout=await purchaseBooster(id);
+      const url=checkout.checkoutUrl ?? checkout.invoice_url;
+      if(!url || !/^https:\/\//.test(url)) {setNotice('The existing purchae--item endpoint did not return checkoutUrl or invoice_url. No activation has been simulated.');return;}
+      const status=await openInvoice(url);
+      setNotice(status==='paid' ? 'Payment submitted to Telegram. Activation awaits server-confirmed delivery; refresh your inventory after confirmation.' : status==='cancelled' ? 'Payment cancelled. No booster was activated.' : 'Checkout opened. Only server-confirmed payment can add your booster.');
+      await Promise.all([refreshPlayerData(),refreshWallet()]);
+    } catch {setNotice('The existing purchae--item checkout could not open. No purchase or activation is shown as successful. Please try again.');}
+    finally {setBusy(null);}
   };
-
-  return (
-    <div className="gold-world space-y-4">
-      <PageTitle
-        title="Power Lab"
-        subtitle="Six ranks. Eighteen levels. Five meaningful advantages."
-      />
-
-      <section className="gold-card relative overflow-hidden rounded-3xl p-5">
-        <div className="pointer-events-none absolute -right-12 -top-14 size-52 rounded-full bg-primary/15 blur-3xl" />
-        <div className="relative flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-primary">
-              Booster programme
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold uppercase leading-none">
-              Power up
-              <br />
-              <span className="text-gold">your game.</span>
-            </h2>
-            <p className="mt-3 max-w-[245px] text-xs leading-relaxed text-muted-foreground">
-              Choose a tier, review its price and activate your next level when checkout is
-              available. Standard play remains free.
-            </p>
-          </div>
-          <div className="gold-icon flex size-14 shrink-0 items-center justify-center rounded-2xl">
-            <Activity className="size-7 text-primary" />
-          </div>
-        </div>
-        <div className="relative mt-5 grid grid-cols-3 gap-2">
-          <div className="surface rounded-xl p-3">
-            <p className="font-display text-xl font-bold text-gold">6</p>
-            <p className="text-[10px] text-muted-foreground">Main ranks</p>
-          </div>
-          <div className="surface rounded-xl p-3">
-            <p className="font-display text-xl font-bold text-gold">18</p>
-            <p className="text-[10px] text-muted-foreground">Total levels</p>
-          </div>
-          <div className="surface rounded-xl p-3">
-            <p className="font-display text-xl font-bold text-gold">5</p>
-            <p className="text-[10px] text-muted-foreground">Core benefits</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold uppercase tracking-wider">Booster store</h3>
-          <span className="text-[10px] text-muted-foreground">SELECT A TIER</span>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          {RANKS.map((item, index) => {
-            const tierPrice = BOOSTER_PRICING[index]!;
-            const active = rankIndex === index;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setRankIndex(index);
-                  setLevel(1);
-                }}
-                className={
-                  "gold-card rounded-xl bg-gradient-to-br p-3 text-left transition-all active:scale-[0.98] " +
-                  item.tone +
-                  (active ? " border-primary/80 ring-1 ring-primary/40" : " opacity-80")
-                }
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-display text-base font-bold uppercase">{item.name}</span>
-                  {active ? (
-                    <Sparkles className="size-4 shrink-0 text-primary" />
-                  ) : (
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                  )}
-                </div>
-                <p className="mt-2 font-display text-xl font-bold text-gold">
-                  {naira(tierPrice.naira)}
-                </p>
-                <p className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
-                  Telegram Stars · confirmed at checkout
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="gold-card overflow-hidden rounded-2xl">
-        <div className="bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-primary">
-            Selected power tier
-          </p>
-          <div className="mt-1 flex items-end justify-between gap-3">
-            <div>
-              <h3 className="font-display text-3xl font-bold uppercase">{rank.name}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{rank.summary}</p>
-            </div>
-            <span className="font-display text-4xl font-black text-gold">
-              {String(rankIndex + 1).padStart(2, "0")}
-            </span>
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[1, 2, 3].map((n) => (
-              <button
-                key={n}
-                type="button"
-                aria-pressed={level === n}
-                onClick={() => {
-                  setLevel(n);
-                }}
-                className={
-                  "min-h-10 rounded-lg border text-xs font-bold transition-colors " +
-                  (level === n
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background/50 text-muted-foreground")
-                }
-              >
-                Level {BOOSTER_SUBLEVELS[n - 1]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-3 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold">{selected}</span>
-            <span className="inline-flex items-center gap-1 text-[10px] text-primary">
-              <Sparkles className="size-3" /> Selected tier
-            </span>
-          </div>
-          {EFFECTS.map((effect) => {
-            const Icon = effect.icon;
-            return (
-              <div key={effect.title} className="surface flex items-start gap-3 rounded-xl p-3">
-                <span className="gold-icon flex size-9 shrink-0 items-center justify-center rounded-lg">
-                  <Icon className="size-4 text-primary" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <p className="text-xs font-bold">{effect.title}</p>
-                    <span className="text-[9px] font-semibold uppercase tracking-wider text-primary">
-                      {effect.unit}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                    {effect.description}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="gold-card space-y-3 rounded-2xl p-4">
-        <div className="flex items-center gap-2">
-          <Coins className="size-4 text-primary" />
-          <h3 className="text-sm font-bold uppercase tracking-wider">Activate {rank.name}</h3>
-        </div>
-        <div className="surface rounded-xl p-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs text-muted-foreground">{selected} · one-time price</p>
-              <p className="mt-1 font-display text-2xl font-bold text-gold">{naira(price.naira)}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs font-bold">XTR checkout</p>
-              <p className="text-[9px] text-muted-foreground">Live Stars amount</p>
-            </div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowPaymentGuide(true)}
-          disabled={checkoutBusy || !authenticated || typeof catalogItemId !== "string"}
-          className="gold-button min-h-12 w-full rounded-xl px-4 text-sm font-extrabold uppercase tracking-wider disabled:opacity-50"
-        >
-          <Zap className="size-4" />{" "}
-          {checkoutBusy ? "Opening Telegram…" : "Continue to payment"}
-        </button>
-        {(checkoutMessage || !catalogItemId) && (
-          <div role="status" className="surface flex items-start gap-2 rounded-xl p-3 text-xs">
-            <Info className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span className="text-muted-foreground">
-              {checkoutMessage ||
-                "This booster is temporarily unavailable. Please choose another level."}
-            </span>
-          </div>
-        )}
-        <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground">
-          <Info className="mt-0.5 size-3 shrink-0" />
-          Naira is the reference price. The exact Stars amount must be set and confirmed by our live
-          Telegram XTR invoice; Telegram buyer pricing can vary by platform and region.
-        </p>
-        <div className="flex items-center gap-2 text-[10px] text-primary">
-          <CheckCircle2 className="size-3.5" />
-          Secure checkout will be handled by Telegram—not by collecting card details here.
-        </div>
-      </section>
-      {showPaymentGuide && (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/75 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="payment-guide-title">
-          <div className="gold-card w-full max-w-md space-y-4 rounded-3xl p-5">
-            <div className="flex items-center gap-3">
-              <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><Coins className="size-5 text-primary" /></div>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Secure checkout</p>
-                <h2 id="payment-guide-title" className="font-display text-xl font-bold uppercase">Pay for {selected}</h2>
-              </div>
-            </div>
-            <div className="surface space-y-2 rounded-xl p-3 text-xs leading-relaxed text-muted-foreground">
-              <p><strong className="text-foreground">1.</strong> Continue to Telegram's official Stars payment screen.</p>
-              <p><strong className="text-foreground">2.</strong> Review the Stars amount and confirm payment in Telegram.</p>
-              <p><strong className="text-foreground">3.</strong> If you do not have enough Stars, use Telegram's official Buy Stars option. Telegram will show the available payment methods for your account and region.</p>
-              <p><strong className="text-foreground">4.</strong> Return to Football Coin after payment. Your booster is added after Telegram confirms it.</p>
-            </div>
-            <p className="text-center font-display text-2xl font-bold text-gold">{naira(price.naira)}</p>
-            <button type="button" disabled={checkoutBusy || typeof catalogItemId !== "string"} onClick={() => { setShowPaymentGuide(false); void startCheckout(); }} className="gold-button min-h-12 w-full rounded-xl text-xs font-extrabold uppercase tracking-wider disabled:opacity-50">
-              {checkoutBusy ? "Opening Telegram…" : "Pay with Telegram Stars"}
-            </button>
-            <button type="button" onClick={() => setShowPaymentGuide(false)} className="min-h-10 w-full rounded-xl border border-border text-xs font-bold text-muted-foreground">Not now</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  const owned=[...playerData.activeBoosters,...playerData.inventory.filter(row=>!playerData.activeBoosters.some(active=>pick(active,'inventory_id')===row['id']))];
+  return <div className="gold-world space-y-5">
+    <PageTitle title="Boosters" subtitle="Power Lab · your club, your next tier" />
+    <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><p className="text-xs text-muted-foreground">Naira reference prices · Stars confirmed at checkout</p><Button variant="ghost" size="icon" aria-label="Refresh booster inventory" disabled={!authenticated || playerDataLoading} onClick={()=>void refreshPlayerData()}><RefreshCw className={playerDataLoading?'animate-spin':''}/></Button></div>
+    {!authenticated && <p role="status" className="text-xs text-primary">{authLoading?'Loading your player account…':'Open Football Coin in Telegram to load your boosters and buy.'}</p>}
+    {playerDataErrors.some(name=>['booster_catalog','booster_benefits','user_boosters','user_booster_inventory'].includes(name)) && <p role="alert" className="text-xs text-destructive">Some booster records could not load. Refresh to try again; unavailable details stay hidden.</p>}
+    {notice && <p role="status" className="surface rounded-lg p-3 text-xs leading-relaxed">{notice}</p>}
+    <section aria-label="Booster tiers" className="grid grid-cols-1 gap-3">
+      {BOOSTER_PRICING.map((tier,index)=>{
+        const rank=BOOSTER_RANKS.find(row=>row.id===tier.rankId);if(!rank)return null;
+        const items=playerData.boosterCatalog.filter(row=>matchesBoosterTier(row,rank.id,rank.name));
+        const item=items.find(row=>boosterItemId(row)===selection[rank.id]) ?? items[0];
+        const id=boosterItemId(item);
+        const benefits=item?verifiedBoosterBenefits(item,playerData.boosterBenefits):[];
+        return <article key={rank.id} className="gold-card rounded-lg p-4">
+          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="gold-icon flex size-10 items-center justify-center rounded-lg font-display text-xl font-bold">{String(index+1).padStart(2,'0')}</span><h2 className="font-display text-2xl font-bold uppercase">{rank.name}</h2></div><p className="font-display text-2xl font-bold text-gold">{naira(tier.naira)}</p></div>
+          {items.length>1 && <div className="mt-3 flex flex-wrap gap-2">{items.map((entry,i)=>{const entryId=boosterItemId(entry);if(!entryId)return null;return <Button key={entryId} variant={entryId===id?'default':'outline'} size="sm" aria-pressed={entryId===id} onClick={()=>setSelection(current=>({...current,[rank.id]:entryId}))}>{String(pick(entry,'display_name','name') ?? `Level ${BOOSTER_SUBLEVELS[i] ?? i+1}`)}</Button>;})}</div>}
+          {benefits.length>0?<dl className="mt-3 grid grid-cols-2 gap-2 text-xs">{benefits.map(benefit=><div key={benefit.label}><dt className="text-muted-foreground">{benefit.label}</dt><dd className="mt-0.5 font-bold text-primary">{benefit.value.toLocaleString('en-NG')}</dd></div>)}</dl>:<p className="mt-3 text-xs text-muted-foreground">{playerDataLoading?'Loading verified benefits…':'Benefits and duration not confirmed in the available catalogue.'}</p>}
+          <Button className="gold-button mt-4 min-h-11 w-full" disabled={!authenticated || !id || busy!==null || playerDataLoading} onClick={()=>item && void buy(item)}><Zap/>{busy===id && id?'Opening checkout…':id?'Buy with Telegram Stars':'Coming soon'}</Button>
+          {!id && <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{authenticated?'Missing a matching booster_catalog item ID for the existing purchae--item endpoint.':'Telegram sign-in is required to verify the booster_catalog item and checkout.'}</p>}
+        </article>;
+      })}
+    </section>
+    <section className="space-y-3 border-t border-border pt-4"><h2 className="font-display text-xl font-bold uppercase">Your boosters</h2>
+      {playerDataLoading?<p role="status" className="text-xs text-muted-foreground">Loading inventory…</p>:owned.length===0?<p className="text-xs text-muted-foreground">{authenticated?'No boosters returned for your account.':'Sign in through Telegram to see active and expired boosters.'}</p>:owned.map((row,i)=>{const status=boosterStatus(row,now);return <article key={String(row['id']??i)} className="gold-card rounded-lg p-3"><div className="flex items-start justify-between gap-2"><p className="text-sm font-bold">{String(pick(row,'name','display_name','rank','booster_id')??'Booster')}</p><span className="text-[11px] text-primary">{status.label}</span></div>{Number.isFinite(status.expiresAt)&&<p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="size-3"/>{status.label==='Expired'?'Expired':'Expires'} {new Date(status.expiresAt).toLocaleString('en-NG')}{status.label==='Active'?` · ${countdown(status.expiresAt,now)} left`:''}</p>}{status.label.includes('activation')&&<><Button disabled variant="outline" className="mt-3 w-full">Activate · coming soon</Button><p className="mt-2 text-[11px] text-muted-foreground">No verified inventory-activation endpoint is present in the existing gateway.</p></>}</article>;})}
+    </section>
+    <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground"><ShieldCheck className="size-4 shrink-0 text-primary"/>Purchases never spend your FC. Telegram payment status alone does not activate a booster.</p>
+  </div>;
 }
