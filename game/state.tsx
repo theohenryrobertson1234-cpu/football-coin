@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useMemo,
   type ReactNode,
 } from "react";
 import { GAME_CONFIG } from "./config";
@@ -463,7 +464,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
     await Promise.all([refreshWallet(), refreshMissions()]);
   }, [refreshMissions, refreshWallet]);
 
-  const value: Ctx = {
+  // Keep action identities stable so consumers and memoized page sections do not
+  // receive new function props whenever unrelated game state changes.
+  const awardXp = useCallback(() => {
+    /* XP is server-authoritative; no browser-side minting. */
+  }, []);
+  const equipBallSkin = useCallback((skinId: string) => {
+    setState((current) =>
+      current.unlockedBallSkins.includes(skinId)
+        ? { ...current, equippedBallSkin: skinId }
+        : current,
+    );
+  }, []);
+  const updateSettings = useCallback((patch: Partial<Settings>) => {
+    setS((current) => ({ ...current, ...patch }));
+  }, []);
+  const resetDemo = useCallback(() => {
+    /* Never reset a real server wallet from the client. */
+  }, []);
+
+  // GameProvider also updates for background loading flags. Memoizing the
+  // context value prevents those renders from needlessly notifying every page.
+  const value = useMemo<Ctx>(() => ({
     state,
     settings,
     ready,
@@ -483,22 +505,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
     refreshWallet,
     refreshPlayerData,
     claimAutoMining,
-    awardXp: () => {
-      /* XP is server-authoritative; no browser-side minting. */
-    },
-    equipBallSkin: (skinId) =>
-      setState((current) =>
-        current.unlockedBallSkins.includes(skinId)
-          ? { ...current, equippedBallSkin: skinId }
-          : current,
-      ),
-    setSettings: (patch) => setS((current) => ({ ...current, ...patch })),
+    awardXp,
+    equipBallSkin,
+    setSettings: updateSettings,
     claimMission,
     claimTask,
-    resetDemo: () => {
-      /* Never reset a real server wallet from the client. */
-    },
-  };
+    resetDemo,
+  }), [
+    state, settings, ready, authenticated, authLoading, authError, retryAuth,
+    profile, playerData, playerDataLoading, playerDataErrors, missions,
+    refreshMissions, pendingTaps, actionError, tap, refreshWallet,
+    refreshPlayerData, claimAutoMining, awardXp, equipBallSkin,
+    updateSettings, claimMission, claimTask, resetDemo,
+  ]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
