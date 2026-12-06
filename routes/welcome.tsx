@@ -112,9 +112,8 @@ function Welcome() {
             </p>
             <p className="mt-1 leading-relaxed text-muted-foreground">
               {authLoading
-                ? "Your wallet and player progress are being loaded from the Football Coin server."
-                : (authError ??
-                  "Open Football Coin from the official Telegram Mini App button. Browser-only access cannot create a player session.")}
+                ? "Getting your player profile ready…"
+                : "Please reopen Football Coin from the Telegram game button and try again."}
             </p>
           </div>
         )}
