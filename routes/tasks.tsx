@@ -140,6 +140,14 @@ function Tasks() {
         </div>
         {manual ? (
           <>
+            <a
+              href={String(task.task_key).includes("youtube") ? "https://www.youtube.com/@FootballCoinOfficial" : "https://www.tiktok.com/@footballcoin5"}
+              target="_blank"
+              rel="noreferrer"
+              className="gold-button flex min-h-10 items-center justify-center rounded-lg text-xs font-bold"
+            >
+              Open official {String(task.task_key).includes("youtube") ? "YouTube channel" : "TikTok profile"}
+            </a>
             <label className="block text-[10px] font-semibold text-muted-foreground" htmlFor={`proof-${taskId}`}>
               Your public {String(task.task_key).includes("youtube") ? "YouTube" : "TikTok"} username
             </label>
