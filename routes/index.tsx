@@ -1,5 +1,5 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
@@ -54,6 +54,34 @@ function HomeCinematicBackdrop() {
 }
 
 function Home() {
+  const navigate = useNavigate();
+  const [onboardingReady, setOnboardingReady] = useState(false);
+
+  // SSR-safe gate: never render the actual home screen until onboarding has been checked.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("fc-onboarding-v1");
+      if (!saved || !JSON.parse(saved)?.completed) {
+        void navigate({ to: "/welcome", replace: true });
+        return;
+      }
+      setOnboardingReady(true);
+    } catch {
+      void navigate({ to: "/welcome", replace: true });
+    }
+  }, [navigate]);
+
+  if (!onboardingReady) {
+    return (
+      <div className="flex min-h-[70dvh] items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto mb-3 size-8 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+          <p className="text-xs font-semibold text-muted-foreground">Preparing your arena…</p>
+        </div>
+      </div>
+    );
+  }
+
   const {
     state,
     ready,
@@ -114,7 +142,7 @@ function Home() {
 
         {authenticated && (actionError || pendingTaps > 0) && (
           <section role="status" className="surface rounded-xl p-3 text-xs text-muted-foreground">
-            {actionError ?? `Saving ${pendingTaps} tap(s)…`}
+            {actionError ? "We could not complete that action. Please try again." : `Saving ${pendingTaps} tap(s)…`}
           </section>
         )}
 
@@ -191,7 +219,7 @@ function Home() {
                     );
                   } catch (error) {
                     setMiningMessage(
-                      error instanceof Error ? error.message : "Auto-mining collection failed.",
+                      "We could not collect your rewards right now. Please try again.",
                     );
                   } finally {
                     setMiningBusy(false);
