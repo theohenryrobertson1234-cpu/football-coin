@@ -406,9 +406,6 @@ export const getMyMissions = () => rpc<Array<{
   target: number; rewardEp: number; rewardXp: number; claimed: boolean;
 }>>("get_my_missions");
 
-export const recordMatchDiscovery = (idempotencyKey: string) =>
-  rpc<Row>("record_match_discovery", { p_idempotency_key: idempotencyKey });
-
 export const claimMissionOnServer = (missionId: string) =>
   rpc<Row>("claim_mission", {
     p_mission_id: missionId,
