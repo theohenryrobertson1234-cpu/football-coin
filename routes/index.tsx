@@ -59,7 +59,6 @@ function Home() {
     ready,
     authenticated,
     authLoading,
-    authError,
     actionError,
     pendingTaps,
     playerData,
