@@ -328,7 +328,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       void refreshMissions();
     } catch (error) {
       setAuthError(
-        error instanceof Error ? error.message : "Unable to sign in to Football Coin.",
+        "We could not sign you in. Please reopen Football Coin from Telegram and try again.",
       );
       setAuthenticated(false);
     } finally {
@@ -382,7 +382,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setPendingTaps(queueRef.current);
     } catch (error) {
       // Keep the same batch and idempotency key: a retry cannot double-credit.
-      setActionError(error instanceof Error ? error.message : "Tap sync failed. Retrying shortly.");
+      setActionError("Your taps are being retried. Please keep the game open.");
     } finally {
       flushingRef.current = false;
     }
@@ -438,7 +438,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         await claimTaskOnServer(taskId);
         await Promise.all([refreshWallet(), refreshPlayerData()]);
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Task claim failed.";
+        const message = "We could not complete that task. Please try again.";
         setActionError(message);
         throw error;
       }
