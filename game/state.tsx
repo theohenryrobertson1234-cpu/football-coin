@@ -17,10 +17,8 @@ import {
   newIdempotencyKey,
   pick,
   pickNumber,
-  recordPlayHeartbeat,
   selectRows,
   syncTaps,
-  type HeartbeatReceipt,
   type Row,
   type WalletSnapshot,
 } from "./backend";
@@ -60,7 +58,6 @@ type PlayerData = {
   activeBoosters: Row[];
   activity: Row[];
   dailyStats: Row[];
-  dailyPlay: Row[];
   purchases: Row[];
   boosterCatalog: Row[];
   boosterBenefits: Row[];
@@ -79,7 +76,6 @@ type Ctx = {
   retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
-  heartbeat: HeartbeatReceipt | null;
   pendingTaps: number;
   actionError: string | null;
   tap: () => boolean;
@@ -102,7 +98,6 @@ const emptyPlayerData: PlayerData = {
   activeBoosters: [],
   activity: [],
   dailyStats: [],
-  dailyPlay: [],
   purchases: [],
   boosterCatalog: [],
   boosterBenefits: [],
@@ -191,7 +186,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Row | null>(null);
   const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
-  const [heartbeat, setHeartbeat] = useState<HeartbeatReceipt | null>(null);
   const [pendingTaps, setPendingTaps] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
   const stateRef = useRef(state);
@@ -216,7 +210,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       "user_boosters",
       "player_activity_events",
       "player_game_stats",
-      "player_daily_play_time",
       "purchases",
       "booster_catalog",
       "booster_benefits",
@@ -253,9 +246,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
           break;
         case "player_game_stats":
           next.dailyStats = rows;
-          break;
-        case "player_daily_play_time":
-          next.dailyPlay = rows;
           break;
         case "purchases":
           next.purchases = rows;
@@ -386,37 +376,32 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!authenticated) return;
-    let active = true;
-    const sendHeartbeat = async () => {
-      if (!active || document.visibilityState !== "visible") return;
-      try {
-        const result = await recordPlayHeartbeat();
-        if (active) setHeartbeat(result);
-      } catch (error) {
-        if (active)
-          setActionError(error instanceof Error ? error.message : "Play-time sync failed.");
-      }
-    };
-    void sendHeartbeat();
     const timer = window.setInterval(() => {
-      void sendHeartbeat();
-    }, 30_000);
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") void sendHeartbeat();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+      setState((current) => {
+        if (current.energy >= current.energyMax) return current;
+        const intervalMs = Math.max(1000, current.energyRegenSeconds * 1000);
+        const elapsed = Date.now() - current.lastRegenTs;
+        const gained = Math.floor(elapsed / intervalMs);
+        if (gained < 1) return current;
+        return {
+          ...current,
+          energy: Math.min(current.energyMax, current.energy + gained),
+          lastRegenTs: current.lastRegenTs + gained * intervalMs,
+        };
+      });
+    }, 500);
+    return () => window.clearInterval(timer);
   }, [authenticated]);
 
   const tap = useCallback(() => {
     if (!authenticated || authLoading) return false;
-    const energy = stateRef.current.energy;
-    if (queueRef.current + (batchRef.current?.taps ?? 0) >= energy) return false;
+    const current = stateRef.current;
+    if (current.energy < GAME_CONFIG.energy.costPerTap) return false;
     queueRef.current += 1;
+    setState((value) => ({
+      ...value,
+      energy: Math.max(0, value.energy - GAME_CONFIG.energy.costPerTap),
+    }));
     setPendingTaps(queueRef.current + (batchRef.current?.taps ?? 0));
     setActionError(null);
     return true;
@@ -453,7 +438,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     retryAuth,
     profile,
     playerData,
-    heartbeat,
     pendingTaps,
     actionError,
     tap,
