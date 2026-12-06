@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { memo, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
 import { useGame } from "@/game/state";
@@ -370,7 +370,7 @@ function Ball3D({
 
   return (
     <span className={`relative block ${className}`}>
-      <BallSvg
+      <MemoBallSvg
         base={base}
         panel={panel}
         accent={accent}
@@ -379,7 +379,7 @@ function Ball3D({
       />
       <canvas
         ref={canvasRef}
-        className="relative z-10 block size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.62)]"
+        className="relative z-10 block size-full"
         aria-hidden
       />
     </span>
@@ -408,7 +408,7 @@ function BallSvg({
   return (
     <svg
       viewBox="0 0 200 200"
-      className={`size-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.6)] ${className}`}
+      className={`size-full ${className}`}
       aria-hidden
     >
       <defs>
@@ -529,3 +529,8 @@ function BallSvg({
     </svg>
   );
 }
+
+// The vector fallback is unchanged across ordinary energy/tap updates; memoizing it
+// avoids rebuilding its gradients and decorative paths on every game-state render.
+const MemoBallSvg = memo(BallSvg);
+
