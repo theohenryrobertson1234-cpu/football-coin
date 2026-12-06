@@ -43,10 +43,10 @@ function Tasks() {
     setTaskNotice("");
     try {
       await claimTask(taskId);
-      setTaskNotice("The backend accepted the claim and refreshed your wallet.");
+      setTaskNotice("Your reward has been added.");
     } catch (error) {
       setTaskNotice(
-        error instanceof Error ? error.message : "The server could not verify this task.",
+        error instanceof Error ? error.message : "We couldn't verify this task yet. Please try again.",
       );
     } finally {
       setClaimingTask(null);
@@ -57,7 +57,7 @@ function Tasks() {
     <div className="gold-world space-y-4">
       <PageTitle
         title="Task centre"
-        subtitle="Community actions. Verified membership. Server-authoritative rewards."
+        subtitle="Complete community challenges and collect FC."
       />
 
       <section className="gold-card rounded-2xl p-4">
@@ -66,9 +66,7 @@ function Tasks() {
           <div>
             <h2 className="text-sm font-bold">How community rewards work</h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Join the official Telegram destination first, then use Verify & claim. The backend
-              checks your Telegram membership before it credits FC. Opening a link alone never
-              grants a reward.
+              Join the official Telegram channel or group first, then return here and verify your membership to collect the reward.
             </p>
           </div>
         </div>
@@ -126,7 +124,7 @@ function Tasks() {
                   <RefreshCw
                     className={`size-3.5 ${claimingTask === task.id ? "animate-spin" : ""}`}
                   />
-                  {claimingTask === task.id ? "Checking membership…" : "Verify membership & claim"}
+                  {claimingTask === task.id ? "Checking…" : "Verify membership & claim"}
                 </button>
               )}
               {!eligibleForReward && (
@@ -149,10 +147,7 @@ function Tasks() {
         <div className="flex items-start gap-2">
           <Check className="mt-0.5 size-4 shrink-0 text-primary" />
           <p className="text-[10px] leading-relaxed text-muted-foreground">
-            Daily and weekly in-game task lists are withheld until the backend supplies their live
-            catalogue, progress and period keys. The app will not show invented objectives or
-            locally award FC.
-          </p>
+            More challenges will be added here soon.</p>
         </div>
       </section>
     </div>
