@@ -55,7 +55,7 @@ function Tasks() {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const stats = playerData.dailyStats[0] ?? {};
+  const stats: Row = playerData.dailyStats[0] ?? {};
   const totalTaps = pickNumber(playerData.profile, "total_taps") ?? state.taps;
   const currentDay = new Date().toISOString().slice(0, 10);
   const monday = periodKey("weekly");
