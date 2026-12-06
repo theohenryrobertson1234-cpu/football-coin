@@ -122,13 +122,13 @@ function Boosters() {
       await Promise.all([refreshPlayerData(), refreshWallet()]);
       if (status === "paid") {
         setCheckoutMessage(
-          "Telegram reports payment submitted. Your booster will appear after the server webhook verifies and fulfils the purchase.",
+          "Telegram has received your payment. Your booster will appear in your inventory once the payment is confirmed.",
         );
       } else if (status === "cancelled") {
         setCheckoutMessage("Checkout was cancelled. No booster was activated.");
       } else if (status === "external") {
         setCheckoutMessage(
-          "Invoice opened outside Telegram. Return to the Mini App after payment; the server will confirm fulfilment.",
+          "Telegram checkout has opened. Return here after completing your payment.",
         );
       } else {
         setCheckoutMessage(
