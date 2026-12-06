@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +11,6 @@ import {
   Sparkles,
   Trophy,
   Accessibility,
-  Volume2,
 } from "lucide-react";
 import { speakFootballCoin } from "@/game/voice";
 import { useGame } from "@/game/state";
@@ -57,7 +56,10 @@ function Onboarding() {
   const narration = current
     ? `${current.title} ${current.body}`
     : "Make it yours. Your arena is ready. Choose a comfortable motion style before kickoff.";
-  const hearStep = () => speakFootballCoin(narration);
+  useEffect(() => {
+    const timer = window.setTimeout(() => speakFootballCoin(narration), 250);
+    return () => window.clearTimeout(timer);
+  }, [narration]);
   const finish = () => {
     try {
       localStorage.setItem(
@@ -131,13 +133,6 @@ function Onboarding() {
           <p className="mx-auto mt-5 max-w-xs text-center text-sm leading-6 text-muted-foreground">
             {current.body}
           </p>
-          <button
-            type="button"
-            onClick={hearStep}
-            className="mx-auto mt-4 flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-4 text-xs font-bold text-primary"
-          >
-            <Volume2 className="size-4" /> Listen to this step
-          </button>
           {step === 0 && (
             <div className="gold-card mt-7 flex items-center gap-3 rounded-2xl p-4">
               <Gauge className="size-5 shrink-0 text-primary" />
@@ -180,13 +175,6 @@ function Onboarding() {
           <p className="mx-auto mt-4 max-w-xs text-center text-sm leading-6 text-muted-foreground">
             Your arena is ready. Choose a comfortable motion style before kickoff.
           </p>
-          <button
-            type="button"
-            onClick={hearStep}
-            className="mx-auto mt-4 flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-4 text-xs font-bold text-primary"
-          >
-            <Volume2 className="size-4" /> Listen to this step
-          </button>
           <div className="gold-card mt-8 space-y-1 rounded-2xl p-2">
             <div className="h-px bg-border" />
             <button
