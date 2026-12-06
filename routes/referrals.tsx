@@ -85,7 +85,7 @@ function Referrals() {
             : "No unpaid 10-player referral milestone is ready yet.",
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Referral milestone check failed.");
+      setError("We could not check your referral reward right now. Please try again.");
     } finally {
       setBusy(false);
     }
