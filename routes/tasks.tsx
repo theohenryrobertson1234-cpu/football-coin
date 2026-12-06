@@ -35,7 +35,7 @@ function CommunityIcon({ platform }: { platform: string }) {
 }
 
 function Tasks() {
-  const { claimTask, actionError } = useGame();
+  const { claimTask } = useGame();
   const [claimingTask, setClaimingTask] = useState<string | null>(null);
   const [taskNotice, setTaskNotice] = useState("");
   const verifyCommunityTask = async (taskId: string) => {
@@ -137,9 +137,9 @@ function Tasks() {
         })}
       </div>
 
-      {(taskNotice || actionError) && (
+      {taskNotice && (
         <section role="status" className="surface rounded-xl p-3 text-xs text-muted-foreground">
-          {taskNotice || actionError}
+          {taskNotice}
         </section>
       )}
 
