@@ -23,7 +23,7 @@ const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena a
 
 function Welcome() {
   const [returning, setReturning] = useState(false);
-  const { authenticated, authLoading, authError, retryAuth } = useGame();
+  const { authenticated, authLoading, retryAuth } = useGame();
 
   useEffect(() => {
     try {
