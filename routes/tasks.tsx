@@ -46,7 +46,7 @@ function Tasks() {
       setTaskNotice("Your reward has been added.");
     } catch (error) {
       setTaskNotice(
-        error instanceof Error ? error.message : "We couldn't verify this task yet. Please try again.",
+         "We could not verify this task yet. Please try again in a moment.",
       );
     } finally {
       setClaimingTask(null);
