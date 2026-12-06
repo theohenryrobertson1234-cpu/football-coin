@@ -46,7 +46,7 @@ function Referrals() {
     [playerData.referrals, playerId],
   );
   const unpaidQualified = qualified.filter((row) => !pick(row, "reward_paid_at"));
-  const nextProgress = unpaidQualified.length % 10;
+  const nextProgress = Math.min(10, unpaidQualified.length);
   const inviteLink = referralCode
     ? `https://t.me/FootballCoingamebot?startapp=ref_${encodeURIComponent(referralCode)}`
     : "";
