@@ -1,4 +1,5 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { ClipboardList, Home, Share2, UserRound, Zap } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { StadiumBackdrop } from "./StadiumBackdrop";
@@ -14,7 +15,26 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const welcomeCheckDone = useRef(false);
   const isIntro = pathname === "/welcome" || pathname === "/onboarding";
+
+  // Returning players see the welcome-back screen once on each fresh app load,
+  // regardless of which mini-app route Telegram restores.
+  useEffect(() => {
+    if (welcomeCheckDone.current) return;
+    welcomeCheckDone.current = true;
+    if (pathname === "/welcome" || pathname === "/onboarding") return;
+
+    try {
+      const saved = localStorage.getItem("fc-onboarding-v1");
+      if (saved && JSON.parse(saved)?.completed === true) {
+        void navigate({ to: "/welcome", replace: true });
+      }
+    } catch {
+      // Keep the player in the app if local storage is unavailable or malformed.
+    }
+  }, [navigate, pathname]);
 
   const handleUiSound = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target;
