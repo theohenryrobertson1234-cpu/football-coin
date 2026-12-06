@@ -1,12 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ClipboardList, Home, Share2, UserRound, Zap, Shield } from "lucide-react";
+import { ClipboardList, Home, Share2, UserRound, Zap } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { playGameSound } from "@/game/sound";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
   { to: "/boosters", label: "Boosters", icon: Zap },
-  { to: "/squad", label: "Squad", icon: Shield },
   { to: "/tasks", label: "Tasks", icon: ClipboardList },
   { to: "/referrals", label: "Referrals", icon: Share2 },
   { to: "/profile", label: "Profile", icon: UserRound },
@@ -49,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Primary"
           className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
         >
-          <ul className="gold-nav grid grid-cols-6 rounded-2xl px-1 py-1.5">
+          <ul className="gold-nav grid grid-cols-5 rounded-2xl px-1 py-1.5">
             {NAV.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <Link
