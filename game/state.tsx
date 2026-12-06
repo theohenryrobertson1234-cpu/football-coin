@@ -320,7 +320,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const snapshot = await getWalletSnapshot();
       applyWallet(snapshot);
       setAuthenticated(true);
-      await Promise.all([refreshPlayerData(), refreshMissions()]);
+      // Let the arena open as soon as auth succeeds; profile extras load in the background.
+      void refreshPlayerData();
+      void refreshMissions();
     } catch (error) {
       setAuthError(
         error instanceof Error ? error.message : "Unable to sign in to Football Coin.",
