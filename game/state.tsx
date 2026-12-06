@@ -416,11 +416,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!authenticated || authLoading) return false;
     const current = stateRef.current;
     if (current.energy < GAME_CONFIG.energy.costPerTap) return false;
+    const next = {
+      ...current,
+      energy: Math.max(0, current.energy - GAME_CONFIG.energy.costPerTap),
+    };
+    stateRef.current = next;
     queueRef.current += 1;
-    setState((value) => ({
-      ...value,
-      energy: Math.max(0, value.energy - GAME_CONFIG.energy.costPerTap),
-    }));
+    setState(next);
     setPendingTaps(queueRef.current + (batchRef.current?.taps ?? 0));
     setActionError(null);
     return true;
