@@ -41,6 +41,13 @@ function HomeCinematicBackdrop() {
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       <div className="home-cinematic-fallback absolute inset-0" />
+      <div className="home-cinematic-stands absolute inset-0" />
+      <div className="home-cinematic-training absolute inset-0">
+        <span className="training-cone training-cone-one" />
+        <span className="training-cone training-cone-two" />
+        <span className="training-hurdle" />
+      </div>
+      <div className="home-rolling-ball" aria-hidden="true">⚽</div>
       <div className="home-cinematic-shade absolute inset-0" />
     </div>
   );
@@ -100,8 +107,8 @@ function Home() {
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {authLoading
-                ? "Verifying your Telegram Mini App session and loading your secure wallet."
-                : (authError ?? "Open this game from its Telegram Mini App button to continue.")}
+                ? "Getting your arena ready…"
+                : "Please reopen Football Coin from the Telegram game button and try again."}
             </p>
           </section>
         )}
