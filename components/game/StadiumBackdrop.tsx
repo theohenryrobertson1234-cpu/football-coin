@@ -6,14 +6,8 @@ import { useGame } from "@/game/state";
 // Stadium: Anna Chip, "Nighttime Stadium with Illuminated Design" (17s).
 // Equipment: Ahmadreza fs, "Start Training" (16s; football and training gear).
 const BACKGROUND_CLIPS = [
-  {
-    id: "stadium",
-    src: "https://www.pexels.com/download/video/35147275/",
-  },
-  {
-    id: "equipment",
-    src: "https://www.pexels.com/download/video/19423148/",
-  },
+  { id: "stadium", src: "https://www.pexels.com/download/video/35147275/" },
+  { id: "equipment", src: "https://www.pexels.com/download/video/19423148/" },
 ] as const;
 
 type NetworkInformationLike = {
@@ -33,10 +27,11 @@ export function StadiumBackdrop() {
     (clip, index) => index === activeIndex && !failedClips.includes(clip.id),
   );
 
-  const advanceClip = (from: number) => {
+  const advanceClip = (from: number, failedId?: string) => {
     for (let offset = 1; offset <= BACKGROUND_CLIPS.length; offset += 1) {
       const nextIndex = (from + offset) % BACKGROUND_CLIPS.length;
-      if (!failedClips.includes(BACKGROUND_CLIPS[nextIndex]!.id)) {
+      const nextId = BACKGROUND_CLIPS[nextIndex]!.id;
+      if (nextId !== failedId && !failedClips.includes(nextId)) {
         setActiveIndex(nextIndex);
         return;
       }
@@ -49,9 +44,8 @@ export function StadiumBackdrop() {
     const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
 
     const update = () => {
-      // Keep the still image for reduced-motion and explicit data-saver users.
-      // Do not disable video merely because the connection reports 3G: that
-      // incorrectly hid the feature for many mobile players.
+      // Preserve the still image for reduced-motion and explicit data-saver users.
+      // A reported 3G connection alone must not silently disable the video feature.
       setCanPlay(
         !settings.reducedMotion &&
           !media.matches &&
@@ -81,7 +75,7 @@ export function StadiumBackdrop() {
         setFailedClips((current) =>
           current.includes(activeClip.id) ? current : [...current, activeClip.id],
         );
-        advanceClip(activeIndex);
+        advanceClip(activeIndex, activeClip.id);
       });
     } else {
       element.pause();
@@ -93,7 +87,7 @@ export function StadiumBackdrop() {
     setFailedClips((current) =>
       current.includes(activeClip.id) ? current : [...current, activeClip.id],
     );
-    advanceClip(activeIndex);
+    advanceClip(activeIndex, activeClip.id);
   };
 
   const handleVideoEnded = () => advanceClip(activeIndex);
