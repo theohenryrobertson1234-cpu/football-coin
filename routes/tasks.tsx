@@ -1,155 +1,217 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import {
-  AtSign,
-  Check,
-  ExternalLink,
-  MessageCircle,
-  Radio,
-  RefreshCw,
-  ShieldCheck,
-  Youtube,
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Check, Clock3, RefreshCw, ShieldCheck, Trophy } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
-import { SOCIAL_TASKS } from "@/game/config";
+import { pickNumber, selectRows, type Row } from "@/game/backend";
 import { useGame } from "@/game/state";
 
 export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
       { title: "Tasks — Football Coin" },
-      {
-        name: "description",
-        content: "Verify official community tasks and claim eligible FC rewards.",
-      },
+      { name: "description", content: "Complete daily, weekly and community tasks to earn FC." },
     ],
   }),
   component: Tasks,
 });
 
-function CommunityIcon({ platform }: { platform: string }) {
-  if (platform === "YouTube") return <Youtube className="size-5 text-primary" />;
-  if (platform === "X") return <AtSign className="size-5 text-primary" />;
-  if (platform === "WhatsApp") return <MessageCircle className="size-5 text-primary" />;
-  return <Radio className="size-5 text-primary" />;
-}
+const periodKey = (cadence: string) => {
+  const now = new Date();
+  if (cadence === "daily") return now.toISOString().slice(0, 10);
+  if (cadence === "weekly") {
+    const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    return monday.toISOString().slice(0, 10);
+  }
+  return "lifetime";
+};
 
 function Tasks() {
-  const { claimTask } = useGame();
-  const [claimingTask, setClaimingTask] = useState<string | null>(null);
-  const [taskNotice, setTaskNotice] = useState("");
-  const verifyCommunityTask = async (taskId: string) => {
-    setClaimingTask(taskId);
-    setTaskNotice("");
+  const { claimTask, state, playerData } = useGame();
+  const [tasks, setTasks] = useState<Row[]>([]);
+  const [claims, setClaims] = useState<Row[]>([]);
+  const [proof, setProof] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
     try {
-      await claimTask(taskId);
-      setTaskNotice("Your reward has been added.");
-    } catch (error) {
-      setTaskNotice(
-         "We could not verify this task yet. Please try again in a moment.",
-      );
+      const [taskRows, claimRows] = await Promise.all([
+        selectRows<Row>("tasks", { active: "eq.true", order: "cadence.asc" }),
+        selectRows<Row>("task_claims", { order: "created_at.desc", limit: "100" }),
+      ]);
+      setTasks(taskRows.filter((task) => Number(task.reward_coins) > 0));
+      setClaims(claimRows);
+      setError("");
+    } catch {
+      setError("Tasks could not load. Please reopen the game and try again.");
     } finally {
-      setClaimingTask(null);
+      setLoading(false);
     }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const stats = playerData.dailyStats[0] ?? {};
+  const totalTaps = pickNumber(playerData.profile, "total_taps") ?? state.taps;
+  const currentDay = new Date().toISOString().slice(0, 10);
+  const monday = periodKey("weekly");
+  const dailyTaps = String(stats.daily_key ?? "") === currentDay ? pickNumber(stats, "daily_taps") ?? 0 : 0;
+  const weeklyTaps = String(stats.weekly_key ?? "") === monday ? pickNumber(stats, "weekly_taps") ?? 0 : 0;
+  const missionClaims = playerData.activity.filter((event) => String(event.event_type) === "mission_claim").length;
+
+  const progressFor = (task: Row) => {
+    const type = String(task.progress_type ?? "");
+    if (type === "career_taps") return totalTaps;
+    if (type === "daily_taps") return dailyTaps;
+    if (type === "weekly_taps") return weeklyTaps;
+    if (type === "mission_claims") return missionClaims;
+    return 0;
+  };
+
+  const groups = useMemo(() => [
+    { key: "daily", title: "Daily challenges", subtitle: "Reset every day" },
+    { key: "weekly", title: "Weekly challenges", subtitle: "A fresh challenge every week" },
+    { key: "once", title: "Community & career", subtitle: "Complete once per account" },
+  ], []);
+
+  const submit = async (task: Row) => {
+    const id = String(task.id);
+    const taskKey = String(task.task_key);
+    const manual = String(task.task_type) === "manual_review";
+    const submittedProof = (proof[id] ?? "").trim();
+    if (manual && submittedProof.length < 3) {
+      setError("Enter the public username for the account you used to follow us.");
+      return;
+    }
+    setBusy(id); setNotice(""); setError("");
+    try {
+      const result = await claimTask(taskKey, manual ? submittedProof : undefined);
+      if (result?.status === "pending") {
+        setNotice("Your follow task has been submitted for manual review. The reward will be added after approval.");
+      } else {
+        setNotice(`Task completed — ${Number(result?.awardedFc ?? task.reward_coins).toLocaleString("en-NG")} FC awarded.`);
+      }
+      await refresh();
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : "";
+      setError(message.includes("task_not_completed")
+        ? "Complete the required gameplay progress before claiming this task."
+        : message.includes("already_claimed")
+          ? "You have already claimed this task for the current period."
+          : "We could not submit this task. Please check your progress and try again.");
+      await refresh();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const renderTask = (task: Row) => {
+    const taskId = String(task.id);
+    const cadence = String(task.cadence ?? "once");
+    const key = periodKey(cadence);
+    const claim = claims.find((row) => String(row.task_id) === taskId && String(row.period_key) === key);
+    const status = String(claim?.status ?? "");
+    const manual = String(task.task_type) === "manual_review";
+    const progress = progressFor(task);
+    const target = Math.max(1, Number(task.target_count) || 1);
+    const complete = progress >= target;
+    const claimed = status === "verified";
+    const pending = status === "pending";
+    const rejected = status === "rejected";
+    const reward = Number(task.reward_coins) || 0;
+    return (
+      <article key={taskId} className="gold-card space-y-3 rounded-2xl p-4">
+        <div className="flex items-start gap-3">
+          <div className="gold-icon flex size-10 shrink-0 items-center justify-center rounded-xl">
+            {claimed ? <Check className="size-5 text-primary" /> : manual ? <ShieldCheck className="size-5 text-primary" /> : <Trophy className="size-5 text-primary" />}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-bold">{String(task.title)}</h3>
+              <span className="rounded-full border border-primary/25 px-2 py-0.5 text-[9px] font-bold uppercase text-primary">{manual ? "Community" : cadence}</span>
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{String(task.description ?? "")}</p>
+            <p className="mt-2 font-display text-lg font-bold text-gold">+{reward} FC</p>
+          </div>
+        </div>
+        {manual ? (
+          <>
+            <label className="block text-[10px] font-semibold text-muted-foreground" htmlFor={`proof-${taskId}`}>
+              Your public {String(task.task_key).includes("youtube") ? "YouTube" : "TikTok"} username
+            </label>
+            <input
+              id={`proof-${taskId}`}
+              value={proof[taskId] ?? ""}
+              onChange={(event) => setProof((current) => ({ ...current, [taskId]: event.target.value }))}
+              placeholder={String(task.task_key).includes("youtube") ? "@yourYouTubeHandle" : "@yourTikTokUsername"}
+              disabled={pending || claimed}
+              className="surface min-h-11 w-full rounded-lg px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </>
+        ) : (
+          <div>
+            <div className="mb-1 flex justify-between text-[10px] text-muted-foreground">
+              <span>Progress</span><span>{Math.min(progress, target)} / {target}</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-secondary">
+              <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.min(100, progress / target * 100)}%` }} />
+            </div>
+          </div>
+        )}
+        {claimed ? (
+          <p className="flex items-center gap-2 text-xs font-semibold text-primary"><Check className="size-4" /> Reward claimed</p>
+        ) : pending ? (
+          <p className="flex items-center gap-2 text-xs text-amber-300"><Clock3 className="size-4" /> Submitted · awaiting review</p>
+        ) : rejected ? (
+          <p className="text-xs text-muted-foreground">This submission was not approved. Contact support if you think this is a mistake.</p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void submit(task)}
+            disabled={busy === taskId || (!manual && !complete)}
+            className="gold-button flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold uppercase tracking-wider disabled:opacity-45"
+          >
+            <RefreshCw className={`size-4 ${busy === taskId ? "animate-spin" : ""}`} />
+            {busy === taskId ? "Checking…" : manual ? "Submit for review" : complete ? "Claim reward" : "Complete challenge"}
+          </button>
+        )}
+      </article>
+    );
   };
 
   return (
     <div className="gold-world space-y-4">
-      <PageTitle
-        title="Task centre"
-        subtitle="Complete community challenges and collect FC."
-      />
-
+      <PageTitle title="Task centre" subtitle="Complete challenges and earn FC rewards." />
       <section className="gold-card rounded-2xl p-4">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
           <div>
-            <h2 className="text-sm font-bold">How community rewards work</h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Join the official Telegram channel or group first, then return here and verify your membership to collect the reward.
-            </p>
+            <h2 className="text-sm font-bold">Fair rewards, verified completions</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Gameplay tasks are checked against your server progress. YouTube and TikTok follow submissions are reviewed before FC is credited.</p>
           </div>
         </div>
       </section>
-
-      <div className="space-y-3">
-        {SOCIAL_TASKS.map((task) => {
-          const reward =
-            task.id === "community-telegram-channel"
-              ? 50
-              : task.id === "community-telegram-group"
-                ? 100
-                : 0;
-          const eligibleForReward = reward > 0;
+      {notice && <p role="status" className="surface rounded-xl p-3 text-xs text-primary">{notice}</p>}
+      {error && <p role="alert" className="surface rounded-xl p-3 text-xs text-destructive">{error}</p>}
+      {loading ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">Loading your challenges…</div> : (
+        groups.map((group) => {
+          const items = tasks.filter((task) => String(task.cadence ?? "once") === group.key);
+          if (!items.length) return null;
           return (
-            <section key={task.id} className="gold-card rounded-2xl p-4">
-              <div className="flex items-start gap-3">
-                <div className="gold-icon flex size-11 shrink-0 items-center justify-center rounded-xl">
-                  <CommunityIcon platform={task.platform} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-bold">{task.title}</p>
-                    <span className="rounded-full border border-primary/25 px-2 py-0.5 text-[9px] font-bold uppercase text-primary">
-                      {task.platform}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                    {task.description}
-                  </p>
-                  {eligibleForReward ? (
-                    <p className="mt-2 font-display text-lg font-bold text-gold">+{reward} FC</p>
-                  ) : (
-                    <p className="mt-2 text-[10px] text-muted-foreground">
-                      Community link only · no FC reward is attached to this action.
-                    </p>
-                  )}
-                </div>
-              </div>
-              <a
-                href={task.url}
-                target="_blank"
-                rel="noreferrer"
-                className="gold-button mt-3 flex min-h-10 items-center justify-center gap-2 rounded-lg text-xs font-bold"
-              >
-                {task.actionLabel} <ExternalLink className="size-3.5" />
-              </a>
-              {eligibleForReward && (
-                <button
-                  type="button"
-                  disabled={claimingTask === task.id}
-                  onClick={() => void verifyCommunityTask(task.id)}
-                  className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-primary/40 px-3 text-xs font-bold text-primary disabled:opacity-50"
-                >
-                  <RefreshCw
-                    className={`size-3.5 ${claimingTask === task.id ? "animate-spin" : ""}`}
-                  />
-                  {claimingTask === task.id ? "Checking…" : "Verify membership & claim"}
-                </button>
-              )}
-              {!eligibleForReward && (
-                <p className="surface mt-2 rounded-lg p-2 text-[10px] leading-relaxed text-muted-foreground">
-                  {task.verification}
-                </p>
-              )}
+            <section key={group.key} className="space-y-3">
+              <div><h2 className="font-display text-lg font-bold">{group.title}</h2><p className="text-[10px] text-muted-foreground">{group.subtitle}</p></div>
+              {items.map(renderTask)}
             </section>
           );
-        })}
-      </div>
-
-      {taskNotice && (
-        <section role="status" className="surface rounded-xl p-3 text-xs text-muted-foreground">
-          {taskNotice}
-        </section>
+        })
       )}
-
-      <section className="surface rounded-2xl p-4">
-        <div className="flex items-start gap-2">
-          <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-          <p className="text-[10px] leading-relaxed text-muted-foreground">
-            More challenges will be added here soon.</p>
-        </div>
-      </section>
+      <button type="button" onClick={() => void refresh()} disabled={loading} className="surface flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold text-muted-foreground">
+        <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh tasks
+      </button>
     </div>
   );
 }
