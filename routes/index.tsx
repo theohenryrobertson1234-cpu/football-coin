@@ -1,5 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
@@ -21,6 +21,16 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  beforeLoad: () => {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = localStorage.getItem("fc-onboarding-v1");
+      if (!saved || !JSON.parse(saved)?.completed) throw redirect({ to: "/welcome" });
+    } catch (error) {
+      if (error && typeof error === "object" && "isRedirect" in error) throw error;
+      throw redirect({ to: "/welcome" });
+    }
+  },
   component: Home,
 });
 
@@ -45,23 +55,11 @@ function Home() {
     authError,
     actionError,
     pendingTaps,
-    heartbeat,
     playerData,
     claimAutoMining,
   } = useGame();
   const [miningBusy, setMiningBusy] = useState(false);
   const [miningMessage, setMiningMessage] = useState("");
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      const onboarding = localStorage.getItem("fc-onboarding-v1");
-      if (!onboarding || !JSON.parse(onboarding).completed)
-        void navigate({ to: "/welcome", replace: true });
-    } catch {
-      void navigate({ to: "/welcome", replace: true });
-    }
-  }, [ready, navigate]);
   const lvl = {
     level: state.progressionLevel,
     rank: state.progressionRank,
@@ -114,13 +112,6 @@ function Home() {
           </section>
         )}
 
-        {authenticated && heartbeat && (
-          <p className="text-center text-[10px] text-muted-foreground">
-            Daily play time remaining: {Math.floor(heartbeat.remainingSeconds / 3600)}h{" "}
-            {Math.floor((heartbeat.remainingSeconds % 3600) / 60)}m
-          </p>
-        )}
-
         <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">
             Club Assets · FC Balance
@@ -159,10 +150,10 @@ function Home() {
           <Meter value={state.energy / max} label="Energy" />
           <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
             {empty
-              ? "Energy depleted. The server controls recovery and booster effects."
+              ? "Energy is empty. It will recharge automatically—come back soon."
               : state.energy >= max
                 ? "Energy reserve full"
-                : "Energy recovery is managed by the Football Coin server."}
+                : `Energy restores automatically · 1 point every ${state.energyRegenSeconds} seconds`}
           </p>
         </section>
 
