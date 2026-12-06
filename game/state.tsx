@@ -15,7 +15,6 @@ import {
   claimTaskOnServer,
   getWalletSnapshot,
   getMyMissions,
-  recordMatchDiscovery,
   claimMissionOnServer,
   newIdempotencyKey,
   pick,
@@ -91,7 +90,6 @@ type Ctx = {
   awardXp: (amount: number) => void;
   equipBallSkin: (skinId: string) => void;
   setSettings: (s: Partial<Settings>) => void;
-  markVisitedMatches: () => Promise<void>;
   claimMission: (missionId: string) => Promise<void>;
   claimTask: (taskId: string) => Promise<void>;
   resetDemo: () => void;
@@ -452,11 +450,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return result as Row;
   }, [refreshWallet]);
 
-  const markVisitedMatches = useCallback(async () => {
-    await recordMatchDiscovery(newIdempotencyKey("match"));
-    await Promise.all([refreshWallet(), refreshMissions()]);
-  }, [refreshMissions, refreshWallet]);
-
   const claimMission = useCallback(async (missionId: string) => {
     await claimMissionOnServer(missionId);
     await Promise.all([refreshWallet(), refreshMissions()]);
@@ -490,7 +483,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
           : current,
       ),
     setSettings: (patch) => setS((current) => ({ ...current, ...patch })),
-    markVisitedMatches,
     claimMission,
     claimTask,
     resetDemo: () => {
