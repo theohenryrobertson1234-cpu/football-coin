@@ -14,19 +14,20 @@ import {
   claimAutoMining as claimAutoMiningRequest,
   claimTaskOnServer,
   getWalletSnapshot,
+  getMyMissions,
+  claimMissionOnServer,
   newIdempotencyKey,
   pick,
   pickNumber,
-  recordPlayHeartbeat,
   selectRows,
   syncTaps,
-  type HeartbeatReceipt,
   type Row,
   type WalletSnapshot,
 } from "./backend";
 
 export type Balances = { fc: number; xp: number; ep: number };
 export type Settings = { sound: boolean; reducedMotion: boolean };
+export type Mission = { missionId: string; title: string; description?: string; progress: number; target: number; rewardEp: number; rewardXp: number; claimed: boolean };
 export type ActivityEntry = {
   id: string;
   title: string;
@@ -60,7 +61,6 @@ type PlayerData = {
   activeBoosters: Row[];
   activity: Row[];
   dailyStats: Row[];
-  dailyPlay: Row[];
   purchases: Row[];
   boosterCatalog: Row[];
   boosterBenefits: Row[];
@@ -79,7 +79,8 @@ type Ctx = {
   retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
-  heartbeat: HeartbeatReceipt | null;
+  missions: Mission[];
+  refreshMissions: () => Promise<void>;
   pendingTaps: number;
   actionError: string | null;
   tap: () => boolean;
@@ -89,8 +90,7 @@ type Ctx = {
   awardXp: (amount: number) => void;
   equipBallSkin: (skinId: string) => void;
   setSettings: (s: Partial<Settings>) => void;
-  markVisitedMatches: () => void;
-  claimMission: (missionId: string) => void;
+  claimMission: (missionId: string) => Promise<void>;
   claimTask: (taskId: string) => Promise<void>;
   resetDemo: () => void;
 };
@@ -102,7 +102,6 @@ const emptyPlayerData: PlayerData = {
   activeBoosters: [],
   activity: [],
   dailyStats: [],
-  dailyPlay: [],
   purchases: [],
   boosterCatalog: [],
   boosterBenefits: [],
@@ -191,7 +190,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Row | null>(null);
   const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
-  const [heartbeat, setHeartbeat] = useState<HeartbeatReceipt | null>(null);
+  const [missions, setMissions] = useState<Mission[]>([]);
   const [pendingTaps, setPendingTaps] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
   const stateRef = useRef(state);
@@ -209,6 +208,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     applyWallet(snapshot);
   }, [applyWallet]);
 
+  const refreshMissions = useCallback(async () => {
+    try {
+      const result = await getMyMissions();
+      setMissions(Array.isArray(result) ? result : []);
+    } catch {
+      setMissions([]);
+    }
+  }, []);
+
   const refreshPlayerData = useCallback(async () => {
     const names = [
       "profiles",
@@ -216,7 +224,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       "user_boosters",
       "player_activity_events",
       "player_game_stats",
-      "player_daily_play_time",
       "purchases",
       "booster_catalog",
       "booster_benefits",
@@ -253,9 +260,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
           break;
         case "player_game_stats":
           next.dailyStats = rows;
-          break;
-        case "player_daily_play_time":
-          next.dailyPlay = rows;
           break;
         case "purchases":
           next.purchases = rows;
@@ -310,21 +314,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
     try {
       const auth = await authenticateTelegram();
       if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
-      if (auth.wallet) applyWallet(auth.wallet);
-      const snapshot = await getWalletSnapshot();
-      applyWallet(snapshot);
+      if (auth.wallet) {
+        applyWallet(auth.wallet);
+      } else {
+        const snapshot = await getWalletSnapshot();
+        applyWallet(snapshot);
+      }
       setAuthenticated(true);
-      await refreshPlayerData();
+      // Let the arena open as soon as auth succeeds; profile extras load in the background.
+      void refreshPlayerData();
+      void refreshMissions();
     } catch (error) {
       setAuthError(
-        error instanceof Error ? error.message : "Unable to sign in to Football Coin.",
+        "We could not sign you in. Please reopen Football Coin from Telegram and try again.",
       );
       setAuthenticated(false);
     } finally {
       setAuthLoading(false);
       setReady(true);
     }
-  }, [applyWallet, refreshPlayerData]);
+  }, [applyWallet, refreshPlayerData, refreshMissions]);
 
   useEffect(() => {
     try {
@@ -366,15 +375,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const receipt = await syncTaps(batch.taps, batch.key);
       batchRef.current = null;
       applyWallet(receipt.wallet);
+      void refreshMissions();
       setActionError(null);
       setPendingTaps(queueRef.current);
     } catch (error) {
       // Keep the same batch and idempotency key: a retry cannot double-credit.
-      setActionError(error instanceof Error ? error.message : "Tap sync failed. Retrying shortly.");
+      setActionError("Your taps are being retried. Please keep the game open.");
     } finally {
       flushingRef.current = false;
     }
-  }, [authenticated, applyWallet]);
+  }, [authenticated, applyWallet, refreshMissions]);
 
   useEffect(() => {
     if (!authenticated) return;
@@ -386,37 +396,34 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!authenticated) return;
-    let active = true;
-    const sendHeartbeat = async () => {
-      if (!active || document.visibilityState !== "visible") return;
-      try {
-        const result = await recordPlayHeartbeat();
-        if (active) setHeartbeat(result);
-      } catch (error) {
-        if (active)
-          setActionError(error instanceof Error ? error.message : "Play-time sync failed.");
-      }
-    };
-    void sendHeartbeat();
     const timer = window.setInterval(() => {
-      void sendHeartbeat();
-    }, 30_000);
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") void sendHeartbeat();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+      setState((current) => {
+        if (current.energy >= current.energyMax) return current;
+        const intervalMs = Math.max(1000, current.energyRegenSeconds * 1000);
+        const elapsed = Date.now() - current.lastRegenTs;
+        const gained = Math.floor(elapsed / intervalMs);
+        if (gained < 1) return current;
+        return {
+          ...current,
+          energy: Math.min(current.energyMax, current.energy + gained),
+          lastRegenTs: current.lastRegenTs + gained * intervalMs,
+        };
+      });
+    }, 500);
+    return () => window.clearInterval(timer);
   }, [authenticated]);
 
   const tap = useCallback(() => {
     if (!authenticated || authLoading) return false;
-    const energy = stateRef.current.energy;
-    if (queueRef.current + (batchRef.current?.taps ?? 0) >= energy) return false;
+    const current = stateRef.current;
+    if (current.energy < GAME_CONFIG.energy.costPerTap) return false;
+    const next = {
+      ...current,
+      energy: Math.max(0, current.energy - GAME_CONFIG.energy.costPerTap),
+    };
+    stateRef.current = next;
     queueRef.current += 1;
+    setState(next);
     setPendingTaps(queueRef.current + (batchRef.current?.taps ?? 0));
     setActionError(null);
     return true;
@@ -429,7 +436,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         await claimTaskOnServer(taskId);
         await Promise.all([refreshWallet(), refreshPlayerData()]);
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Task claim failed.";
+        const message = "We could not complete that task. Please try again.";
         setActionError(message);
         throw error;
       }
@@ -443,6 +450,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return result as Row;
   }, [refreshWallet]);
 
+  const claimMission = useCallback(async (missionId: string) => {
+    await claimMissionOnServer(missionId);
+    await Promise.all([refreshWallet(), refreshMissions()]);
+  }, [refreshMissions, refreshWallet]);
+
   const value: Ctx = {
     state,
     settings,
@@ -453,7 +465,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     retryAuth,
     profile,
     playerData,
-    heartbeat,
+    missions,
+    refreshMissions,
     pendingTaps,
     actionError,
     tap,
@@ -470,12 +483,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
           : current,
       ),
     setSettings: (patch) => setS((current) => ({ ...current, ...patch })),
-    markVisitedMatches: () => {
-      /* discovery progress is server-authoritative. */
-    },
-    claimMission: () => {
-      /* EP mission claims are not part of the confirmed backend contract. */
-    },
+    claimMission,
     claimTask,
     resetDemo: () => {
       /* Never reset a real server wallet from the client. */

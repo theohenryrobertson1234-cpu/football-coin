@@ -53,14 +53,6 @@ export type TapReceipt = {
   serverTime: string;
 };
 
-export type HeartbeatReceipt = {
-  dayKey: string;
-  activeSeconds: number;
-  remainingSeconds: number;
-  dailyLimitSeconds: number;
-  serverTime: string;
-};
-
 export type BoosterCheckout = {
   checkoutId?: string;
   status: "pending";
@@ -406,9 +398,20 @@ export async function syncTaps(taps: number, idempotencyKey: string) {
   return invokeFunction<TapReceipt>("sync-taps", { taps, idempotencyKey });
 }
 
-export const recordPlayHeartbeat = () => rpc<HeartbeatReceipt>("record_play_heartbeat");
 
 export const claimAutoMining = () => invokeFunction<Row>("claim-auto-mining", {});
+
+export const getMyMissions = () => rpc<Array<{
+  missionId: string; title: string; description?: string; progress: number;
+  target: number; rewardEp: number; rewardXp: number; claimed: boolean;
+}>>("get_my_missions");
+
+export const claimMissionOnServer = (missionId: string) =>
+  rpc<Row>("claim_mission", {
+    p_mission_id: missionId,
+    p_idempotency_key: newIdempotencyKey("mission"),
+  });
+
 
 export async function claimTaskOnServer(taskId: string, periodKey?: string) {
   return invokeFunction<Row>("claim-task", {

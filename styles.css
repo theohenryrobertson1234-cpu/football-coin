@@ -514,3 +514,66 @@ body::after {
   .home-cinematic-fallback::before,
   .home-cinematic-fallback::after { transform: none; }
 }
+
+
+/* Football Coin home arena: visible stadium, training kit and rolling match ball. */
+.home-cinematic-stands {
+  position: absolute;
+  inset: 0 0 38%;
+  opacity: .78;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(255,239,190,.85) 0 1.2%, rgba(255,239,190,.18) 2.8%, transparent 8%),
+    radial-gradient(ellipse at 88% 15%, rgba(255,239,190,.85) 0 1.2%, rgba(255,239,190,.18) 2.8%, transparent 8%),
+    repeating-linear-gradient(180deg, transparent 0 13px, rgba(218,190,133,.11) 14px 16px, transparent 17px 23px),
+    linear-gradient(180deg, rgba(23,34,48,.7), rgba(12,25,25,.12));
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.8) 70%, transparent 100%);
+}
+.home-cinematic-training {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .72;
+}
+.training-cone {
+  position: absolute;
+  bottom: 12%;
+  width: 0;
+  height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 32px solid rgba(225,153,61,.68);
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.45));
+}
+.training-cone-one { left: 7%; transform: rotate(-8deg); }
+.training-cone-two { right: 9%; transform: rotate(9deg); }
+.training-hurdle {
+  position: absolute;
+  right: 20%;
+  bottom: 10%;
+  width: 52px;
+  height: 23px;
+  border: 3px solid rgba(214,192,145,.48);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  transform: perspective(120px) rotateX(-12deg);
+}
+.home-rolling-ball {
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  bottom: 22%;
+  font-size: 34px;
+  line-height: 1;
+  opacity: .7;
+  filter: drop-shadow(0 8px 8px rgba(0,0,0,.55));
+  animation: home-ball-roll 11s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes home-ball-roll {
+  from { transform: translate3d(0,0,0) rotate(0deg); }
+  to { transform: translate3d(190px,-8px,0) rotate(260deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-rolling-ball { animation: none; }
+}

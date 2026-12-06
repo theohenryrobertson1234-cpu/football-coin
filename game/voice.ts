@@ -3,7 +3,7 @@ const chooseVoice = (voices: SpeechSynthesisVoice[]) =>
   voices.find((voice) => voice.lang.toLowerCase().startsWith("en")) ??
   null;
 
-/** Speak only after a real user gesture so mobile browsers allow playback. */
+/** Attempt welcome narration automatically when an intro screen opens. */
 export function speakFootballCoin(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
   try {

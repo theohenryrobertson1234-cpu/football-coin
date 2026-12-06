@@ -120,10 +120,10 @@ function ActivityHistory() {
       )}
 
       <section className="surface rounded-2xl p-4">
-        <p className="text-xs font-bold">Server activity feed</p>
+        <p className="text-xs font-bold">Recent activity</p>
         <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
           This list is read from the player activity table under Row Level Security. The
-          authoritative wallet and reward ledger remain on the backend.
+          Your recent game activity and rewards.
         </p>
       </section>
       <Link to="/profile" className="block text-center text-xs font-semibold text-primary">

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins } from "lucide-react";
 import { Football } from "@/components/game/Football";
@@ -21,6 +21,16 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  beforeLoad: () => {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = localStorage.getItem("fc-onboarding-v1");
+      if (!saved || !JSON.parse(saved)?.completed) throw redirect({ to: "/welcome" });
+    } catch (error) {
+      if (error && typeof error === "object" && "isRedirect" in error) throw error;
+      throw redirect({ to: "/welcome" });
+    }
+  },
   component: Home,
 });
 
@@ -31,37 +41,59 @@ function HomeCinematicBackdrop() {
       className="home-cinematic-backdrop pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       <div className="home-cinematic-fallback absolute inset-0" />
+      <div className="home-cinematic-stands absolute inset-0" />
+      <div className="home-cinematic-training absolute inset-0">
+        <span className="training-cone training-cone-one" />
+        <span className="training-cone training-cone-two" />
+        <span className="training-hurdle" />
+      </div>
+      <div className="home-rolling-ball" aria-hidden="true">⚽</div>
       <div className="home-cinematic-shade absolute inset-0" />
     </div>
   );
 }
 
 function Home() {
+  const navigate = useNavigate();
+  const [onboardingReady, setOnboardingReady] = useState(false);
+
+  // SSR-safe gate: never render the actual home screen until onboarding has been checked.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("fc-onboarding-v1");
+      if (!saved || !JSON.parse(saved)?.completed) {
+        void navigate({ to: "/welcome", replace: true });
+        return;
+      }
+      setOnboardingReady(true);
+    } catch {
+      void navigate({ to: "/welcome", replace: true });
+    }
+  }, [navigate]);
+
+  if (!onboardingReady) {
+    return (
+      <div className="flex min-h-[70dvh] items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto mb-3 size-8 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+          <p className="text-xs font-semibold text-muted-foreground">Preparing your arena…</p>
+        </div>
+      </div>
+    );
+  }
+
   const {
     state,
     ready,
     authenticated,
     authLoading,
-    authError,
     actionError,
     pendingTaps,
-    heartbeat,
     playerData,
     claimAutoMining,
   } = useGame();
   const [miningBusy, setMiningBusy] = useState(false);
   const [miningMessage, setMiningMessage] = useState("");
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      const onboarding = localStorage.getItem("fc-onboarding-v1");
-      if (!onboarding || !JSON.parse(onboarding).completed)
-        void navigate({ to: "/welcome", replace: true });
-    } catch {
-      void navigate({ to: "/welcome", replace: true });
-    }
-  }, [ready, navigate]);
   const lvl = {
     level: state.progressionLevel,
     rank: state.progressionRank,
@@ -98,27 +130,20 @@ function Home() {
         {!authenticated && (
           <section role="status" className="gold-card rounded-2xl border border-amber-400/30 p-4">
             <p className="text-xs font-bold text-primary">
-              {authLoading ? "Connecting to Football Coin…" : "Telegram sign-in required"}
+              {authLoading ? "Getting your arena ready…" : "Telegram sign-in required"}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {authLoading
-                ? "Verifying your Telegram Mini App session and loading your secure wallet."
-                : (authError ?? "Open this game from its Telegram Mini App button to continue.")}
+                ? "Getting your arena ready…"
+                : "Please reopen Football Coin from the Telegram game button and try again."}
             </p>
           </section>
         )}
 
         {authenticated && (actionError || pendingTaps > 0) && (
           <section role="status" className="surface rounded-xl p-3 text-xs text-muted-foreground">
-            {actionError ?? `Syncing ${pendingTaps} tap(s) with the game server…`}
+            {actionError ? "We could not complete that action. Please try again." : `Saving ${pendingTaps} tap(s)…`}
           </section>
-        )}
-
-        {authenticated && heartbeat && (
-          <p className="text-center text-[10px] text-muted-foreground">
-            Daily play time remaining: {Math.floor(heartbeat.remainingSeconds / 3600)}h{" "}
-            {Math.floor((heartbeat.remainingSeconds % 3600) / 60)}m
-          </p>
         )}
 
         <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
@@ -159,10 +184,10 @@ function Home() {
           <Meter value={state.energy / max} label="Energy" />
           <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
             {empty
-              ? "Energy depleted. The server controls recovery and booster effects."
+              ? "Energy is empty. It will recharge automatically—come back soon."
               : state.energy >= max
                 ? "Energy reserve full"
-                : "Energy recovery is managed by the Football Coin server."}
+                : `Energy restores automatically · 1 point every ${state.energyRegenSeconds} seconds`}
           </p>
         </section>
 
@@ -175,7 +200,7 @@ function Home() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">Auto-mining rewards</p>
                 <p className="text-[10px] text-muted-foreground">
-                  Collect rewards calculated by the server.
+                  Collect your accumulated rewards.
                 </p>
               </div>
               <button
@@ -194,7 +219,7 @@ function Home() {
                     );
                   } catch (error) {
                     setMiningMessage(
-                      error instanceof Error ? error.message : "Auto-mining collection failed.",
+                      "We could not collect your rewards right now. Please try again.",
                     );
                   } finally {
                     setMiningBusy(false);
@@ -242,7 +267,7 @@ function Home() {
             <p className="mt-2 text-[10px] text-muted-foreground">
               {lvl.nextXp === null
                 ? "You have reached the current progression ceiling."
-                : `${fmt(lvl.nextXp)} XP remaining to the next level, according to the server.`}
+                : `${fmt(lvl.nextXp)} XP remaining to the next level, `}
             </p>
           </section>
           <section
@@ -268,7 +293,7 @@ function Home() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold">Task centre</p>
             <p className="text-[10px] text-muted-foreground">
-              View community verification and available server tasks
+              Explore community tasks and challenges
             </p>
           </div>
           <ChevronRight className="size-4 text-muted-foreground" />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Crown, Shield, Sparkles, Trophy, Volume2, Zap } from "lucide-react";
+import { ArrowRight, Crown, Shield, Sparkles, Trophy, Zap } from "lucide-react";
 import { speakFootballCoin } from "@/game/voice";
 import { useGame } from "@/game/state";
 
@@ -23,7 +23,7 @@ const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena a
 
 function Welcome() {
   const [returning, setReturning] = useState(false);
-  const { authenticated, authLoading, authError, retryAuth } = useGame();
+  const { authenticated, authLoading, retryAuth } = useGame();
 
   useEffect(() => {
     try {
@@ -36,9 +36,10 @@ function Welcome() {
 
   const greeting = returning ? RETURN_GREETING : FIRST_GREETING;
 
-  const speakGreeting = () => {
-    speakFootballCoin(greeting);
-  };
+  useEffect(() => {
+    const timer = window.setTimeout(() => speakFootballCoin(greeting), 350);
+    return () => window.clearTimeout(timer);
+  }, [greeting]);
 
   return (
     <div className="welcome-stage relative flex min-h-[calc(100dvh-2rem)] flex-col justify-between overflow-hidden py-5">
@@ -111,26 +112,17 @@ function Welcome() {
             </p>
             <p className="mt-1 leading-relaxed text-muted-foreground">
               {authLoading
-                ? "Your wallet and player progress are being loaded from the Football Coin server."
-                : (authError ??
-                  "Open Football Coin from the official Telegram Mini App button. Browser-only access cannot create a player session.")}
+                ? "Getting your player profile ready…"
+                : "Please reopen Football Coin from the Telegram game button and try again."}
             </p>
           </div>
         )}
       </main>
 
       <footer className="space-y-3">
-        <button
-          type="button"
-          onClick={speakGreeting}
-          className="mx-auto flex min-h-10 items-center justify-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-4 text-xs font-bold text-primary"
-        >
-          <Volume2 className="size-4" /> Hear welcome voice
-        </button>
         {authenticated ? (
           <Link
             to={returning ? "/" : "/onboarding"}
-            onClick={speakGreeting}
             className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em]"
           >
             {returning ? "Return to your arena" : "Enter the arena"}{" "}

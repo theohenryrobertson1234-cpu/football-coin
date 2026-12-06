@@ -69,6 +69,7 @@ function Boosters() {
   const [rankIndex, setRankIndex] = useState(0);
   const [level, setLevel] = useState(1);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [showPaymentGuide, setShowPaymentGuide] = useState(false);
   const [checkoutMessage, setCheckoutMessage] = useState("");
   const { playerData, authenticated, refreshPlayerData, refreshWallet } = useGame();
   const rank = RANKS[rankIndex]!;
@@ -101,12 +102,12 @@ function Boosters() {
   const catalogItemId = catalogItem ? pick(catalogItem, "id", "booster_id", "item_id") : undefined;
   const startCheckout = async () => {
     if (!authenticated) {
-      setCheckoutMessage("Open Football Coin inside Telegram to sign in before purchasing.");
+      setCheckoutMessage("Please open Football Coin in Telegram to continue with your purchase.");
       return;
     }
     if (typeof catalogItemId !== "string") {
       setCheckoutMessage(
-        "This exact booster level is not present in the live booster catalogue. No payment has been started.",
+        "This booster is temporarily unavailable. Please try another level or come back later.",
       );
       return;
     }
@@ -121,13 +122,13 @@ function Boosters() {
       await Promise.all([refreshPlayerData(), refreshWallet()]);
       if (status === "paid") {
         setCheckoutMessage(
-          "Telegram reports payment submitted. Your booster will appear after the server webhook verifies and fulfils the purchase.",
+          "Telegram has received your payment. Your booster will appear in your inventory once the payment is confirmed.",
         );
       } else if (status === "cancelled") {
         setCheckoutMessage("Checkout was cancelled. No booster was activated.");
       } else if (status === "external") {
         setCheckoutMessage(
-          "Invoice opened outside Telegram. Return to the Mini App after payment; the server will confirm fulfilment.",
+          "Telegram checkout has opened. Return here after completing your payment.",
         );
       } else {
         setCheckoutMessage(
@@ -136,7 +137,7 @@ function Boosters() {
       }
     } catch (error) {
       setCheckoutMessage(
-        error instanceof Error ? error.message : "Unable to start secure checkout.",
+        "We could not open Telegram checkout just now. Please try again in a moment.",
       );
     } finally {
       setCheckoutBusy(false);
@@ -317,19 +318,19 @@ function Boosters() {
         </div>
         <button
           type="button"
-          onClick={() => void startCheckout()}
+          onClick={() => setShowPaymentGuide(true)}
           disabled={checkoutBusy || !authenticated || typeof catalogItemId !== "string"}
           className="gold-button min-h-12 w-full rounded-xl px-4 text-sm font-extrabold uppercase tracking-wider disabled:opacity-50"
         >
           <Zap className="size-4" />{" "}
-          {checkoutBusy ? "Opening secure checkout…" : "Activate with Stars"}
+          {checkoutBusy ? "Opening Telegram…" : "Continue to payment"}
         </button>
         {(checkoutMessage || !catalogItemId) && (
           <div role="status" className="surface flex items-start gap-2 rounded-xl p-3 text-xs">
             <Info className="mt-0.5 size-4 shrink-0 text-primary" />
             <span className="text-muted-foreground">
               {checkoutMessage ||
-                "Waiting for the live booster catalogue to provide the exact item ID. Checkout is disabled until the server catalogue is available."}
+                "This booster is temporarily unavailable. Please choose another level."}
             </span>
           </div>
         )}
@@ -343,6 +344,30 @@ function Boosters() {
           Secure checkout will be handled by Telegram—not by collecting card details here.
         </div>
       </section>
+      {showPaymentGuide && (
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/75 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="payment-guide-title">
+          <div className="gold-card w-full max-w-md space-y-4 rounded-3xl p-5">
+            <div className="flex items-center gap-3">
+              <div className="gold-icon flex size-11 items-center justify-center rounded-xl"><Coins className="size-5 text-primary" /></div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Secure checkout</p>
+                <h2 id="payment-guide-title" className="font-display text-xl font-bold uppercase">Pay for {selected}</h2>
+              </div>
+            </div>
+            <div className="surface space-y-2 rounded-xl p-3 text-xs leading-relaxed text-muted-foreground">
+              <p><strong className="text-foreground">1.</strong> Continue to Telegram's official Stars payment screen.</p>
+              <p><strong className="text-foreground">2.</strong> Review the Stars amount and confirm payment in Telegram.</p>
+              <p><strong className="text-foreground">3.</strong> If you do not have enough Stars, use Telegram's official Buy Stars option. Telegram will show the available payment methods for your account and region.</p>
+              <p><strong className="text-foreground">4.</strong> Return to Football Coin after payment. Your booster is added after Telegram confirms it.</p>
+            </div>
+            <p className="text-center font-display text-2xl font-bold text-gold">{naira(price.naira)}</p>
+            <button type="button" disabled={checkoutBusy || typeof catalogItemId !== "string"} onClick={() => { setShowPaymentGuide(false); void startCheckout(); }} className="gold-button min-h-12 w-full rounded-xl text-xs font-extrabold uppercase tracking-wider disabled:opacity-50">
+              {checkoutBusy ? "Opening Telegram…" : "Pay with Telegram Stars"}
+            </button>
+            <button type="button" onClick={() => setShowPaymentGuide(false)} className="min-h-10 w-full rounded-xl border border-border text-xs font-bold text-muted-foreground">Not now</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

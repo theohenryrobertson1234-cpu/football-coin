@@ -46,7 +46,7 @@ function Referrals() {
     try {
       await navigator.clipboard.writeText(referralCode);
       setCopied(true);
-      setNotice("Your server-issued referral code has been copied.");
+      setNotice("Your referral code has been copied.");
       setError("");
     } catch {
       setError("Clipboard access is unavailable on this device. You can copy the code manually.");
@@ -79,13 +79,13 @@ function Referrals() {
       await Promise.all([refreshWallet(), refreshPlayerData()]);
       setNotice(
         result.fcAwarded > 0
-          ? `Server confirmed ${result.fcAwarded.toLocaleString("en-NG")} FC across ${result.milestonesPaid} referral milestone(s).`
+          ? `You received ${result.fcAwarded.toLocaleString("en-NG")} FC from ${result.milestonesPaid} referral milestone(s).`
           : result.capReached
             ? "The referral earning cap has been reached."
             : "No unpaid 10-player referral milestone is ready yet.",
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Referral milestone check failed.");
+      setError("We could not check your referral reward right now. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -95,7 +95,7 @@ function Referrals() {
     <div className="gold-world space-y-4">
       <PageTitle
         title="Referral centre"
-        subtitle="Invite genuine new players. Every milestone is verified by the server."
+        subtitle="Invite friends and earn rewards for qualified referrals."
       />
 
       <section className="gold-card relative overflow-hidden rounded-3xl p-5">
@@ -113,12 +113,12 @@ function Referrals() {
         </div>
         <p className="relative mt-3 text-xs leading-relaxed text-muted-foreground">
           This code is issued by your authenticated player profile. Referral attribution and
-          qualification are recorded by the Football Coin backend.
+          Eligible referrals are counted when they meet the game’s referral requirements.
         </p>
         <div className="surface relative mt-4 flex items-center justify-between gap-3 rounded-xl p-3">
           <div className="min-w-0">
             <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-              Server-issued referral code
+              Your referral code
             </p>
             <p className="mt-1 truncate font-display text-xl font-bold tracking-[0.18em] text-gold">
               {referralCode || "LOADING…"}
@@ -204,8 +204,7 @@ function Referrals() {
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
           <p className="text-[10px] leading-relaxed text-muted-foreground">
-            Only distinct, genuine new players with backend-verified qualification count. The server
-            enforces one payment per 10-player milestone and the lifetime earning cap.
+            Only distinct new players who meet the referral requirements count. Each milestone can be claimed once.
           </p>
         </div>
         <button
@@ -215,12 +214,11 @@ function Referrals() {
           className="gold-button flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold uppercase tracking-wider disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${busy ? "animate-spin" : ""}`} />{" "}
-          {busy ? "Checking with server…" : "Check and claim milestones"}
+          {busy ? "Checking…" : "Check and claim milestones"}
         </button>
       </section>
       <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">
-        No cash commission or paid-referral programme is offered. All FC rewards remain in-game and
-        are credited only by the verified backend.
+        Referral rewards are currently credited as FC in your game balance.
       </p>
     </div>
   );
