@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { GAME_CONFIG } from "./config";
+import { regenerate } from "./logic";
 import {
   authenticateTelegram,
   claimAutoMining as claimAutoMiningRequest,
@@ -409,26 +410,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
     // This keeps regeneration accurate when Telegram's WebView throttles timers.
     const reconcileEnergy = () => {
       setState((current) => {
-        const now = Date.now();
-        if (current.energy >= current.energyMax) {
-          // Do not bank regeneration time while the meter is already full.
-          return current.lastRegenTs < now
-            ? { ...current, lastRegenTs: now }
-            : current;
+        const result = regenerate(
+          current.energy,
+          current.lastRegenTs,
+          Date.now(),
+          {
+            max: current.energyMax,
+            regenAmount: GAME_CONFIG.energy.regenAmount,
+            regenIntervalMs: Math.max(1000, current.energyRegenSeconds * 1000),
+          },
+        );
+
+        if (
+          result.energy === current.energy &&
+          result.lastTs === current.lastRegenTs
+        ) {
+          return current;
         }
 
-        const intervalMs = Math.max(1000, current.energyRegenSeconds * 1000);
-        const elapsed = Math.max(0, now - current.lastRegenTs);
-        const gained = Math.floor(elapsed / intervalMs);
-        if (gained < 1) return current;
-
-        const energy = Math.min(current.energyMax, current.energy + gained);
         return {
           ...current,
-          energy,
-          lastRegenTs: energy >= current.energyMax
-            ? now
-            : current.lastRegenTs + gained * intervalMs,
+          energy: result.energy,
+          lastRegenTs: result.lastTs,
         };
       });
     };
