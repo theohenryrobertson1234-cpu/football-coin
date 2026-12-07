@@ -404,21 +404,49 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!authenticated) return;
-    const timer = window.setInterval(() => {
+
+    // Reconcile against wall-clock time rather than counting timer callbacks.
+    // This keeps regeneration accurate when Telegram's WebView throttles timers.
+    const reconcileEnergy = () => {
       setState((current) => {
-        if (current.energy >= current.energyMax) return current;
+        const now = Date.now();
+        if (current.energy >= current.energyMax) {
+          // Do not bank regeneration time while the meter is already full.
+          return current.lastRegenTs < now
+            ? { ...current, lastRegenTs: now }
+            : current;
+        }
+
         const intervalMs = Math.max(1000, current.energyRegenSeconds * 1000);
-        const elapsed = Date.now() - current.lastRegenTs;
+        const elapsed = Math.max(0, now - current.lastRegenTs);
         const gained = Math.floor(elapsed / intervalMs);
         if (gained < 1) return current;
+
+        const energy = Math.min(current.energyMax, current.energy + gained);
         return {
           ...current,
-          energy: Math.min(current.energyMax, current.energy + gained),
-          lastRegenTs: current.lastRegenTs + gained * intervalMs,
+          energy,
+          lastRegenTs: energy >= current.energyMax
+            ? now
+            : current.lastRegenTs + gained * intervalMs,
         };
       });
-    }, 500);
-    return () => window.clearInterval(timer);
+    };
+
+    // Keep the meter moving during play, and reconcile immediately on WebView
+    // lifecycle events in case Android throttles background timers.
+    const timer = window.setInterval(reconcileEnergy, 1000);
+    window.addEventListener("focus", reconcileEnergy);
+    window.addEventListener("pageshow", reconcileEnergy);
+    document.addEventListener("visibilitychange", reconcileEnergy);
+    reconcileEnergy();
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", reconcileEnergy);
+      window.removeEventListener("pageshow", reconcileEnergy);
+      document.removeEventListener("visibilitychange", reconcileEnergy);
+    };
   }, [authenticated]);
 
   const tap = useCallback(() => {
