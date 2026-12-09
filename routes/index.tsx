@@ -74,7 +74,6 @@ function HomeGame() {
     authenticated,
     authLoading,
     actionError,
-    pendingTaps,
     playerData,
     claimAutoMining,
   } = useGame();
@@ -125,9 +124,9 @@ function HomeGame() {
           </section>
         )}
 
-        {authenticated && (actionError || pendingTaps > 0) && (
+        {authenticated && actionError && (
           <section role="status" className="surface rounded-xl p-3 text-xs text-muted-foreground">
-            {actionError ? "We could not complete that action. Please try again." : `Saving ${pendingTaps} tap(s)…`}
+            Something went wrong. Please try again.
           </section>
         )}
 
@@ -152,7 +151,7 @@ function HomeGame() {
             Your pitch
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Tap the football · submit verified touches · build your club
+            Tap the football · earn FC · build your club
           </p>
         </div>
         <Football />
