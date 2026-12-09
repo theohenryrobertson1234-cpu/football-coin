@@ -70,10 +70,10 @@ function Referrals() {
         setBankName('');setAccountNumber('');setAccountName('');
       }else{
         const receipt=await claimReferralMilestones();setCapReached(receipt.capReached);
-        setNotice(receipt.fcAwarded>0?`${receipt.fcAwarded.toLocaleString('en-NG')} FC awarded for ${receipt.milestonesPaid} milestone(s).${receipt.capReached?' Referral reward cap reached.':''}`:receipt.capReached?'You've reached the referral reward limit.':'No referral milestone is ready to redeem yet.');
+        setNotice(receipt.fcAwarded>0?`${receipt.fcAwarded.toLocaleString('en-NG')} FC awarded for ${receipt.milestonesPaid} milestone(s).${receipt.capReached?' Referral reward cap reached.':''}`:receipt.capReached?"You've reached the referral reward limit.":'No referral milestone is ready to redeem yet.');
       }
       await Promise.all([refreshWallet(),refreshPlayerData(),refreshStatus()]);
-    }catch{setError('We couldn't complete that request. Please try again.');await Promise.all([refreshPlayerData(),refreshStatus()]);}
+    }catch{setError("We couldn't complete that request. Please try again.");await Promise.all([refreshPlayerData(),refreshStatus()]);}
     finally{lock.current=false;setBusy(false);}
   };
   const readyGroups=progress.groups;
