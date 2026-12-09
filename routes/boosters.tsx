@@ -26,11 +26,11 @@ function Boosters() {
     try {
       const checkout=await purchaseBooster(id);
       const url=checkout.checkoutUrl ?? checkout.invoice_url;
-      if(!url || !/^https:\/\//.test(url)) {setNotice('We couldn't open checkout. Please try again.');return;}
+      if(!url || !/^https:\/\//.test(url)) {setNotice("We couldn't open checkout. Please try again.");return;}
       const status=await openInvoice(url);
       setNotice(status==='paid' ? 'Payment submitted. Your booster will appear once the purchase is complete.' : status==='cancelled' ? 'Payment cancelled. No booster was activated.' : 'Checkout opened. Complete your payment to receive your booster.');
       await Promise.all([refreshPlayerData(),refreshWallet()]);
-    } catch {setNotice('We couldn't complete your purchase. Please try again.');}
+    } catch {setNotice("We couldn't complete your purchase. Please try again.");}
     finally {setBusy(null);}
   };
   const owned=[...playerData.activeBoosters,...playerData.inventory.filter(row=>!playerData.activeBoosters.some(active=>pick(active,'inventory_id')===row['id']))];
@@ -57,7 +57,7 @@ function Boosters() {
       })}
     </section>
     <section className="space-y-3 border-t border-border pt-4"><h2 className="font-display text-xl font-bold uppercase">Your boosters</h2>
-      {playerDataLoading?<p role="status" className="text-xs text-muted-foreground">Loading inventory…</p>:owned.length===0?<p className="text-xs text-muted-foreground">{authenticated?'You don't have any boosters yet.':'Open Football Coin in Telegram to see your boosters.'}</p>:owned.map((row,i)=>{const status=boosterStatus(row,now);return <article key={String(row['id']??i)} className="gold-card rounded-lg p-3"><div className="flex items-start justify-between gap-2"><p className="text-sm font-bold">{String(pick(row,'name','display_name','rank','booster_id')??'Booster')}</p><span className="text-[11px] text-primary">{status.label}</span></div>{Number.isFinite(status.expiresAt)&&<p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="size-3"/>{status.label==='Expired'?'Expired':'Expires'} {new Date(status.expiresAt).toLocaleString('en-NG')}{status.label==='Active'?` · ${countdown(status.expiresAt,now)} left`:''}</p>}</article>;})}
+      {playerDataLoading?<p role="status" className="text-xs text-muted-foreground">Loading inventory…</p>:owned.length===0?<p className="text-xs text-muted-foreground">{authenticated?"You don't have any boosters yet.":'Open Football Coin in Telegram to see your boosters.'}</p>:owned.map((row,i)=>{const status=boosterStatus(row,now);return <article key={String(row['id']??i)} className="gold-card rounded-lg p-3"><div className="flex items-start justify-between gap-2"><p className="text-sm font-bold">{String(pick(row,'name','display_name','rank','booster_id')??'Booster')}</p><span className="text-[11px] text-primary">{status.label}</span></div>{Number.isFinite(status.expiresAt)&&<p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Clock3 className="size-3"/>{status.label==='Expired'?'Expired':'Expires'} {new Date(status.expiresAt).toLocaleString('en-NG')}{status.label==='Active'?` · ${countdown(status.expiresAt,now)} left`:''}</p>}</article>;})}
     </section>
     <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground"><ShieldCheck className="size-4 shrink-0 text-primary"/>Booster purchases are made with Telegram Stars and do not spend your FC.</p>
   </div>;
