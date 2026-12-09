@@ -112,7 +112,7 @@ function Welcome() {
         {!authenticated && (
           <div role="status" className="surface mt-5 max-w-sm rounded-xl p-3 text-left text-xs">
             <p className="font-bold text-primary">
-              {authLoading ? "Connecting your player account…" : "Secure Telegram sign-in needed"}
+              {authLoading ? "Getting your arena ready…" : "Open Football Coin in Telegram"}
             </p>
             <p className="mt-1 leading-relaxed text-muted-foreground">
               {authLoading
@@ -139,7 +139,7 @@ function Welcome() {
             disabled={authLoading}
             className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em] disabled:opacity-60"
           >
-            {authLoading ? "Connecting…" : "Retry Telegram sign-in"}{" "}
+            {authLoading ? "Getting ready…" : "Retry Telegram sign-in"}{" "}
             <ArrowRight className="size-5" />
           </button>
         )}
