@@ -85,12 +85,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#08090B" },
       { title: "Football Coin" },
-      { name: "description", content: "Football Coin — tap-to-earn football game prototype." },
+      { name: "description", content: "Football Coin — tap, earn FC and build your club." },
 
       { property: "og:title", content: "Football Coin" },
       {
         property: "og:description",
-        content: "Football Coin — tap-to-earn football game prototype.",
+        content: "Football Coin — tap, earn FC and build your club.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
