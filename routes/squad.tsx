@@ -33,7 +33,7 @@ function Squad() {
   const buyUpgrade = async (item: Row) => {
     const id = pick(item, "id", "upgrade_id", "item_id");
     if (typeof id !== "string") {
-      setError("This catalogue entry has no usable item ID. No purchase was submitted.");
+      setError("This upgrade is unavailable right now. Please choose another.");
       return;
     }
     setBusyId(id);
@@ -43,10 +43,10 @@ function Squad() {
       const result = await purchaseSquadUpgrade(id);
       await Promise.all([refreshWallet(), refreshPlayerData()]);
       setNotice(
-        `Upgrade processed. Mining rate reported by the server: ${Number(result.mining_per_hour ?? 0).toLocaleString("en-NG")} FC/hour.`,
+        `Upgrade complete. Your mining rate is now ${Number(result.mining_per_hour ?? 0).toLocaleString("en-NG")} FC/hour.`,
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Squad upgrade failed.");
+      setError("We couldn't complete that upgrade. Please try again.");
     } finally {
       setBusyId(null);
     }
@@ -170,7 +170,7 @@ function Squad() {
             onClick={() => void refreshPlayerData()}
             className="gold-button mt-4 min-h-10 rounded-lg px-4 text-xs font-bold"
           >
-            Refresh catalogue
+            Refresh upgrades
           </button>
         </section>
       )}
