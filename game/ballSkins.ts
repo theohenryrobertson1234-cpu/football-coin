@@ -4,7 +4,7 @@ export type BallSkin = {
   base: string;
   panel: string;
   accent: string;
-  pattern: "classic" | "aurora" | "storm" | "eclipse";
+  pattern: "continental" | "prism" | "inferno" | "orbit" | "glacier" | "royal" | "emerald" | "solar" | "carbon" | "tempest";
   description: string;
   unlockLabel: string;
 };
@@ -21,7 +21,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#F8F8F4",
     panel: "#10243A",
     accent: "#F6A51A",
-    pattern: "classic",
+    pattern: "continental",
     description: "Pearl-white panels, deep championship navy and luminous amber sweeps.",
     unlockLabel: "Starter skin",
   },
@@ -31,7 +31,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#F8F9FF",
     panel: "#123C9A",
     accent: "#E83D9B",
-    pattern: "aurora",
+    pattern: "prism",
     description: "Ice-white leather with royal-blue ribbons and electric-magenta trails.",
     unlockLabel: "Collection skin",
   },
@@ -41,7 +41,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#FFF4E8",
     panel: "#311322",
     accent: "#FF4B27",
-    pattern: "storm",
+    pattern: "inferno",
     description: "Warm ivory, deep burgundy panels and blazing orange lightning cuts.",
     unlockLabel: "Collection skin",
   },
@@ -51,7 +51,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#E8F1FF",
     panel: "#171B3D",
     accent: "#27D9D0",
-    pattern: "eclipse",
+    pattern: "orbit",
     description: "Midnight-indigo panels crossed by bright teal orbital seams.",
     unlockLabel: "Collection skin",
   },
@@ -61,7 +61,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#F4FCFF",
     panel: "#075B78",
     accent: "#72E5F2",
-    pattern: "aurora",
+    pattern: "glacier",
     description: "Glacier-white panels with deep ocean-blue sweeps and icy cyan flashes.",
     unlockLabel: "Collection skin",
   },
@@ -71,7 +71,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#FFFDF7",
     panel: "#32116B",
     accent: "#F4C7FF",
-    pattern: "eclipse",
+    pattern: "royal",
     description: "Regal violet panel ribbons, pearl leather and luminous lilac highlights.",
     unlockLabel: "Collection skin",
   },
@@ -81,7 +81,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#F5FFF8",
     panel: "#07543D",
     accent: "#B8F34A",
-    pattern: "storm",
+    pattern: "emerald",
     description: "Rich emerald geometry with sharp lime accents and a clean white shell.",
     unlockLabel: "Collection skin",
   },
@@ -91,7 +91,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#FFF8E9",
     panel: "#8C321B",
     accent: "#FFC629",
-    pattern: "classic",
+    pattern: "solar",
     description: "Sunlit cream leather, burnt-orange panels and bright golden arcs.",
     unlockLabel: "Collection skin",
   },
@@ -101,7 +101,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#DDE3EB",
     panel: "#10151F",
     accent: "#B8C5D8",
-    pattern: "eclipse",
+    pattern: "carbon",
     description: "A stealth charcoal match ball with graphite panels and cool silver seams.",
     unlockLabel: "Collection skin",
   },
@@ -111,7 +111,7 @@ export const BALL_SKINS: BallSkin[] = [
     base: "#F1FBFF",
     panel: "#092D63",
     accent: "#00B8D9",
-    pattern: "aurora",
+    pattern: "tempest",
     description: "Deep marine-blue sweeps, bright aqua energy lines and a crisp white finish.",
     unlockLabel: "Collection skin",
   },
