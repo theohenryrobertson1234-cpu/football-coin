@@ -205,17 +205,69 @@ function Ball3D({
       void main() {
         float longitude = vUv.x * 6.2831853;
         float latitude = (vUv.y - 0.5) * 6.2831853;
-        // Broad flowing tournament-style panel ribbons, not a repeated honeycomb/grid.
-        float sweepA = sin(longitude * 2.0 + sin(latitude * 2.7) * 0.92);
-        float sweepB = sin(longitude * 3.0 - sin(latitude * 2.1) * 0.62 + 1.25);
-        float seamA = 1.0 - smoothstep(0.025, 0.075, abs(sweepA));
-        float seamB = 1.0 - smoothstep(0.03, 0.085, abs(sweepB));
-        float panelFill = smoothstep(-0.22, 0.34, sweepA + 0.22 * cos(latitude * 3.0));
-        vec3 leather = mix(uBase, uPanel, panelFill * 0.78);
-        float accentBand = 1.0 - smoothstep(0.045, 0.17, abs(sin(longitude * (1.65 + uPattern * 0.18) + sin(latitude * 3.15) * 0.9 + uPattern * 0.8)));
-        float secondaryBand = 1.0 - smoothstep(0.05, 0.16, abs(sin(longitude * 2.8 - sin(latitude * 2.2) * 0.72 + 2.1)));
-        leather = mix(leather, uAccent, accentBand * 0.86);
-        leather = mix(leather, uBase, secondaryBand * 0.22);
+        // Each catalogue skin has its own panel geometry, not just a colour swap.
+        float waveA = sin(longitude * 2.0 + sin(latitude * 2.7) * 0.92);
+        float waveB = sin(longitude * 3.0 - sin(latitude * 2.1) * 0.62 + 1.25);
+        float seamA = 0.0;
+        float seamB = 0.0;
+        float panelFill = 0.0;
+        float accentBand = 0.0;
+        float secondaryBand = 0.0;
+        if (uPattern < 0.5) {
+          panelFill = smoothstep(-0.2, 0.35, waveA + 0.2 * cos(latitude * 3.0));
+          seamA = 1.0 - smoothstep(0.025, 0.075, abs(waveA));
+          seamB = 1.0 - smoothstep(0.03, 0.085, abs(waveB));
+          accentBand = 1.0 - smoothstep(0.04, 0.15, abs(sin(longitude * 2.0 + sin(latitude * 2.0))));
+        } else if (uPattern < 1.5) {
+          float prism = sin(longitude * 4.0 + latitude * 1.6);
+          panelFill = step(0.12, prism);
+          accentBand = 1.0 - smoothstep(0.04, 0.13, abs(sin(longitude * 4.0 - latitude * 1.3)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(prism));
+        } else if (uPattern < 2.5) {
+          float flame = sin(longitude * 3.0 + sin(latitude * 5.0) * 1.8);
+          panelFill = smoothstep(-0.15, 0.3, flame);
+          accentBand = 1.0 - smoothstep(0.03, 0.12, abs(sin(longitude * 5.0 + latitude * 2.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(flame));
+        } else if (uPattern < 3.5) {
+          float orbit = sin(longitude * 1.2 + latitude * 2.8);
+          panelFill = smoothstep(-0.3, 0.25, orbit);
+          accentBand = 1.0 - smoothstep(0.035, 0.12, abs(sin(longitude * 1.4 + latitude * 3.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.065, abs(orbit));
+        } else if (uPattern < 4.5) {
+          float shard = sin(longitude * 5.0 + latitude * 2.0) * cos(latitude * 3.0);
+          panelFill = step(0.18, shard);
+          accentBand = 1.0 - smoothstep(0.035, 0.13, abs(sin(longitude * 5.0 - latitude * 1.7)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(shard));
+        } else if (uPattern < 5.5) {
+          float crown = cos(longitude * 6.0) * cos(latitude * 2.0);
+          panelFill = smoothstep(-0.05, 0.35, crown);
+          accentBand = 1.0 - smoothstep(0.04, 0.15, abs(sin(longitude * 6.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(crown));
+        } else if (uPattern < 6.5) {
+          float chevron = sin(longitude * 3.0 + abs(sin(latitude * 2.0)) * 2.0);
+          panelFill = step(0.0, chevron);
+          accentBand = 1.0 - smoothstep(0.04, 0.14, abs(sin(longitude * 3.0 - abs(sin(latitude * 2.0)) * 2.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(chevron));
+        } else if (uPattern < 7.5) {
+          float solar = sin(longitude * 2.0) * cos(latitude * 4.0);
+          panelFill = smoothstep(-0.1, 0.45, solar);
+          accentBand = 1.0 - smoothstep(0.035, 0.12, abs(sin(longitude * 2.0 + latitude * 0.6)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(solar));
+        } else if (uPattern < 8.5) {
+          float carbon = sin(longitude * 12.0) * sin(latitude * 12.0);
+          panelFill = step(0.0, carbon);
+          accentBand = 1.0 - smoothstep(0.025, 0.08, abs(sin(longitude * 12.0)));
+          secondaryBand = 1.0 - smoothstep(0.025, 0.08, abs(sin(latitude * 12.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(carbon));
+        } else {
+          float tempest = sin(longitude * 1.8 + sin(latitude * 4.0) * 1.8);
+          panelFill = smoothstep(-0.2, 0.25, tempest);
+          accentBand = 1.0 - smoothstep(0.035, 0.13, abs(sin(longitude * 1.8 + sin(latitude * 4.0) * 2.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(tempest));
+        }
+        vec3 leather = mix(uBase, uPanel, panelFill * 0.82);
+        leather = mix(leather, uAccent, accentBand * 0.9);
+        leather = mix(leather, uBase, secondaryBand * 0.2);
         leather = mix(leather, uPanel * 0.42, max(seamA, seamB) * 0.92);
 
         vec3 n = normalize(vNormal);
