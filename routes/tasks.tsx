@@ -202,8 +202,8 @@ function Tasks() {
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
           <div>
-            <h2 className="text-sm font-bold">Fair rewards, verified completions</h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Gameplay tasks are checked against your server progress. YouTube and TikTok follow submissions are reviewed before FC is credited.</p>
+            <h2 className="text-sm font-bold">Complete challenges. Earn rewards.</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Complete gameplay challenges and submit your social tasks for review to earn FC.</p>
           </div>
         </div>
       </section>

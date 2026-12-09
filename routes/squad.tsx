@@ -9,9 +9,9 @@ export const Route = createFileRoute("/squad")({
   head: () => ({
     meta: [
       { title: "Squad — Football Coin" },
-      { name: "description", content: "Build your squad with server-managed upgrades." },
+      { name: "description", content: "Build your squad and strengthen your club." },
       { property: "og:title", content: "Squad — Football Coin" },
-      { property: "og:description", content: "Build your squad with server-managed upgrades." },
+      { property: "og:description", content: "Build your squad and strengthen your club." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -33,7 +33,7 @@ function Squad() {
   const buyUpgrade = async (item: Row) => {
     const id = pick(item, "id", "upgrade_id", "item_id");
     if (typeof id !== "string") {
-      setError("This catalogue entry has no usable item ID. No purchase was submitted.");
+      setError("This upgrade is unavailable right now. Please choose another.");
       return;
     }
     setBusyId(id);
@@ -43,10 +43,10 @@ function Squad() {
       const result = await purchaseSquadUpgrade(id);
       await Promise.all([refreshWallet(), refreshPlayerData()]);
       setNotice(
-        `Upgrade processed. Mining rate reported by the server: ${Number(result.mining_per_hour ?? 0).toLocaleString("en-NG")} FC/hour.`,
+        `Upgrade complete. Your mining rate is now ${Number(result.mining_per_hour ?? 0).toLocaleString("en-NG")} FC/hour.`,
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Squad upgrade failed.");
+      setError("We couldn't complete that upgrade. Please try again.");
     } finally {
       setBusyId(null);
     }
@@ -56,7 +56,7 @@ function Squad() {
     <div className="gold-world space-y-4">
       <PageTitle
         title="Your squad"
-        subtitle="Upgrade your club with server-authoritative FC purchases."
+        subtitle="Develop your club and boost your earning potential."
       />
       <section className="gold-card rounded-2xl p-4">
         <div className="flex items-start gap-3">
@@ -66,8 +66,7 @@ function Squad() {
           <div>
             <h2 className="text-sm font-bold">Squad development</h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Upgrade prices, prerequisites, ownership and mining benefits are checked by the
-              backend. Your FC balance is never changed by the browser.
+              Unlock upgrades, strengthen your club and increase your FC earning potential.
             </p>
           </div>
         </div>
@@ -80,7 +79,7 @@ function Squad() {
           </div>
           <div className="surface rounded-xl p-3">
             <p className="font-display text-2xl font-bold">{playerData.squadCatalog.length}</p>
-            <p className="text-[10px] text-muted-foreground">Available catalogue items</p>
+            <p className="text-[10px] text-muted-foreground">Available upgrades</p>
           </div>
         </div>
       </section>
@@ -132,7 +131,7 @@ function Squad() {
               <div className="surface mt-4 flex items-center justify-between gap-3 rounded-xl p-3">
                 <div>
                   <p className="text-[9px] uppercase tracking-wider text-muted-foreground">
-                    Server catalogue price
+                    Upgrade price
                   </p>
                   <p className="mt-1 flex items-center gap-1 font-display text-xl font-bold text-gold">
                     <Coins className="size-4" />
@@ -160,10 +159,10 @@ function Squad() {
       ) : (
         <section className="gold-card rounded-2xl p-5 text-center">
           <RefreshCw className="mx-auto size-6 text-primary" />
-          <h3 className="mt-3 text-sm font-bold">Loading live squad catalogue</h3>
+          <h3 className="mt-3 text-sm font-bold">Squad upgrades</h3>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             {authenticated
-              ? "No active squad upgrades were returned. Refresh the player data or check the backend catalogue."
+              ? "No squad upgrades are available right now. Please check again later."
               : "Sign in through the Telegram Mini App to load your squad."}
           </p>
           <button
@@ -171,14 +170,13 @@ function Squad() {
             onClick={() => void refreshPlayerData()}
             className="gold-button mt-4 min-h-10 rounded-lg px-4 text-xs font-bold"
           >
-            Refresh catalogue
+            Refresh upgrades
           </button>
         </section>
       )}
       <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" />
-        The server verifies available items, level requirements and FC balance. Successful purchases
-        refresh your wallet and owned-upgrade list.
+        Choose an upgrade to strengthen your club.
       </p>
     </div>
   );
