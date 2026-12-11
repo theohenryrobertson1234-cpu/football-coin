@@ -1,10 +1,9 @@
-import { memo, useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { memo, useEffect, useId, useRef, type MouseEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
 import { useEnergy, useFootballGame } from "@/game/state";
 import { BALL_SKINS, type BallSkin } from "@/game/ballSkins";
 
-type Pop = { id: number; x: number; y: number };
 const SPARKS = 6;
 
 export const Football = memo(function Football() {
@@ -12,15 +11,14 @@ export const Football = memo(function Football() {
   const energy = useEnergy();
   const skin = BALL_SKINS.find((item) => item.id === equippedBallSkin) ?? BALL_SKINS[0]!;
   const empty = energy < GAME_CONFIG.energy.costPerTap;
-  const [pops, setPops] = useState<Pop[]>([]);
-  const [pressed, setPressed] = useState(false);
-  const idRef = useRef(0);
+  const popLayerRef = useRef<HTMLDivElement>(null);
   const popTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => {
     const timers = popTimers.current;
     return () => {
       timers.forEach((timer) => clearTimeout(timer));
       timers.clear();
+      popLayerRef.current?.replaceChildren();
     };
   }, []);
   const fire = (x: number, y: number) => {
@@ -33,12 +31,52 @@ export const Football = memo(function Football() {
         // Haptics are optional; a device/browser error must never interrupt a tap.
       }
     }
-    const id = ++idRef.current;
-    setPops((p) => [...p.slice(-8), { id, x, y }]);
-    const timer = setTimeout(() => {
+    // Short-lived feedback is created outside React state so each tap does not
+    // schedule another Football component render.
+    const layer = popLayerRef.current;
+    if (!layer) return;
+    while (layer.childElementCount >= 8) {
+      const oldest = layer.firstElementChild;
+      if (!oldest) break;
+      const oldTimer = Number(oldest.getAttribute("data-pop-timer"));
+      if (oldTimer) {
+        window.clearTimeout(oldTimer);
+        popTimers.current.delete(oldTimer);
+      }
+      oldest.remove();
+    }
+    const pop = document.createElement("span");
+    pop.className = "pointer-events-none absolute";
+    pop.setAttribute("aria-hidden", "true");
+    pop.style.left = `${x}px`;
+    pop.style.top = `${y}px`;
+    if (!settings.reducedMotion) {
+      const ring = document.createElement("span");
+      ring.className = "animate-impact-ring absolute left-0 top-0 size-12 rounded-full border-2 border-primary/80";
+      ring.setAttribute("aria-hidden", "true");
+      pop.appendChild(ring);
+    }
+    const reward = document.createElement("span");
+    reward.className = `${settings.reducedMotion ? "" : "animate-float-up"} font-display text-gold absolute left-0 top-0 text-2xl font-bold`;
+    reward.textContent = `+${GAME_CONFIG.rewards.fcPerTap}`;
+    pop.appendChild(reward);
+    if (!settings.reducedMotion) {
+      for (let i = 0; i < SPARKS; i++) {
+        const angle = (i / SPARKS) * Math.PI * 2;
+        const spark = document.createElement("span");
+        spark.className = "animate-spark absolute size-1.5 rounded-full bg-accent";
+        spark.style.setProperty("--dx", `${Math.cos(angle) * 34}px`);
+        spark.style.setProperty("--dy", `${Math.sin(angle) * 34}px`);
+        spark.setAttribute("aria-hidden", "true");
+        pop.appendChild(spark);
+      }
+    }
+    layer.appendChild(pop);
+    const timer = window.setTimeout(() => {
       popTimers.current.delete(timer);
-      setPops((p) => p.filter((item) => item.id !== id));
+      pop.remove();
     }, 900);
+    pop.setAttribute("data-pop-timer", String(timer));
     popTimers.current.add(timer);
   };
 
@@ -61,17 +99,12 @@ export const Football = memo(function Football() {
         aria-label={empty ? "Out of energy" : "Tap the football"}
         aria-disabled={empty}
         disabled={empty}
-        onPointerDown={() => setPressed(true)}
         onClick={onActivate}
-        onPointerUp={() => setPressed(false)}
-        onPointerLeave={() => setPressed(false)}
-        onPointerCancel={() => setPressed(false)}
-        onLostPointerCapture={() => setPressed(false)}
-        className="relative size-[82%] touch-manipulation select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="relative size-[82%] touch-manipulation select-none rounded-full outline-none transition-transform duration-100 ease-out active:scale-[0.92] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         <span className={`block size-full ${empty || settings.reducedMotion ? "" : "animate-ball-idle"}`}>
           <span
-            className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""} `}
+            className={`block size-full ${empty ? "opacity-50 grayscale" : ""}`}
           >
             <span
               className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
@@ -80,38 +113,7 @@ export const Football = memo(function Football() {
             </span>
           </span>
         </span>
-        {pops.map((p) => (
-          <span
-            key={p.id}
-            aria-hidden
-            className="pointer-events-none absolute"
-            style={{ left: p.x, top: p.y }}
-          >
-            {!settings.reducedMotion && (
-              <span
-                aria-hidden
-                className="animate-impact-ring absolute left-0 top-0 size-12 rounded-full border-2 border-primary/80"
-              />
-            )}
-            <span className={`${settings.reducedMotion ? "" : "animate-float-up"} font-display text-gold absolute left-0 top-0 text-2xl font-bold`}>
-              +{GAME_CONFIG.rewards.fcPerTap}
-            </span>
-            {!settings.reducedMotion &&
-              Array.from({ length: SPARKS }).map((_, i) => {
-                const a = (i / SPARKS) * Math.PI * 2;
-                return (
-                  <span
-                    key={i}
-                    className="animate-spark absolute size-1.5 rounded-full bg-accent"
-                    style={{
-                      ["--dx" as string]: `${Math.cos(a) * 34}px`,
-                      ["--dy" as string]: `${Math.sin(a) * 34}px`,
-                    }}
-                  />
-                );
-              })}
-          </span>
-        ))}
+        <div ref={popLayerRef} aria-hidden className="pointer-events-none absolute inset-0 overflow-visible" />
       </button>
     </div>
   );
