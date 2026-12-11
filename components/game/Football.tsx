@@ -1,7 +1,7 @@
 import { memo, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
-import { useFootballGame } from "@/game/state";
+import { useEnergy, useFootballGame } from "@/game/state";
 import { BALL_SKINS, type BallSkin } from "@/game/ballSkins";
 
 type Pop = { id: number; x: number; y: number };
@@ -9,7 +9,9 @@ const SPARKS = 6;
 
 export const Football = memo(function Football() {
   const { tap, settings, equippedBallSkin } = useFootballGame();
+  const energy = useEnergy();
   const skin = BALL_SKINS.find((item) => item.id === equippedBallSkin) ?? BALL_SKINS[0]!;
+  const empty = energy < GAME_CONFIG.energy.costPerTap;
   const [pops, setPops] = useState<Pop[]>([]);
   const [pressed, setPressed] = useState(false);
   const idRef = useRef(0);
@@ -56,7 +58,9 @@ export const Football = memo(function Football() {
       />
       <button
         type="button"
-        aria-label="Tap the football"
+        aria-label={empty ? "Out of energy" : "Tap the football"}
+        aria-disabled={empty}
+        disabled={empty}
         onPointerDown={() => setPressed(true)}
         onClick={onActivate}
         onPointerUp={() => setPressed(false)}
@@ -65,14 +69,14 @@ export const Football = memo(function Football() {
         onLostPointerCapture={() => setPressed(false)}
         className="relative size-[82%] touch-manipulation select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
-        <span className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-idle"}`}>
+        <span className={`block size-full ${empty || settings.reducedMotion ? "" : "animate-ball-idle"}`}>
           <span
-            className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} `}
+            className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""} `}
           >
             <span
               className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
             >
-              <BallPreview skin={skin} animate={!settings.reducedMotion} />
+              <MemoBallPreview skin={skin} animate={!settings.reducedMotion} />
             </span>
           </span>
         </span>
@@ -137,6 +141,8 @@ export function BallPreview({
     />
   );
 }
+
+const MemoBallPreview = memo(BallPreview);
 
 function Ball3D({
   base,
