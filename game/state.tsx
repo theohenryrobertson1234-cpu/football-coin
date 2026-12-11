@@ -185,8 +185,18 @@ function mapActivity(rows: Row[]): ActivityEntry[] {
 
 const GameContext = createContext<Ctx | null>(null);
 type FootballCtx = { tap: () => boolean; settings: Settings; equippedBallSkin: string };
+type HomeCtx = {
+  state: Pick<GameState, "fc" | "xp" | "ep" | "energyMax" | "energyRegenSeconds" | "progressionLevel" | "progressionRank" | "xpToNext">;
+  ready: boolean;
+  authenticated: boolean;
+  authLoading: boolean;
+  actionError: string | null;
+  playerData: PlayerData;
+  claimAutoMining: () => Promise<Row>;
+};
 const FootballContext = createContext<FootballCtx | null>(null);
 const EnergyContext = createContext<number>(0);
+const HomeContext = createContext<HomeCtx | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(fresh);
@@ -525,6 +535,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
     equippedBallSkin: state.equippedBallSkin,
   }), [tap, settings, state.equippedBallSkin]);
 
+  // Home reads stable wallet/progression data separately from the rapidly changing energy meter.
+  const homeValue = useMemo<HomeCtx>(() => ({
+    state: {
+      fc: state.fc,
+      xp: state.xp,
+      ep: state.ep,
+      energyMax: state.energyMax,
+      energyRegenSeconds: state.energyRegenSeconds,
+      progressionLevel: state.progressionLevel,
+      progressionRank: state.progressionRank,
+      xpToNext: state.xpToNext,
+    },
+    ready,
+    authenticated,
+    authLoading,
+    actionError,
+    playerData,
+    claimAutoMining,
+  }), [
+    state.fc, state.xp, state.ep, state.energyMax, state.energyRegenSeconds,
+    state.progressionLevel, state.progressionRank, state.xpToNext,
+    ready, authenticated, authLoading, actionError, playerData, claimAutoMining,
+  ]);
+
   const value = useMemo<Ctx>(() => ({
     state,
     settings,
@@ -561,15 +595,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   return (
     <GameContext.Provider value={value}>
-      <EnergyContext.Provider value={state.energy}>
-        <FootballContext.Provider value={footballValue}>{children}</FootballContext.Provider>
-      </EnergyContext.Provider>
+      <HomeContext.Provider value={homeValue}>
+        <EnergyContext.Provider value={state.energy}>
+          <FootballContext.Provider value={footballValue}>{children}</FootballContext.Provider>
+        </EnergyContext.Provider>
+      </HomeContext.Provider>
     </GameContext.Provider>
   );
 }
 
 export function useEnergy() {
   return useContext(EnergyContext);
+}
+
+export function useHomeGame() {
+  const context = useContext(HomeContext);
+  if (!context) throw new Error("useHomeGame must be used inside GameProvider");
+  return context;
 }
 
 export function useFootballGame() {
