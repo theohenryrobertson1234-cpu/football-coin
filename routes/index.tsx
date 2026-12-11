@@ -5,7 +5,7 @@ import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
 import { Button } from "@/components/ui/button";
 import { GAME_CONFIG } from "@/game/config";
-import { fmt, useGame } from "@/game/state";
+import { fmt, useEnergy, useHomeGame } from "@/game/state";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,7 +76,8 @@ function HomeGame() {
     actionError,
     playerData,
     claimAutoMining,
-  } = useGame();
+  } = useHomeGame();
+  const energy = useEnergy();
   const [miningBusy, setMiningBusy] = useState(false);
   const [miningMessage, setMiningMessage] = useState("");
   const lvl = {
@@ -85,7 +86,7 @@ function HomeGame() {
     nextXp: state.xpToNext,
   };
   const max = state.energyMax;
-  const empty = state.energy < GAME_CONFIG.energy.costPerTap;
+  const empty = energy < GAME_CONFIG.energy.costPerTap;
 
   return (
     <div className="relative flex flex-col gap-4">
@@ -162,14 +163,14 @@ function HomeGame() {
               <Zap className="size-4 text-energy" fill="currentColor" /> Energy
             </span>
             <span className="tabular-nums text-muted-foreground">
-              <span className="font-semibold text-foreground">{state.energy}</span> / {max}
+              <span className="font-semibold text-foreground">{energy}</span> / {max}
             </span>
           </div>
-          <Meter value={state.energy / max} label="Energy" />
+          <Meter value={energy / max} label="Energy" />
           <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
             {empty
               ? "Energy is empty. It will recharge automatically—come back soon."
-              : state.energy >= max
+              : energy >= max
                 ? "Energy reserve full"
                 : `Energy restores automatically · 1 point every ${state.energyRegenSeconds} seconds`}
           </p>
