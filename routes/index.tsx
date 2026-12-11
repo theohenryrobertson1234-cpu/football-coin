@@ -77,7 +77,6 @@ function HomeGame() {
     playerData,
     claimAutoMining,
   } = useHomeGame();
-  const energy = useEnergy();
   const [miningBusy, setMiningBusy] = useState(false);
   const [miningMessage, setMiningMessage] = useState("");
   const lvl = {
@@ -86,7 +85,6 @@ function HomeGame() {
     nextXp: state.xpToNext,
   };
   const max = state.energyMax;
-  const empty = energy < GAME_CONFIG.energy.costPerTap;
 
   return (
     <div className="relative flex flex-col gap-4">
@@ -157,24 +155,7 @@ function HomeGame() {
         </div>
         <Football />
 
-        <section className="gold-card rounded-2xl p-4">
-          <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="flex items-center gap-1.5 font-semibold">
-              <Zap className="size-4 text-energy" fill="currentColor" /> Energy
-            </span>
-            <span className="tabular-nums text-muted-foreground">
-              <span className="font-semibold text-foreground">{energy}</span> / {max}
-            </span>
-          </div>
-          <Meter value={energy / max} label="Energy" />
-          <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
-            {empty
-              ? "Energy is empty. It will recharge automatically—come back soon."
-              : energy >= max
-                ? "Energy reserve full"
-                : `Energy restores automatically · 1 point every ${state.energyRegenSeconds} seconds`}
-          </p>
-        </section>
+        <EnergyPanel energyMax={max} regenSeconds={state.energyRegenSeconds} />
 
         {authenticated && playerData.activeBoosters.length > 0 && (
           <section className="gold-card rounded-2xl p-3">
@@ -285,5 +266,32 @@ function HomeGame() {
         </Link>
       </div>
     </div>
+  );
+}
+
+
+function EnergyPanel({ energyMax, regenSeconds }: { energyMax: number; regenSeconds: number }) {
+  const energy = useEnergy();
+  const empty = energy < GAME_CONFIG.energy.costPerTap;
+
+  return (
+    <section className="gold-card rounded-2xl p-4">
+      <div className="mb-2 flex items-center justify-between text-sm">
+        <span className="flex items-center gap-1.5 font-semibold">
+          <Zap className="size-4 text-energy" fill="currentColor" /> Energy
+        </span>
+        <span className="tabular-nums text-muted-foreground">
+          <span className="font-semibold text-foreground">{energy}</span> / {energyMax}
+        </span>
+      </div>
+      <Meter value={energy / energyMax} label="Energy" />
+      <p className={`mt-2 text-xs ${empty ? "text-primary" : "text-muted-foreground"}`}>
+        {empty
+          ? "Energy is empty. It will recharge automatically—come back soon."
+          : energy >= energyMax
+            ? "Energy reserve full"
+            : `Energy restores automatically · 1 point every ${regenSeconds} seconds`}
+      </p>
+    </section>
   );
 }
