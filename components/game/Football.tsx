@@ -122,10 +122,12 @@ export function BallPreview({
   skin,
   className = "size-full",
   animate = true,
+  staticMode = false,
 }: {
   skin: BallSkin;
   className?: string;
   animate?: boolean;
+  staticMode?: boolean;
 }) {
   return (
     <Ball3D
@@ -135,6 +137,7 @@ export function BallPreview({
       pattern={skin.pattern}
       className={className}
       animate={animate}
+      staticMode={staticMode}
     />
   );
 }
@@ -146,6 +149,7 @@ function Ball3D({
   pattern,
   className,
   animate,
+  staticMode,
 }: {
   base: string;
   panel: string;
@@ -153,10 +157,12 @@ function Ball3D({
   pattern: BallSkin["pattern"];
   className: string;
   animate: boolean;
+  staticMode: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (staticMode) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const gl = canvas.getContext("webgl", {
@@ -199,17 +205,69 @@ function Ball3D({
       void main() {
         float longitude = vUv.x * 6.2831853;
         float latitude = (vUv.y - 0.5) * 6.2831853;
-        // Broad flowing tournament-style panel ribbons, not a repeated honeycomb/grid.
-        float sweepA = sin(longitude * 2.0 + sin(latitude * 2.7) * 0.92);
-        float sweepB = sin(longitude * 3.0 - sin(latitude * 2.1) * 0.62 + 1.25);
-        float seamA = 1.0 - smoothstep(0.025, 0.075, abs(sweepA));
-        float seamB = 1.0 - smoothstep(0.03, 0.085, abs(sweepB));
-        float panelFill = smoothstep(-0.22, 0.34, sweepA + 0.22 * cos(latitude * 3.0));
-        vec3 leather = mix(uBase, uPanel, panelFill * 0.78);
-        float accentBand = 1.0 - smoothstep(0.045, 0.17, abs(sin(longitude * (1.65 + uPattern * 0.18) + sin(latitude * 3.15) * 0.9 + uPattern * 0.8)));
-        float secondaryBand = 1.0 - smoothstep(0.05, 0.16, abs(sin(longitude * 2.8 - sin(latitude * 2.2) * 0.72 + 2.1)));
-        leather = mix(leather, uAccent, accentBand * 0.86);
-        leather = mix(leather, uBase, secondaryBand * 0.22);
+        // Each catalogue skin has its own panel geometry, not just a colour swap.
+        float waveA = sin(longitude * 2.0 + sin(latitude * 2.7) * 0.92);
+        float waveB = sin(longitude * 3.0 - sin(latitude * 2.1) * 0.62 + 1.25);
+        float seamA = 0.0;
+        float seamB = 0.0;
+        float panelFill = 0.0;
+        float accentBand = 0.0;
+        float secondaryBand = 0.0;
+        if (uPattern < 0.5) {
+          panelFill = smoothstep(-0.2, 0.35, waveA + 0.2 * cos(latitude * 3.0));
+          seamA = 1.0 - smoothstep(0.025, 0.075, abs(waveA));
+          seamB = 1.0 - smoothstep(0.03, 0.085, abs(waveB));
+          accentBand = 1.0 - smoothstep(0.04, 0.15, abs(sin(longitude * 2.0 + sin(latitude * 2.0))));
+        } else if (uPattern < 1.5) {
+          float prism = sin(longitude * 4.0 + latitude * 1.6);
+          panelFill = step(0.12, prism);
+          accentBand = 1.0 - smoothstep(0.04, 0.13, abs(sin(longitude * 4.0 - latitude * 1.3)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(prism));
+        } else if (uPattern < 2.5) {
+          float flame = sin(longitude * 3.0 + sin(latitude * 5.0) * 1.8);
+          panelFill = smoothstep(-0.15, 0.3, flame);
+          accentBand = 1.0 - smoothstep(0.03, 0.12, abs(sin(longitude * 5.0 + latitude * 2.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(flame));
+        } else if (uPattern < 3.5) {
+          float orbit = sin(longitude * 1.2 + latitude * 2.8);
+          panelFill = smoothstep(-0.3, 0.25, orbit);
+          accentBand = 1.0 - smoothstep(0.035, 0.12, abs(sin(longitude * 1.4 + latitude * 3.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.065, abs(orbit));
+        } else if (uPattern < 4.5) {
+          float shard = sin(longitude * 5.0 + latitude * 2.0) * cos(latitude * 3.0);
+          panelFill = step(0.18, shard);
+          accentBand = 1.0 - smoothstep(0.035, 0.13, abs(sin(longitude * 5.0 - latitude * 1.7)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(shard));
+        } else if (uPattern < 5.5) {
+          float crown = cos(longitude * 6.0) * cos(latitude * 2.0);
+          panelFill = smoothstep(-0.05, 0.35, crown);
+          accentBand = 1.0 - smoothstep(0.04, 0.15, abs(sin(longitude * 6.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(crown));
+        } else if (uPattern < 6.5) {
+          float chevron = sin(longitude * 3.0 + abs(sin(latitude * 2.0)) * 2.0);
+          panelFill = step(0.0, chevron);
+          accentBand = 1.0 - smoothstep(0.04, 0.14, abs(sin(longitude * 3.0 - abs(sin(latitude * 2.0)) * 2.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(chevron));
+        } else if (uPattern < 7.5) {
+          float solar = sin(longitude * 2.0) * cos(latitude * 4.0);
+          panelFill = smoothstep(-0.1, 0.45, solar);
+          accentBand = 1.0 - smoothstep(0.035, 0.12, abs(sin(longitude * 2.0 + latitude * 0.6)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(solar));
+        } else if (uPattern < 8.5) {
+          float carbon = sin(longitude * 12.0) * sin(latitude * 12.0);
+          panelFill = step(0.0, carbon);
+          accentBand = 1.0 - smoothstep(0.025, 0.08, abs(sin(longitude * 12.0)));
+          secondaryBand = 1.0 - smoothstep(0.025, 0.08, abs(sin(latitude * 12.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.06, abs(carbon));
+        } else {
+          float tempest = sin(longitude * 1.8 + sin(latitude * 4.0) * 1.8);
+          panelFill = smoothstep(-0.2, 0.25, tempest);
+          accentBand = 1.0 - smoothstep(0.035, 0.13, abs(sin(longitude * 1.8 + sin(latitude * 4.0) * 2.0)));
+          seamA = 1.0 - smoothstep(0.02, 0.07, abs(tempest));
+        }
+        vec3 leather = mix(uBase, uPanel, panelFill * 0.82);
+        leather = mix(leather, uAccent, accentBand * 0.9);
+        leather = mix(leather, uBase, secondaryBand * 0.2);
         leather = mix(leather, uPanel * 0.42, max(seamA, seamB) * 0.92);
 
         vec3 n = normalize(vNormal);
@@ -303,7 +361,7 @@ function Ball3D({
     setColour("uAccent", accent);
     const patternLocation = gl.getUniformLocation(program, "uPattern");
     if (patternLocation)
-      gl.uniform1f(patternLocation, ["classic", "aurora", "storm", "eclipse"].indexOf(pattern));
+      gl.uniform1f(patternLocation, ["continental", "prism", "inferno", "orbit", "glacier", "royal", "emerald", "solar", "carbon", "tempest"].indexOf(pattern));
     const timeLocation = gl.getUniformLocation(program, "uTime");
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
@@ -366,7 +424,7 @@ function Ball3D({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [base, panel, accent, pattern, animate]);
+  }, [base, panel, accent, pattern, animate, staticMode]);
 
   return (
     <span className={`relative block ${className}`}>
@@ -377,11 +435,13 @@ function Ball3D({
         pattern={pattern}
         className="absolute inset-0 size-full"
       />
-      <canvas
-        ref={canvasRef}
-        className="relative z-10 block size-full"
-        aria-hidden
-      />
+      {!staticMode && (
+        <canvas
+          ref={canvasRef}
+          className="relative z-10 block size-full"
+          aria-hidden
+        />
+      )}
     </span>
   );
 }
@@ -466,7 +526,7 @@ function BallSvg({
           <path d="M-18 38 C18 3 55 15 83 43 C112 72 151 76 218 24" />
           <path d="M-18 115 C25 76 57 88 88 116 C119 145 157 153 218 102" />
         </g>
-        {pattern === "aurora" && (
+        {pattern === "prism" && (
           <g fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="5" opacity=".92">
             <path d="M-12 99 C32 61 61 75 92 103 S155 142 214 91" />
             <path
@@ -476,17 +536,74 @@ function BallSvg({
             />
           </g>
         )}
-        {pattern === "storm" && (
+        {pattern === "inferno" && (
           <g fill={accent} opacity=".92">
             <path d="M18 17 L72 37 L45 70 L93 91 L29 82 L50 51 Z" />
             <path d="M143 106 L190 87 L164 126 L201 145 L136 150 L160 124 Z" />
             <path d="M62 151 L104 132 L86 168 L120 184 L64 178 L79 159 Z" opacity=".78" />
           </g>
         )}
-        {pattern === "eclipse" && (
+        {pattern === "orbit" && (
           <g fill="none" stroke={accent} strokeWidth="6" opacity=".9">
             <path d="M-12 143 C34 68 83 43 131 56 S186 102 215 43" />
             <path d="M-7 158 C39 83 86 60 133 72 S185 117 210 59" stroke="#fff" strokeWidth="2.4" />
+          </g>
+        )}
+        {pattern === "continental" && (
+          <g stroke={accent} strokeWidth="3" fill="none" opacity=".96">
+            <path d="M100 20 L130 39 L137 73 L112 94 L78 82 L66 49 Z" />
+            <path d="M28 112 L57 93 L82 108 L78 140 L48 158 L20 140 Z" />
+            <path d="M132 116 L160 96 L187 113 L181 148 L151 166 L126 148 Z" />
+            <path d="M100 20 L112 94 M28 112 L78 140 M132 116 L181 148" />
+          </g>
+        )}
+        {pattern === "glacier" && (
+          <g fill="none" strokeLinecap="round">
+            <path d="M-8 38 L42 74 L70 48 L106 94 L145 57 L211 21" stroke="#fff" strokeWidth="8" opacity=".9" />
+            <path d="M-5 53 L45 89 L73 63 L109 109 L148 72 L214 36" stroke={accent} strokeWidth="3.5" />
+            <path d="M18 170 L64 130 L91 153 L132 111 L182 147" stroke={accent} strokeWidth="5" />
+          </g>
+        )}
+        {pattern === "royal" && (
+          <g fill="none" stroke={accent} strokeWidth="4" strokeLinejoin="round">
+            <path d="M100 27 L118 57 L151 47 L145 82 L175 101 L145 120 L151 154 L118 144 L100 174 L82 144 L49 154 L55 120 L25 101 L55 82 L49 47 L82 57 Z" />
+            <circle cx="100" cy="101" r="29" stroke="#fff" strokeWidth="2.5" />
+          </g>
+        )}
+        {pattern === "emerald" && (
+          <g fill={accent} opacity=".94">
+            <path d="M-8 32 L45 50 L68 91 L31 105 Z" />
+            <path d="M208 40 L156 58 L135 99 L174 111 Z" />
+            <path d="M-4 160 L51 137 L78 158 L40 194 Z" />
+            <path d="M205 168 L151 137 L125 160 L164 198 Z" />
+            <path d="M91 65 L111 65 L126 100 L111 135 L91 135 L76 100 Z" fill="none" stroke="#fff" strokeWidth="3" />
+          </g>
+        )}
+        {pattern === "solar" && (
+          <g fill="none" stroke={accent} strokeWidth="4" strokeLinecap="round">
+            <circle cx="100" cy="100" r="35" />
+            <circle cx="100" cy="100" r="49" strokeWidth="2" opacity=".7" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const angle = (i / 12) * Math.PI * 2;
+              const x1 = 100 + Math.cos(angle) * 57;
+              const y1 = 100 + Math.sin(angle) * 57;
+              const x2 = 100 + Math.cos(angle) * 82;
+              const y2 = 100 + Math.sin(angle) * 82;
+              return <path key={i} d={`M${x1} ${y1} L${x2} ${y2}`} />;
+            })}
+          </g>
+        )}
+        {pattern === "carbon" && (
+          <g fill="none" stroke={accent} strokeWidth="2.2" opacity=".92">
+            <path d="M-10 35 L210 165 M-10 65 L210 195 M-10 5 L180 120 M20 -5 L210 110 M-10 95 L150 195" />
+            <path d="M-10 165 L210 35 M-10 135 L180 25 M20 205 L210 75" stroke="#fff" strokeWidth="1.2" opacity=".7" />
+          </g>
+        )}
+        {pattern === "tempest" && (
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M-5 90 C30 30 70 30 95 84 C120 138 164 144 210 76" stroke={accent} strokeWidth="12" opacity=".9" />
+            <path d="M-5 105 C30 45 70 45 95 99 C120 153 164 159 210 91" stroke="#fff" strokeWidth="3" />
+            <path d="M-5 120 C30 60 70 60 95 114 C120 168 164 174 210 106" stroke={accent} strokeWidth="2.5" />
           </g>
         )}
         <g fill="#fff" opacity=".09">
