@@ -186,6 +186,7 @@ function mapActivity(rows: Row[]): ActivityEntry[] {
 const GameContext = createContext<Ctx | null>(null);
 type FootballCtx = { tap: () => boolean; settings: Settings; equippedBallSkin: string };
 const FootballContext = createContext<FootballCtx | null>(null);
+const EnergyContext = createContext<number>(0);
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(fresh);
@@ -560,9 +561,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   return (
     <GameContext.Provider value={value}>
-      <FootballContext.Provider value={footballValue}>{children}</FootballContext.Provider>
+      <EnergyContext.Provider value={state.energy}>
+        <FootballContext.Provider value={footballValue}>{children}</FootballContext.Provider>
+      </EnergyContext.Provider>
     </GameContext.Provider>
   );
+}
+
+export function useEnergy() {
+  return useContext(EnergyContext);
 }
 
 export function useFootballGame() {
