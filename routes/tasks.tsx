@@ -120,6 +120,19 @@ function Tasks() {
     const claim = claims.find((row) => String(row.task_id) === taskId && String(row.period_key) === key);
     const status = String(claim?.status ?? "");
     const manual = String(task.task_type) === "manual_review";
+    const taskKey = String(task.task_key ?? "").toLowerCase();
+    const isYouTube = taskKey.includes("youtube");
+    const isTelegramChannel = taskKey.includes("channel");
+    const isTelegramGroup = taskKey.includes("group");
+    const socialPlatform = isYouTube ? "YouTube" : isTelegramChannel || isTelegramGroup ? "Telegram" : "TikTok";
+    const socialTarget = isYouTube ? "YouTube channel" : isTelegramChannel ? "Telegram channel" : isTelegramGroup ? "Telegram group" : "TikTok profile";
+    const socialUrl = isYouTube
+      ? "https://www.youtube.com/@FootballCoinOfficial"
+      : isTelegramChannel
+        ? "https://t.me/footballcoinofficial"
+        : isTelegramGroup
+          ? "https://t.me/+6kpAhVH0LlpiNTE0"
+          : "https://www.tiktok.com/@footballcoin5";
     const progress = progressFor(task);
     const target = Math.max(1, Number(task.target_count) || 1);
     const complete = progress >= target;
@@ -145,21 +158,21 @@ function Tasks() {
         {manual ? (
           <>
             <a
-              href={String(task.task_key).includes("youtube") ? "https://www.youtube.com/@FootballCoinOfficial" : "https://www.tiktok.com/@footballcoin5"}
+              href={socialUrl}
               target="_blank"
               rel="noreferrer"
               className="gold-button flex min-h-10 items-center justify-center rounded-lg text-xs font-bold"
             >
-              Open official {String(task.task_key).includes("youtube") ? "YouTube channel" : "TikTok profile"}
+              Open official {socialTarget}
             </a>
             <label className="block text-[10px] font-semibold text-muted-foreground" htmlFor={`proof-${taskId}`}>
-              Your public {String(task.task_key).includes("youtube") ? "YouTube" : "TikTok"} username
+              Your public {socialPlatform} username
             </label>
             <input
               id={`proof-${taskId}`}
               value={proof[taskId] ?? ""}
               onChange={(event) => setProof((current) => ({ ...current, [taskId]: event.target.value }))}
-              placeholder={String(task.task_key).includes("youtube") ? "@yourYouTubeHandle" : "@yourTikTokUsername"}
+              placeholder={isYouTube ? "@yourYouTubeHandle" : socialPlatform === "Telegram" ? "@yourTelegramUsername" : "@yourTikTokUsername"}
               disabled={pending || claimed}
               className="surface min-h-11 w-full rounded-lg px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
             />
