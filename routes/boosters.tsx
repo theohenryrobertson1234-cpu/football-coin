@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Clock3, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 import { PageTitle } from '@/components/game/ui';
 import { Button } from '@/components/ui/button';
@@ -16,12 +16,14 @@ const naira = (value:number) => `₦${value.toLocaleString('en-NG')}`;
 function Boosters() {
   const {playerData,authenticated,authLoading,playerDataLoading,playerDataErrors,refreshPlayerData,refreshWallet} = useGame();
   const [busy,setBusy]=useState<string|null>(null);
+  const checkoutLock=useRef(false);
   const [notice,setNotice]=useState('');
   const [now,setNow]=useState(0);
   const [selection,setSelection]=useState<Record<string,string>>({});
   useEffect(()=>{setNow(Date.now());const timer=window.setInterval(()=>setNow(Date.now()),30000);return()=>window.clearInterval(timer);},[]);
   const buy = async (item:Row) => {
-    const id=boosterItemId(item); if(!id || !authenticated || busy) return;
+    const id=boosterItemId(item); if(!id || !authenticated || checkoutLock.current) return;
+    checkoutLock.current=true;
     setBusy(id);setNotice('');
     try {
       const checkout=await purchaseBooster(id);
@@ -31,7 +33,7 @@ function Boosters() {
       setNotice(status==='paid' ? 'Payment submitted. Your booster will appear once the purchase is complete.' : status==='cancelled' ? 'Payment cancelled. No booster was activated.' : 'Checkout opened. Complete your payment to receive your booster.');
       await Promise.all([refreshPlayerData(),refreshWallet()]);
     } catch {setNotice("We couldn't complete your purchase. Please try again.");}
-    finally {setBusy(null);}
+    finally {checkoutLock.current=false;setBusy(null);}
   };
   const owned=[...playerData.activeBoosters,...playerData.inventory.filter(row=>!playerData.activeBoosters.some(active=>pick(active,'inventory_id')===row['id']))];
   return <div className="gold-world space-y-5">
