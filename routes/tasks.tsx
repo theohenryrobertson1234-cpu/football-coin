@@ -120,10 +120,13 @@ function Tasks() {
     const claim = claims.find((row) => String(row.task_id) === taskId && String(row.period_key) === key);
     const status = String(claim?.status ?? "");
     const manual = String(task.task_type) === "manual_review";
-    const taskKey = String(task.task_key ?? "").toLowerCase();
-    const isYouTube = taskKey.includes("youtube");
-    const isTelegramChannel = taskKey.includes("channel");
-    const isTelegramGroup = taskKey.includes("group");
+    const taskIdentity = [task.task_key, task.title, task.description]
+      .map((value) => String(value ?? ""))
+      .join(" ")
+      .toLowerCase();
+    const isYouTube = taskIdentity.includes("youtube");
+    const isTelegramChannel = taskIdentity.includes("channel");
+    const isTelegramGroup = taskIdentity.includes("group");
     const socialPlatform = isYouTube ? "YouTube" : isTelegramChannel || isTelegramGroup ? "Telegram" : "TikTok";
     const socialTarget = isYouTube ? "YouTube channel" : isTelegramChannel ? "Telegram channel" : isTelegramGroup ? "Telegram group" : "TikTok profile";
     const socialUrl = isYouTube
