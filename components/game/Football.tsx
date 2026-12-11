@@ -12,7 +12,7 @@ export const Football = memo(function Football() {
   const skin = BALL_SKINS.find((item) => item.id === equippedBallSkin) ?? BALL_SKINS[0]!;
   const empty = energy < GAME_CONFIG.energy.costPerTap;
   const popLayerRef = useRef<HTMLDivElement>(null);
-  const popTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const popTimers = useRef(new Map<HTMLElement, ReturnType<typeof setTimeout>>());
   useEffect(() => {
     const timers = popTimers.current;
     return () => {
@@ -38,11 +38,9 @@ export const Football = memo(function Football() {
     while (layer.childElementCount >= 8) {
       const oldest = layer.firstElementChild;
       if (!oldest) break;
-      const oldTimer = Number(oldest.getAttribute("data-pop-timer"));
-      if (oldTimer) {
-        window.clearTimeout(oldTimer);
-        popTimers.current.delete(oldTimer);
-      }
+      const oldTimer = popTimers.current.get(oldest as HTMLElement);
+      if (oldTimer !== undefined) clearTimeout(oldTimer);
+      popTimers.current.delete(oldest as HTMLElement);
       oldest.remove();
     }
     const pop = document.createElement("span");
@@ -72,12 +70,11 @@ export const Football = memo(function Football() {
       }
     }
     layer.appendChild(pop);
-    const timer = window.setTimeout(() => {
-      popTimers.current.delete(timer);
+    const timer = setTimeout(() => {
+      popTimers.current.delete(pop);
       pop.remove();
     }, 900);
-    pop.setAttribute("data-pop-timer", String(timer));
-    popTimers.current.add(timer);
+    popTimers.current.set(pop, timer);
   };
 
   const onActivate = (e: MouseEvent<HTMLButtonElement>) => {
