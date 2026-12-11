@@ -61,7 +61,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     >
       {!isIntro && <StadiumBackdrop videoEnabled={pathname === "/"} />}
       <main
-        className={`relative z-10 min-w-0 flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}
+        key={pathname}
+        className={`relative z-10 min-w-0 flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"} ${isIntro ? "" : "animate-page-in"}`}
       >
         {children}
       </main>
