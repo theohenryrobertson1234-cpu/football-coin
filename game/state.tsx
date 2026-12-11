@@ -184,6 +184,8 @@ function mapActivity(rows: Row[]): ActivityEntry[] {
 }
 
 const GameContext = createContext<Ctx | null>(null);
+type FootballCtx = { tap: () => boolean; settings: Settings; equippedBallSkin: string };
+const FootballContext = createContext<FootballCtx | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GameState>(fresh);
@@ -516,6 +518,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   // GameProvider also updates for background loading flags. Memoizing the
   // context value prevents those renders from needlessly notifying every page.
+  const footballValue = useMemo<FootballCtx>(() => ({
+    tap,
+    settings,
+    equippedBallSkin: state.equippedBallSkin,
+  }), [tap, settings, state.equippedBallSkin]);
+
   const value = useMemo<Ctx>(() => ({
     state,
     settings,
@@ -550,7 +558,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
     updateSettings, claimMission, claimTask, resetDemo,
   ]);
 
-  return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
+  return (
+    <GameContext.Provider value={value}>
+      <FootballContext.Provider value={footballValue}>{children}</FootballContext.Provider>
+    </GameContext.Provider>
+  );
+}
+
+export function useFootballGame() {
+  const context = useContext(FootballContext);
+  if (!context) throw new Error("useFootballGame must be used inside GameProvider");
+  return context;
 }
 
 export function useGame() {
