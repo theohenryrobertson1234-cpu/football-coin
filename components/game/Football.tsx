@@ -54,7 +54,7 @@ export function Football() {
       <div aria-hidden className="absolute inset-[12%] rounded-full bg-primary/10 blur-3xl" />
       <div
         aria-hidden
-        className="animate-shadow-idle absolute bottom-[4%] h-5 w-1/2 rounded-full bg-background blur-md"
+        className={`${settings.reducedMotion ? "" : "animate-shadow-idle"} absolute bottom-[4%] h-5 w-1/2 rounded-full bg-background blur-md`}
       />
       <button
         type="button"
@@ -69,7 +69,7 @@ export function Football() {
         onLostPointerCapture={() => setPressed(false)}
         className="relative size-[82%] touch-manipulation select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
-        <span className={`block size-full ${empty ? "" : "animate-ball-idle"}`}>
+        <span className={`block size-full ${empty || settings.reducedMotion ? "" : "animate-ball-idle"}`}>
           <span
             className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""}`}
           >
@@ -93,7 +93,7 @@ export function Football() {
                 className="animate-impact-ring absolute left-0 top-0 size-12 rounded-full border-2 border-primary/80"
               />
             )}
-            <span className="animate-float-up font-display text-gold absolute left-0 top-0 text-2xl font-bold">
+            <span className={`${settings.reducedMotion ? "" : "animate-float-up"} font-display text-gold absolute left-0 top-0 text-2xl font-bold`}>
               +{GAME_CONFIG.rewards.fcPerTap}
             </span>
             {!settings.reducedMotion &&
