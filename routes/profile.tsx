@@ -70,7 +70,7 @@ function Profile() {
             )}
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            Your player profile
+            Authenticated player profile · synced from Football Coin
           </p>
           <p className="text-xs text-muted-foreground">
             Level {lvl.level} · {lvl.rank}
@@ -145,7 +145,7 @@ function Profile() {
             return (
               <div key={skin.id} className="gold-card rounded-xl p-3">
                 <div className="mx-auto mb-2 flex size-20 items-center justify-center">
-                  <BallPreview skin={skin} animate={false} />
+                  <BallPreview skin={skin} animate={false} staticMode />
                 </div>
                 <p className="text-center text-xs font-semibold">{skin.name}</p>
                 <p className="mt-1 text-center text-[10px] text-muted-foreground">
