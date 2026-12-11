@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       className="gold-world relative isolate mx-auto flex min-h-dvh w-full max-w-md flex-col"
       onClickCapture={handleUiSound}
     >
-      {pathname === "/" && <StadiumBackdrop />}
+      {!isIntro && <StadiumBackdrop videoEnabled={pathname === "/"} />}
       <main
         className={`relative z-10 min-w-0 flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"}`}
       >
