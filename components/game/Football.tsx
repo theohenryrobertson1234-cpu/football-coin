@@ -377,6 +377,9 @@ function Ball3D({
     let running = true;
     let inView = true;
     const draw = (now: number) => {
+      // A queued frame has fired; clear its handle before any early return.
+      // Otherwise a hidden-tab frame can leave a stale handle and block restart.
+      frame = 0;
       if (!running || !inView || document.visibilityState !== "visible") return;
       if (now - last >= 40) {
         last = now;
