@@ -1,15 +1,15 @@
 import { memo, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { GAME_CONFIG } from "@/game/config";
 import { playTapSound } from "@/game/sound";
-import { useGame } from "@/game/state";
+import { useFootballGame } from "@/game/state";
 import { BALL_SKINS, type BallSkin } from "@/game/ballSkins";
 
 type Pop = { id: number; x: number; y: number };
 const SPARKS = 6;
 
-export function Football() {
-  const { tap, state, settings } = useGame();
-  const skin = BALL_SKINS.find((item) => item.id === state.equippedBallSkin) ?? BALL_SKINS[0]!;
+export const Football = memo(function Football() {
+  const { tap, settings, equippedBallSkin } = useFootballGame();
+  const skin = BALL_SKINS.find((item) => item.id === equippedBallSkin) ?? BALL_SKINS[0]!;
   const [pops, setPops] = useState<Pop[]>([]);
   const [pressed, setPressed] = useState(false);
   const idRef = useRef(0);
@@ -21,8 +21,6 @@ export function Football() {
       timers.clear();
     };
   }, []);
-  const empty = state.energy < GAME_CONFIG.energy.costPerTap;
-
   const fire = (x: number, y: number) => {
     if (!tap()) return;
     playTapSound();
@@ -58,9 +56,7 @@ export function Football() {
       />
       <button
         type="button"
-        aria-label={empty ? "Out of energy" : "Tap the football"}
-        aria-disabled={empty}
-        disabled={empty}
+        aria-label="Tap the football"
         onPointerDown={() => setPressed(true)}
         onClick={onActivate}
         onPointerUp={() => setPressed(false)}
@@ -69,9 +65,9 @@ export function Football() {
         onLostPointerCapture={() => setPressed(false)}
         className="relative size-[82%] touch-manipulation select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
-        <span className={`block size-full ${empty || settings.reducedMotion ? "" : "animate-ball-idle"}`}>
+        <span className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-idle"}`}>
           <span
-            className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} ${empty ? "opacity-50 grayscale" : ""}`}
+            className={`block size-full transition-transform duration-100 ease-out ${pressed ? "scale-[0.92]" : "scale-100"} `}
           >
             <span
               className={`block size-full ${settings.reducedMotion ? "" : "animate-ball-impact"}`}
@@ -115,7 +111,7 @@ export function Football() {
       </button>
     </div>
   );
-}
+});
 
 /** Reusable skin artwork for the pitch and the player's collection. */
 export function BallPreview({
