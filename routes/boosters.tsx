@@ -4,7 +4,7 @@ import { Clock3, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 import { PageTitle } from '@/components/game/ui';
 import { Button } from '@/components/ui/button';
 import { useGame } from '@/game/state';
-import { openInvoice, pick, purchaseBooster, type Row } from '@/game/backend';
+import { openInvoice, pick, pickNumber, purchaseBooster, type Row } from '@/game/backend';
 import { BOOSTER_PRICING, BOOSTER_RANKS, BOOSTER_SUBLEVELS } from '@/game/config';
 import { boosterItemId, boosterStatus, countdown, matchesBoosterTier, verifiedBoosterBenefits } from '@/game/presentation';
 export const Route = createFileRoute('/boosters')({head:()=>({meta:[
@@ -49,11 +49,14 @@ function Boosters() {
         const item=items.find(row=>boosterItemId(row)===selection[rank.id]) ?? items[0];
         const id=boosterItemId(item);
         const benefits=item?verifiedBoosterBenefits(item,playerData.boosterBenefits):[];
+        const itemPrice=item?pickNumber(item,'price_ngn'):undefined;
+        const starsPrice=item?pickNumber(item,'price_stars'):undefined;
+        const priceReady=Number.isFinite(itemPrice)&&Number(itemPrice)>0&&Number.isFinite(starsPrice)&&Number(starsPrice)>0;
         return <article key={rank.id} className="gold-card rounded-lg p-4">
-          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="gold-icon flex size-10 items-center justify-center rounded-lg font-display text-xl font-bold">{String(index+1).padStart(2,'0')}</span><h2 className="font-display text-2xl font-bold uppercase">{rank.name}</h2></div><p className="font-display text-2xl font-bold text-gold">{naira(tier.naira)}</p></div>
+          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="gold-icon flex size-10 items-center justify-center rounded-lg font-display text-xl font-bold">{String(index+1).padStart(2,'0')}</span><h2 className="font-display text-2xl font-bold uppercase">{rank.name}</h2></div><div className="text-right"><p className="font-display text-2xl font-bold text-gold">{item?(priceReady?naira(Number(itemPrice)):'Price unavailable'):playerDataLoading?'Loading price…':'Unavailable'}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{priceReady?`${Number(starsPrice).toLocaleString('en-NG')} Telegram Stars`:'Verified Stars price required'}</p></div></div>
           {items.length>1 && <div className="mt-3 flex flex-wrap gap-2">{items.map((entry,i)=>{const entryId=boosterItemId(entry);if(!entryId)return null;return <Button key={entryId} variant={entryId===id?'default':'outline'} size="sm" aria-pressed={entryId===id} onClick={()=>setSelection(current=>({...current,[rank.id]:entryId}))}>{String(pick(entry,'display_name','name') ?? `Level ${BOOSTER_SUBLEVELS[i] ?? i+1}`)}</Button>;})}</div>}
           {benefits.length>0?<dl className="mt-3 grid grid-cols-2 gap-2 text-xs">{benefits.map(benefit=><div key={benefit.label}><dt className="text-muted-foreground">{benefit.label}</dt><dd className="mt-0.5 font-bold text-primary">{benefit.value.toLocaleString('en-NG')}</dd></div>)}</dl>:<p className="mt-3 text-xs text-muted-foreground">{playerDataLoading?'Loading benefits…':'Benefits will be displayed when available.'}</p>}
-          <Button className="gold-button mt-4 min-h-11 w-full" disabled={!authenticated || !id || busy!==null || playerDataLoading} onClick={()=>item && void buy(item)}><Zap/>{busy===id && id?'Opening checkout…':id?'Buy with Telegram Stars':'Coming soon'}</Button>
+          <Button className="gold-button mt-4 min-h-11 w-full" disabled={!authenticated || !id || !priceReady || busy!==null || playerDataLoading} onClick={()=>item && void buy(item)}><Zap/>{busy===id && id?'Opening checkout…':id?'Buy with Telegram Stars':'Coming soon'}</Button>
           {!id && <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{authenticated?'This booster is temporarily unavailable. Please try another.':'Open Football Coin in Telegram to purchase boosters.'}</p>}
         </article>;
       })}
