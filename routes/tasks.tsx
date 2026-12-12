@@ -34,6 +34,7 @@ function Tasks() {
   const { claimTask, state, playerData } = useGame();
   const [tasks, setTasks] = useState<Row[]>([]);
   const [claims, setClaims] = useState<Row[]>([]);
+  const [missionClaimRows, setMissionClaimRows] = useState<Row[]>([]);
   const [proof, setProof] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -43,12 +44,14 @@ function Tasks() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [taskRows, claimRows] = await Promise.all([
+      const [taskRows, claimRows, missionRows] = await Promise.all([
         selectRows<Row>("tasks", { active: "eq.true", order: "cadence.asc" }),
         selectRows<Row>("task_claims", { order: "created_at.desc", limit: "100" }),
+        selectRows<Row>("player_mission_claims", { order: "claimed_at.desc", limit: "100" }),
       ]);
       setTasks(taskRows.filter((task) => Number(task.reward_coins) > 0));
       setClaims(claimRows);
+      setMissionClaimRows(missionRows);
       setError("");
     } catch {
       setError("Tasks could not load. Please reopen the game and try again.");
@@ -65,7 +68,9 @@ function Tasks() {
   const monday = periodKey("weekly");
   const dailyTaps = String(stats.daily_key ?? "") === currentDay ? pickNumber(stats, "daily_taps") ?? 0 : 0;
   const weeklyTaps = String(stats.weekly_key ?? "") === monday ? pickNumber(stats, "weekly_taps") ?? 0 : 0;
-  const missionClaims = playerData.activity.filter((event) => String(event.event_type) === "mission_claim").length;
+  // The activity feed is deliberately capped at 50 rows; use the dedicated claim table
+  // so lifetime mission progress does not disappear after a player generates more activity.
+  const missionClaims = missionClaimRows.length;
 
   const progressFor = (task: Row) => {
     const type = String(task.progress_type ?? "");
