@@ -5,6 +5,7 @@ import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
 import { Button } from "@/components/ui/button";
 import { GAME_CONFIG } from "@/game/config";
+import { boosterStatus } from "@/game/presentation";
 import { fmt, useEnergy, useHomeGame } from "@/game/state";
 
 export const Route = createFileRoute("/")({
@@ -201,6 +202,31 @@ function HomeGame() {
                 {miningMessage}
               </p>
             )}
+          </section>
+        )}
+
+        {authenticated && playerData.activeBoosters.some((booster) => boosterStatus(booster, Date.now()).label === "Active") && (
+          <section className="gold-card rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-primary">Club advantage</p>
+                <h2 className="mt-1 font-display text-xl font-bold uppercase">Active power-ups</h2>
+              </div>
+              <div className="gold-icon flex size-10 items-center justify-center rounded-xl"><Zap className="size-5" /></div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {playerData.activeBoosters
+                .filter((booster) => boosterStatus(booster, Date.now()).label === "Active")
+                .slice(0, 3)
+                .map((booster, index) => (
+                  <span key={String(booster["id"] ?? index)} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-[11px] font-bold text-primary">
+                    {String(booster["name"] ?? booster["display_name"] ?? booster["booster_id"] ?? "Power-up")}
+                  </span>
+                ))}
+            </div>
+            <Link to="/boosters" className="mt-3 flex items-center justify-between text-xs font-semibold text-muted-foreground">
+              Manage your boosts <ChevronRight className="size-4" />
+            </Link>
           </section>
         )}
 
