@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - performance-smoothness-pass-1
+      - football-coin-gold-world-design
 
 permissions:
   contents: read
