@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins } from "lucide-react";
+import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins, Flame, Trophy, ArrowUpRight } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
 import { Button } from "@/components/ui/button";
@@ -219,51 +219,57 @@ function HomeGame() {
           </div>
           <ChevronRight className="size-4 text-muted-foreground" />
         </Link>
-        <div className="grid grid-cols-[1fr_auto] gap-3">
-          <section className="gold-card rounded-2xl p-4">
-            <div className="mb-2 flex items-center justify-between text-xs">
-              <span className="font-semibold">
-                Level {lvl.level} · {lvl.rank}
-              </span>
-              <span className="tabular-nums text-muted-foreground">
-                {fmt(state.xp)}
-                {lvl.nextXp ? ` / ${fmt(lvl.nextXp)}` : ""} XP
-              </span>
+        <section className="gold-card overflow-hidden rounded-3xl p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-primary">Career progression</p>
+              <h2 className="mt-1 font-display text-2xl font-bold uppercase">Level {lvl.level} <span className="text-gold">· {lvl.rank}</span></h2>
             </div>
-            <p className="mt-2 text-[10px] text-muted-foreground">
-              {lvl.nextXp === null
-                ? "You have reached the current progression ceiling."
-                : `${fmt(lvl.nextXp)} XP remaining to the next level, `}
-            </p>
-          </section>
-          <section
-            className="gold-card flex flex-col justify-center rounded-2xl px-4"
-            aria-label="Engagement points"
-          >
-            <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              <Sparkles className="size-3 text-ep" /> EP
-            </span>
-            <span className="font-display text-xl font-semibold tabular-nums text-ep">
-              {fmt(state.ep)}
-            </span>
+            <div className="gold-icon flex size-12 items-center justify-center rounded-2xl"><Trophy className="size-6" /></div>
+          </div>
+          {(() => {
+            const current = GAME_CONFIG.levels.find((row) => row.level === lvl.level);
+            const next = GAME_CONFIG.levels.find((row) => row.level === lvl.level + 1);
+            const startXp = current?.xp ?? 0;
+            const endXp = next?.xp;
+            const progress = endXp ? Math.max(0, Math.min(1, (state.xp - startXp) / (endXp - startXp))) : 1;
+            return (
+              <>
+                <div className="mt-4 flex items-end justify-between gap-2 text-xs">
+                  <span className="font-semibold tabular-nums">{fmt(state.xp)} XP earned</span>
+                  <span className="text-right text-muted-foreground">{endXp ? `${fmt(lvl.nextXp ?? Math.max(0, endXp - state.xp))} XP to Level ${lvl.level + 1}` : "Top rank reached"}</span>
+                </div>
+                <div className="mt-2 h-3 overflow-hidden rounded-full bg-black/45 p-0.5">
+                  <div className="gold-meter h-full rounded-full transition-[width] duration-500" style={{ width: `${progress * 100}%` }} />
+                </div>
+              </>
+            );
+          })()}
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-primary/20 bg-black/20 p-3">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><Flame className="size-3.5 text-orange-400" /> Daily streak</div>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums">{state.dailyStreak.current} <span className="text-xs font-semibold text-muted-foreground">days</span></p>
+              <p className="text-[10px] text-muted-foreground">{state.dailyStreak.current > 0 ? "Keep your run alive" : "Play today to begin"}</p>
+            </div>
+            <div className="rounded-xl border border-primary/20 bg-black/20 p-3">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><Trophy className="size-3.5 text-primary" /> Best streak</div>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums">{state.dailyStreak.best} <span className="text-xs font-semibold text-muted-foreground">days</span></p>
+              <p className="text-[10px] text-muted-foreground">Personal record</p>
+            </div>
+          </div>
+        </section>
+        <div className="grid grid-cols-[1fr_auto] gap-3">
+          <Link to="/tasks" className="gold-card flex items-center gap-3 rounded-2xl p-3">
+            <div className="gold-icon flex size-10 items-center justify-center rounded-xl"><ClipboardList className="size-5 text-primary" /></div>
+            <div className="min-w-0 flex-1"><p className="text-sm font-bold">Daily objectives</p><p className="text-[10px] text-muted-foreground">Check challenges and earn rewards</p></div>
+            <ArrowUpRight className="size-4 text-muted-foreground" />
+          </Link>
+          <section className="gold-card flex min-w-[88px] flex-col justify-center rounded-2xl px-3" aria-label="Engagement points">
+            <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="size-3 text-ep" /> EP</span>
+            <span className="font-display text-xl font-semibold tabular-nums text-ep">{fmt(state.ep)}</span>
           </section>
         </div>
 
-        <Link
-          to="/tasks"
-          className="gold-card flex items-center gap-3 rounded-2xl p-3 transition-transform active:scale-[0.99]"
-        >
-          <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
-            <ClipboardList className="size-5 text-primary" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold">Task centre</p>
-            <p className="text-[10px] text-muted-foreground">
-              Explore community tasks and challenges
-            </p>
-          </div>
-          <ChevronRight className="size-4 text-muted-foreground" />
-        </Link>
       </div>
     </div>
   );
