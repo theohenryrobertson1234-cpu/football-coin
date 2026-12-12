@@ -186,7 +186,7 @@ function mapActivity(rows: Row[]): ActivityEntry[] {
 const GameContext = createContext<Ctx | null>(null);
 type FootballCtx = { tap: () => boolean; settings: Settings; equippedBallSkin: string };
 type HomeCtx = {
-  state: Pick<GameState, "fc" | "xp" | "ep" | "energyMax" | "energyRegenSeconds" | "progressionLevel" | "progressionRank" | "xpToNext">;
+  state: Pick<GameState, "fc" | "xp" | "ep" | "energyMax" | "energyRegenSeconds" | "progressionLevel" | "progressionRank" | "xpToNext"> & { dailyStreak: GameState["dailyStreak"] };
   ready: boolean;
   authenticated: boolean;
   authLoading: boolean;
@@ -546,6 +546,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       progressionLevel: state.progressionLevel,
       progressionRank: state.progressionRank,
       xpToNext: state.xpToNext,
+      dailyStreak: state.dailyStreak,
     },
     ready,
     authenticated,
@@ -555,7 +556,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     claimAutoMining,
   }), [
     state.fc, state.xp, state.ep, state.energyMax, state.energyRegenSeconds,
-    state.progressionLevel, state.progressionRank, state.xpToNext,
+    state.progressionLevel, state.progressionRank, state.xpToNext, state.dailyStreak,
     ready, authenticated, authLoading, actionError, playerData, claimAutoMining,
   ]);
 
