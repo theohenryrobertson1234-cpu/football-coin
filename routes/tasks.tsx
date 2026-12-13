@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Clock3, RefreshCw, ShieldCheck, Trophy } from "lucide-react";
+import { Check, Clock3, RefreshCw, ShieldCheck, Trophy, Coins, Target } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { pickNumber, selectRows, type Row } from "@/game/backend";
 import { useGame } from "@/game/state";
@@ -71,6 +71,15 @@ function Tasks() {
   // The activity feed is deliberately capped at 50 rows; use the dedicated claim table
   // so lifetime mission progress does not disappear after a player generates more activity.
   const missionClaims = missionClaimRows.length;
+  const currentClaims = tasks.map((task) => {
+    const cadence = String(task.cadence ?? "once");
+    return claims.find((row) => String(row.task_id) === String(task.id) && String(row.period_key) === periodKey(cadence));
+  });
+  const completedCount = currentClaims.filter((claim) => String(claim?.status ?? "") === "verified").length;
+  const pendingCount = currentClaims.filter((claim) => String(claim?.status ?? "") === "pending").length;
+  const totalRewards = tasks.reduce((sum, task) => sum + Math.max(0, Number(task.reward_coins) || 0), 0);
+  const claimedRewards = tasks.reduce((sum, task, index) => sum + (String(currentClaims[index]?.status ?? "") === "verified" ? Math.max(0, Number(task.reward_coins) || 0) : 0), 0);
+  const completion = tasks.length ? Math.round(completedCount / tasks.length * 100) : 0;
 
   const progressFor = (task: Row) => {
     const type = String(task.progress_type ?? "");
@@ -219,6 +228,22 @@ function Tasks() {
   return (
     <div className="gold-world space-y-4">
       <PageTitle title="Task centre" subtitle="Complete challenges and earn FC rewards." />
+      <section className="gold-card space-y-4 rounded-2xl p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-primary">Your challenge season</p><h2 className="mt-1 font-display text-2xl font-bold uppercase">Make every tap count</h2></div>
+          <div className="gold-icon flex size-12 items-center justify-center rounded-2xl"><Target className="size-6 text-primary"/></div>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-primary/20 bg-background/40 p-3"><p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Completed</p><p className="mt-1 font-display text-2xl font-bold tabular-nums">{loading ? "—" : completedCount}<span className="text-xs text-muted-foreground">/{tasks.length}</span></p></div>
+          <div className="rounded-xl border border-primary/20 bg-background/40 p-3"><p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">In review</p><p className="mt-1 font-display text-2xl font-bold tabular-nums">{loading ? "—" : pendingCount}</p></div>
+          <div className="rounded-xl border border-primary/20 bg-background/40 p-3"><p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">FC earned</p><p className="mt-1 font-display text-2xl font-bold tabular-nums text-gold">{loading ? "—" : claimedRewards.toLocaleString("en-NG")}</p></div>
+        </div>
+        <div>
+          <div className="mb-2 flex items-center justify-between text-[10px]"><span className="font-semibold text-muted-foreground">Challenge completion</span><span className="font-bold text-primary">{loading ? "—" : `${completion}%`}</span></div>
+          <div className="h-2.5 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{width: `${completion}%`}}/></div>
+        </div>
+        <div className="flex items-center justify-between rounded-xl bg-primary/5 px-3 py-2.5 text-xs"><span className="flex items-center gap-2 text-muted-foreground"><Coins className="size-4 text-gold"/>Total rewards across loaded tasks</span><span className="font-display text-lg font-bold text-gold">+{totalRewards.toLocaleString("en-NG")} FC</span></div>
+      </section>
       <section className="gold-card rounded-2xl p-4">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
