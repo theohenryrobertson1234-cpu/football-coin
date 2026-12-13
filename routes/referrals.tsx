@@ -17,7 +17,6 @@ function Referrals() {
   const [busy,setBusy]=useState(false);
   const lock=useRef(false);
   const [notice,setNotice]=useState('');
-  const [error,setError]=useState('');
   const [cashEligible,setCashEligible]=useState(false);
   const [cashouts,setCashouts]=useState<Row[]>([]);
   const [checking,setChecking]=useState(false);
@@ -50,23 +49,23 @@ function Referrals() {
     const timer=window.setInterval(refreshVisible,60000);
     return()=>{document.removeEventListener('visibilitychange',refreshVisible);window.clearInterval(timer);};
   },[refreshStatus]);
-  const copy=async()=>{if(!inviteLink)return;try{await navigator.clipboard.writeText(inviteLink);setCopied(true);setNotice('Invite link copied.');setError('');}catch{setError('Clipboard unavailable. Select and copy your link above.');}};
+  const copy=async()=>{if(!inviteLink)return;try{await navigator.clipboard.writeText(inviteLink);setCopied(true);setNotice('Invite link copied.');}catch{/* Invite link remains selectable if clipboard access is unavailable. */}};
   const share=async()=>{
     if(!inviteLink)return;
     const url=`https://t.me/share/url?url=${encodeURIComponent(inviteLink)}&text=${encodeURIComponent('Join me on Football Coin')}`;
     if(window.Telegram?.WebApp?.openTelegramLink){window.Telegram.WebApp.openTelegramLink(url);return;}
-    try{if(navigator.share)await navigator.share({title:'Football Coin',url:inviteLink});else await copy();}catch(reason){if(!(reason instanceof Error)||reason.name!=='AbortError')setError('Sharing is unavailable. Copy your invite link instead.');}
+    try{if(navigator.share)await navigator.share({title:'Football Coin',url:inviteLink});else await copy();}catch(reason){if(!(reason instanceof Error)||reason.name!=='AbortError')/* Sharing availability does not affect referral rewards. */}
   };
   const unavailable=!authenticated || playerDataLoading || checking || !statusReady || statusError || playerDataErrors.includes('referrals') || pendingCash || progress.groups<1;
   const redeem=async()=>{
     if(lock.current || unavailable)return;
-    lock.current=true;setBusy(true);setNotice('');setError('');
+    lock.current=true;setBusy(true);setNotice('');
     let partialFc=0;
     let partialMilestones=0;
     try {
       if(option==='cash'){
         // Recheck live eligibility immediately before the authoritative cashout RPC.
-        if(await canAccessReferralCentre()!==true){setCashEligible(false);setError('An active booster worth at least ₦2,000 is required for manual cashout.');return;}
+        if(await canAccessReferralCentre()!==true){setCashEligible(false);return;}
         const receipt=await requestReferralCashout(bankName.trim(),accountNumber.trim(),accountName.trim());
         setNotice(`Cashout milestone ${receipt.milestoneNumber}: ${receipt.status}. Requested ₦${receipt.amountNgn.toLocaleString('en-NG')} for manual review; this is not a completed payment.`);
         setBankName('');setAccountNumber('');setAccountName('');
@@ -85,7 +84,6 @@ function Referrals() {
       await Promise.all([refreshWallet(),refreshPlayerData(),refreshStatus()]);
     }catch{
       if(partialFc>0)setNotice(`${partialFc.toLocaleString('en-NG')} FC awarded for ${partialMilestones} milestone(s). Some remaining milestones could not be redeemed. Refresh and try again.`);
-      else setError("We couldn't complete that request. Please try again.");
       await Promise.all([refreshPlayerData(),refreshStatus()]);
     }
     finally{lock.current=false;setBusy(false);}
@@ -98,11 +96,11 @@ function Referrals() {
       {!authenticated && <p role="status" className="text-xs text-primary">{authLoading?'Loading your Telegram account…':'Open the game in Telegram to load your personal invite link.'}</p>}
       <p className="break-all select-text rounded-lg border border-border bg-background/50 p-3 text-xs font-semibold text-primary">{inviteLink || (playerDataLoading?'Loading your personal link…':'Your invite link is temporarily unavailable. Please try again.')}</p>
       <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="min-h-11" onClick={()=>void copy()} disabled={!inviteLink}>{copied?<Check/>:<Copy/>}Copy link</Button><Button className="gold-button min-h-11" onClick={()=>void share()} disabled={!inviteLink}><Share2/>Share</Button></div>
-      {notice&&<p role="status" className="text-xs leading-relaxed text-primary">{notice}</p>}{error&&<p role="alert" className="text-xs leading-relaxed text-destructive">{error}</p>}
+      {notice&&<p role="status" className="text-xs leading-relaxed text-primary">{notice}</p>}
     </section>
     <section className="space-y-4" aria-label="Qualified referral milestones">
       <div className="flex items-center justify-between"><h2 className="font-display text-xl font-bold uppercase">Milestone tracker</h2><Button variant="ghost" size="icon" aria-label="Refresh referral records" disabled={!authenticated || busy || checking || playerDataLoading} onClick={()=>void Promise.all([refreshPlayerData(),refreshStatus()])}><RefreshCw className={checking?'animate-spin':''}/></Button></div>
-      {playerDataErrors.includes('referrals')&&<p role="alert" className="text-xs text-destructive">We couldn't load your referral progress. Please refresh and try again.</p>}
+      
       <div className="grid grid-cols-2 gap-3"><div><p className="font-display text-4xl font-bold text-gold">{playerDataLoading?'—':progress.qualified}</p><p className="text-xs text-muted-foreground">Qualified referrals</p></div><div><p className="font-display text-4xl font-bold text-gold">{playerDataLoading?'—':readyGroups}</p><p className="text-xs text-muted-foreground">Unredeemed milestones</p></div></div>
       {readyGroups>0&&<p className="text-xs text-primary">{readyGroups} complete group(s) of 10 ready to redeem.</p>}
       <div className="space-y-2"><div className="flex justify-between text-xs"><span>Next 10-referral milestone</span><span>{progress.progress} / 10</span></div><Meter value={progress.progress/10} label="Next qualified referral milestone"/></div>
@@ -129,7 +127,7 @@ function Referrals() {
     <section className="space-y-4 border-y border-border py-5">
       <h2 className="font-display text-xl font-bold uppercase">Choose your reward</h2>
       <div role="group" aria-label="Redemption option" className="grid grid-cols-2 gap-2"><Button variant={option==='fc'?'default':'outline'} className="h-auto min-h-14 whitespace-normal" aria-pressed={option==='fc'} disabled={busy} onClick={()=>setOption('fc')}><Gift/>500 FC</Button><Button variant={option==='cash'?'default':'outline'} className="h-auto min-h-14 whitespace-normal" aria-pressed={option==='cash'} disabled={busy} onClick={()=>setOption('cash')}><Wallet/>₦1,000 cash</Button></div>
-      {statusError&&<p role="alert" className="text-xs text-destructive">We couldn't check your reward eligibility. Please refresh before redeeming.</p>}
+      
       {pendingCash&&<p role="status" className="flex gap-2 text-xs text-primary"><Clock3 className="size-4 shrink-0"/>Cashout awaiting manual review. Further redemption is paused until your milestone reservations can be confirmed.</p>}
       {option==='cash'?<>
         <p className="text-xs text-muted-foreground">{checking || !statusReady ? 'Checking your booster eligibility…' : statusError ? 'We could not verify eligibility. Refresh and try again.' : cashEligible ? 'A qualifying booster is active.' : 'An active booster worth at least ₦2,000 is required. Expired boosters do not qualify.'}</p>
