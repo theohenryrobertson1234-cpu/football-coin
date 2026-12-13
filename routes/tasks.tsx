@@ -52,6 +52,7 @@ function Tasks() {
       setClaims(claimRows);
       setMissionClaimRows(missionRows);
     } catch {
+      // Keep unavailable task data out of the player-facing interface.
     } finally {
       setLoading(false);
     }
