@@ -61,6 +61,8 @@ function Referrals() {
   const redeem=async()=>{
     if(lock.current || unavailable)return;
     lock.current=true;setBusy(true);setNotice('');setError('');
+    let partialFc=0;
+    let partialMilestones=0;
     try {
       if(option==='cash'){
         // Recheck live eligibility immediately before the authoritative cashout RPC.
@@ -69,11 +71,23 @@ function Referrals() {
         setNotice(`Cashout milestone ${receipt.milestoneNumber}: ${receipt.status}. Requested ₦${receipt.amountNgn.toLocaleString('en-NG')} for manual review; this is not a completed payment.`);
         setBankName('');setAccountNumber('');setAccountName('');
       }else{
-        const receipt=await claimReferralMilestones();setCapReached(receipt.capReached);
-        setNotice(receipt.fcAwarded>0?`${receipt.fcAwarded.toLocaleString('en-NG')} FC awarded for ${receipt.milestonesPaid} milestone(s).${receipt.capReached?' Referral reward cap reached.':''}`:receipt.capReached?"You've reached the referral reward limit.":'No referral milestone is ready to redeem yet.');
+        let capped=false;
+        for(let i=0;i<readyGroups;i++){
+          const receipt=await claimReferralMilestones();
+          partialFc+=Math.max(0,Number(receipt.fcAwarded)||0);
+          partialMilestones+=Math.max(0,Number(receipt.milestonesPaid)||0);
+          if(receipt.capReached){capped=true;break;}
+          if(Number(receipt.milestonesPaid)<1 || Number(receipt.fcAwarded)<1)break;
+        }
+        setCapReached(capped);
+        setNotice(partialFc>0?`${partialFc.toLocaleString('en-NG')} FC awarded for ${partialMilestones} milestone(s).${capped?' Referral reward cap reached.':''}`:capped?"You've reached the referral reward limit.":'No referral milestone is ready to redeem yet.');
       }
       await Promise.all([refreshWallet(),refreshPlayerData(),refreshStatus()]);
-    }catch{setError("We couldn't complete that request. Please try again.");await Promise.all([refreshPlayerData(),refreshStatus()]);}
+    }catch{
+      if(partialFc>0)setNotice(`${partialFc.toLocaleString('en-NG')} FC awarded for ${partialMilestones} milestone(s). Some remaining milestones could not be redeemed. Refresh and try again.`);
+      else setError("We couldn't complete that request. Please try again.");
+      await Promise.all([refreshPlayerData(),refreshStatus()]);
+    }
     finally{lock.current=false;setBusy(false);}
   };
   const readyGroups=progress.groups;
