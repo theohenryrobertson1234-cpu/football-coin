@@ -74,7 +74,6 @@ function HomeGame() {
     ready,
     authenticated,
     authLoading,
-    actionError,
     playerData,
     claimAutoMining,
   } = useHomeGame();
@@ -124,11 +123,6 @@ function HomeGame() {
           </section>
         )}
 
-        {authenticated && actionError && (
-          <section role="status" className="surface rounded-xl p-3 text-xs text-muted-foreground">
-            Something went wrong. Please try again.
-          </section>
-        )}
 
         <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">
