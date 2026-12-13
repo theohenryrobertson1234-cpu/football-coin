@@ -38,7 +38,6 @@ function Tasks() {
   const [proof, setProof] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -52,9 +51,7 @@ function Tasks() {
       setTasks(taskRows.filter((task) => Number(task.reward_coins) > 0));
       setClaims(claimRows);
       setMissionClaimRows(missionRows);
-      setError("");
     } catch {
-      setError("Tasks could not load. Please reopen the game and try again.");
     } finally {
       setLoading(false);
     }
@@ -102,10 +99,9 @@ function Tasks() {
     const manual = String(task.task_type) === "manual_review";
     const submittedProof = (proof[id] ?? "").trim();
     if (manual && submittedProof.length < 3) {
-      setError("Enter the public username for the account you used to follow us.");
       return;
     }
-    setBusy(id); setNotice(""); setError("");
+    setBusy(id); setNotice("");
     try {
       const result = await claimTask(taskKey, manual ? submittedProof : undefined);
       if (result?.status === "pending") {
@@ -114,13 +110,7 @@ function Tasks() {
         setNotice(`Task completed — ${Number(result?.awardedFc ?? task.reward_coins).toLocaleString("en-NG")} FC awarded.`);
       }
       await refresh();
-    } catch (reason) {
-      const message = reason instanceof Error ? reason.message : "";
-      setError(message.includes("task_not_completed")
-        ? "Complete the required gameplay progress before claiming this task."
-        : message.includes("already_claimed")
-          ? "You have already claimed this task for the current period."
-          : "We could not submit this task. Please check your progress and try again.");
+    } catch {
       await refresh();
     } finally {
       setBusy(null);
@@ -155,7 +145,6 @@ function Tasks() {
     const complete = progress >= target;
     const claimed = status === "verified";
     const pending = status === "pending";
-    const rejected = status === "rejected";
     const reward = Number(task.reward_coins) || 0;
     return (
       <article key={taskId} className="gold-card space-y-3 rounded-2xl p-4">
@@ -208,8 +197,6 @@ function Tasks() {
           <p className="flex items-center gap-2 text-xs font-semibold text-primary"><Check className="size-4" /> Reward claimed</p>
         ) : pending ? (
           <p className="flex items-center gap-2 text-xs text-amber-300"><Clock3 className="size-4" /> Submitted · awaiting review</p>
-        ) : rejected ? (
-          <p className="text-xs text-muted-foreground">This submission was not approved. Contact support if you think this is a mistake.</p>
         ) : (
           <button
             type="button"
@@ -254,7 +241,6 @@ function Tasks() {
         </div>
       </section>
       {notice && <p role="status" className="surface rounded-xl p-3 text-xs text-primary">{notice}</p>}
-      {error && <p role="alert" className="surface rounded-xl p-3 text-xs text-destructive">{error}</p>}
       {loading ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">Loading your challenges…</div> : (
         groups.map((group) => {
           const items = tasks.filter((task) => String(task.cadence ?? "once") === group.key);
