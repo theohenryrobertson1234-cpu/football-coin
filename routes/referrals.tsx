@@ -116,7 +116,7 @@ function Referrals() {
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Qualify 10 referrals and redeem one group for 500 Football Coins.</p>
         </article>
         <article className="gold-card rounded-2xl border border-primary/25 p-4">
-          <div className="flex items-center justify-between"><span className="gold-icon flex size-10 items-center justify-center rounded-xl"><Wallet className="size-5"/></span><span className={cashEligible ? "rounded-full bg-primary/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-primary" : "rounded-full bg-secondary px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-muted-foreground"}>{!statusReady || checking ? "Checking" : statusError ? "Unavailable" : cashEligible ? "Eligible now" : "Booster required"}</span></div>
+          <div className="flex items-center justify-between"><span className="gold-icon flex size-10 items-center justify-center rounded-xl"><Wallet className="size-5"/></span><span className={cashEligible ? "rounded-full bg-primary/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-primary" : "rounded-full bg-secondary px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-muted-foreground"}>{!statusReady || checking ? "Checking" : statusError ? "Checking" : cashEligible ? "Eligible now" : "Booster required"}</span></div>
           <p className="mt-3 font-display text-3xl font-bold text-gold">₦1,000</p>
           <h3 className="mt-1 text-sm font-bold">Manual cashout</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Qualify 10 referrals and hold an active booster worth at least ₦2,000. Requests are reviewed manually.</p>
