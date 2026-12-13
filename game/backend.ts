@@ -112,7 +112,7 @@ export function hasBackendSession() {
 function publicHeaders(extra: Record<string, string> = {}) {
   if (!PUBLIC_KEY) {
     throw new BackendError(
-      "Football Coin backend is not configured. Add the Supabase publishable key to the deployment environment.",
+      "Football Coin is temporarily unavailable. Please try again shortly.",
     );
   }
   return { apikey: PUBLIC_KEY, "Content-Type": "application/json", ...extra };
@@ -131,7 +131,9 @@ function errorMessage(body: unknown, fallback: string) {
   const record = body && typeof body === "object" ? (body as Row) : {};
   const value =
     record["message"] ?? record["error"] ?? record["msg"] ?? record["error_description"];
-  return typeof value === "string" && value ? value : fallback;
+  if (typeof value !== "string" || !value) return fallback;
+  if (/backend|server|database|supabase|postgrest|postgres|edge function|rpc|sql|stack trace|internal error/i.test(value)) return fallback;
+  return value;
 }
 
 function readSession(): SupabaseSession | null {
@@ -242,7 +244,7 @@ async function authenticatedFetch(
   if (!response.ok) {
     const record = body && typeof body === "object" ? (body as Row) : {};
     throw new BackendError(
-      errorMessage(body, `Backend request failed (${response.status})`),
+      errorMessage(body, "We couldn’t complete that action. Please try again."),
       response.status,
       typeof record["code"] === "string" ? record["code"] : undefined,
     );
@@ -341,7 +343,7 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
     const code = typeof body["code"] === "string" ? body["code"] : undefined;
     const message =
       code === "invalid_init_data"
-        ? "Telegram supplied launch data, but the server rejected its signature. Check that the existing Supabase telegram-auth function uses the current token for @FootballCoingamebot."
+        ? "Telegram sign-in could not be verified. Close the game and reopen it from the Football Coin bot."
         : errorMessage(body, "Telegram sign-in failed.");
     throw new BackendError(message, response.status, code);
   }
