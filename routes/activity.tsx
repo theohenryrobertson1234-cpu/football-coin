@@ -28,7 +28,7 @@ function ActivityHistory() {
     <div className="gold-world space-y-4">
       <PageTitle
         title="Activity history"
-        subtitle="Recent activity events returned by your authenticated player record."
+        subtitle="Your recent game activity and rewards."
       />
 
       <section className="gold-card relative overflow-hidden rounded-3xl p-5">
@@ -126,7 +126,6 @@ function ActivityHistory() {
       <section className="surface rounded-2xl p-4">
         <p className="text-xs font-bold">Recent activity</p>
         <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
-          This list is read from the player activity table under Row Level Security. The
           Your recent game activity and rewards.
         </p>
       </section>
