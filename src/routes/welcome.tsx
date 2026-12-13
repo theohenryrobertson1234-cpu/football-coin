@@ -23,7 +23,7 @@ const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena a
 
 function Welcome() {
   const [returning, setReturning] = useState(false);
-  const { authenticated, authLoading, authError, retryAuth } = useGame();
+  const { authenticated, authLoading, retryAuth } = useGame();
 
   useEffect(() => {
     try {
@@ -111,9 +111,8 @@ function Welcome() {
             </p>
             <p className="mt-1 leading-relaxed text-muted-foreground">
               {authLoading
-                ? "Your wallet and player progress are being loaded from the Football Coin server."
-                : (authError ??
-                  "Open Football Coin from the official Telegram Mini App button. Browser-only access cannot create a player session.")}
+                ? "Your arena is being prepared."
+                : "Open Football Coin from Telegram to enter the arena."}
             </p>
           </div>
         )}
