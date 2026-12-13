@@ -94,6 +94,24 @@ function Referrals() {
       <div className="space-y-2"><div className="flex justify-between text-xs"><span>Next 10-referral milestone</span><span>{progress.progress} / 10</span></div><Meter value={progress.progress/10} label="Next qualified referral milestone"/></div>
       <p className="text-[11px] leading-relaxed text-muted-foreground">Each group of 10 eligible referrals can be redeemed once: 500 FC or ₦1,000 manual cashout, never both.</p>
     </section>
+    <section className="space-y-3">
+      <div><p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-primary">Two ways to redeem</p><h2 className="mt-1 font-display text-xl font-bold uppercase">Your team. Your reward.</h2></div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <article className="gold-card rounded-2xl border border-primary/25 p-4">
+          <div className="flex items-center justify-between"><span className="gold-icon flex size-10 items-center justify-center rounded-xl"><Gift className="size-5"/></span><span className="rounded-full bg-primary/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-primary">No booster needed</span></div>
+          <p className="mt-3 font-display text-3xl font-bold text-gold">500 FC</p>
+          <h3 className="mt-1 text-sm font-bold">FC milestone</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Qualify 10 referrals and redeem one group for 500 Football Coins.</p>
+        </article>
+        <article className="gold-card rounded-2xl border border-primary/25 p-4">
+          <div className="flex items-center justify-between"><span className="gold-icon flex size-10 items-center justify-center rounded-xl"><Wallet className="size-5"/></span><span className={cashEligible ? "rounded-full bg-primary/10 px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-primary" : "rounded-full bg-secondary px-2 py-1 text-[9px] font-extrabold uppercase tracking-wider text-muted-foreground"}>{cashEligible ? "Eligible now" : "Booster required"}</span></div>
+          <p className="mt-3 font-display text-3xl font-bold text-gold">₦1,000</p>
+          <h3 className="mt-1 text-sm font-bold">Manual cashout</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Qualify 10 referrals and hold an active booster worth at least ₦2,000. Requests are reviewed manually.</p>
+        </article>
+      </div>
+      <p className="text-[10px] leading-relaxed text-muted-foreground">Each group of 10 referrals can be used for one reward only. You cannot claim FC and cash for the same milestone.</p>
+    </section>
     <section className="space-y-4 border-y border-border py-5">
       <h2 className="font-display text-xl font-bold uppercase">Choose your reward</h2>
       <div role="group" aria-label="Redemption option" className="grid grid-cols-2 gap-2"><Button variant={option==='fc'?'default':'outline'} className="h-auto min-h-14 whitespace-normal" aria-pressed={option==='fc'} disabled={busy} onClick={()=>setOption('fc')}><Gift/>500 FC</Button><Button variant={option==='cash'?'default':'outline'} className="h-auto min-h-14 whitespace-normal" aria-pressed={option==='cash'} disabled={busy} onClick={()=>setOption('cash')}><Wallet/>₦1,000 cash</Button></div>
