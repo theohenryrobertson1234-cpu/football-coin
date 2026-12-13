@@ -188,7 +188,6 @@ type HomeCtx = {
   ready: boolean;
   authenticated: boolean;
   authLoading: boolean;
-  actionError: string | null;
   playerData: PlayerData;
   claimAutoMining: () => Promise<Row>;
 };
@@ -559,7 +558,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     missions,
     refreshMissions,
     pendingTaps,
-    actionError,
     tap,
     refreshWallet,
     refreshPlayerData,
@@ -571,7 +569,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     claimTask,
     resetDemo,
   }), [
-    state, settings, ready, authenticated, authLoading, authError, retryAuth,
+    state, settings, ready, authenticated, authLoading, retryAuth,
     profile, playerData, playerDataLoading, playerDataErrors, missions,
     refreshMissions, pendingTaps, tap, refreshWallet,
     refreshPlayerData, claimAutoMining, awardXp, equipBallSkin,
