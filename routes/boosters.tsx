@@ -14,7 +14,7 @@ export const Route = createFileRoute('/boosters')({head:()=>({meta:[
 ]}),component:Boosters});
 const naira = (value:number) => `₦${value.toLocaleString('en-NG')}`;
 function Boosters() {
-  const {playerData,authenticated,authLoading,playerDataLoading,playerDataErrors,refreshPlayerData,refreshWallet} = useGame();
+  const {playerData,authenticated,authLoading,playerDataLoading,refreshPlayerData,refreshWallet} = useGame();
   const [busy,setBusy]=useState<string|null>(null);
   const checkoutLock=useRef(false);
   const [notice,setNotice]=useState('');
@@ -28,11 +28,11 @@ function Boosters() {
     try {
       const checkout=await purchaseBooster(id);
       const url=checkout.checkoutUrl ?? checkout.invoice_url;
-      if(!url || !/^https:\/\//.test(url)) {setNotice("We couldn't open checkout. Please try again.");return;}
+      if(!url || !/^https:\/\//.test(url)) return;
       const status=await openInvoice(url);
       setNotice(status==='paid' ? 'Payment submitted. Your booster will appear once the purchase is complete.' : status==='cancelled' ? 'Payment cancelled. No booster was activated.' : 'Checkout opened. Complete your payment to receive your booster.');
       await Promise.all([refreshPlayerData(),refreshWallet()]);
-    } catch {setNotice("We couldn't complete your purchase. Please try again.");}
+    } catch { /* A failed checkout is never shown as a successful purchase. */ }
     finally {checkoutLock.current=false;setBusy(null);}
   };
   const owned=[...playerData.activeBoosters,...playerData.inventory.filter(row=>!playerData.activeBoosters.some(active=>pick(active,'inventory_id')===row['id']))];
@@ -40,7 +40,6 @@ function Boosters() {
     <PageTitle title="Boosters" subtitle="Power Lab · your club, your next tier" />
     <div className="flex items-center justify-between gap-3 border-b border-border pb-3"><p className="text-xs text-muted-foreground">Naira prices · pay securely with Telegram Stars</p><Button variant="ghost" size="icon" aria-label="Refresh booster inventory" disabled={!authenticated || playerDataLoading} onClick={()=>void refreshPlayerData()}><RefreshCw className={playerDataLoading?'animate-spin':''}/></Button></div>
     {!authenticated && <p role="status" className="text-xs text-primary">{authLoading?'Loading your player account…':'Open Football Coin in Telegram to load your boosters and buy.'}</p>}
-    {playerDataErrors.some(name=>['booster_catalog','booster_benefits','user_boosters','user_booster_inventory'].includes(name)) && <p role="alert" className="text-xs text-destructive">We couldn't load some booster details. Please refresh and try again.</p>}
     {notice && <p role="status" className="surface rounded-lg p-3 text-xs leading-relaxed">{notice}</p>}
     <section aria-label="Booster tiers" className="grid grid-cols-1 gap-3">
       {BOOSTER_PRICING.map((tier,index)=>{
