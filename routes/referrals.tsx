@@ -54,7 +54,7 @@ function Referrals() {
     if(!inviteLink)return;
     const url=`https://t.me/share/url?url=${encodeURIComponent(inviteLink)}&text=${encodeURIComponent('Join me on Football Coin')}`;
     if(window.Telegram?.WebApp?.openTelegramLink){window.Telegram.WebApp.openTelegramLink(url);return;}
-    try{if(navigator.share)await navigator.share({title:'Football Coin',url:inviteLink});else await copy();}catch(reason){if(!(reason instanceof Error)||reason.name!=='AbortError')/* Sharing availability does not affect referral rewards. */}
+    try{if(navigator.share)await navigator.share({title:'Football Coin',url:inviteLink});else await copy();}catch { /* Sharing availability does not affect referral rewards. */ }
   };
   const unavailable=!authenticated || playerDataLoading || checking || !statusReady || statusError || playerDataErrors.includes('referrals') || pendingCash || progress.groups<1;
   const redeem=async()=>{
@@ -83,7 +83,7 @@ function Referrals() {
       }
       await Promise.all([refreshWallet(),refreshPlayerData(),refreshStatus()]);
     }catch{
-      if(partialFc>0)setNotice(`${partialFc.toLocaleString('en-NG')} FC awarded for ${partialMilestones} milestone(s). Some remaining milestones could not be redeemed. Refresh and try again.`);
+      if(partialFc>0)setNotice(`${partialFc.toLocaleString('en-NG')} FC awarded for ${partialMilestones} milestone(s).`);
       await Promise.all([refreshPlayerData(),refreshStatus()]);
     }
     finally{lock.current=false;setBusy(false);}
@@ -94,7 +94,7 @@ function Referrals() {
     <section className="space-y-3 border-b border-border pb-5">
       <div className="flex items-center gap-3"><span className="gold-icon flex size-11 items-center justify-center rounded-lg"><Users className="size-5"/></span><h2 className="font-display text-2xl font-bold uppercase">Invite your team</h2></div>
       {!authenticated && <p role="status" className="text-xs text-primary">{authLoading?'Loading your Telegram account…':'Open the game in Telegram to load your personal invite link.'}</p>}
-      <p className="break-all select-text rounded-lg border border-border bg-background/50 p-3 text-xs font-semibold text-primary">{inviteLink || (playerDataLoading?'Loading your personal link…':'Your invite link is temporarily unavailable. Please try again.')}</p>
+      <p className="break-all select-text rounded-lg border border-border bg-background/50 p-3 text-xs font-semibold text-primary">{inviteLink || (playerDataLoading?'Loading your personal link…':'Open Football Coin in Telegram to load your invite link.')}</p>
       <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="min-h-11" onClick={()=>void copy()} disabled={!inviteLink}>{copied?<Check/>:<Copy/>}Copy link</Button><Button className="gold-button min-h-11" onClick={()=>void share()} disabled={!inviteLink}><Share2/>Share</Button></div>
       {notice&&<p role="status" className="text-xs leading-relaxed text-primary">{notice}</p>}
     </section>
@@ -130,14 +130,14 @@ function Referrals() {
       
       {pendingCash&&<p role="status" className="flex gap-2 text-xs text-primary"><Clock3 className="size-4 shrink-0"/>Cashout awaiting manual review. Further redemption is paused until your milestone reservations can be confirmed.</p>}
       {option==='cash'?<>
-        <p className="text-xs text-muted-foreground">{checking || !statusReady ? 'Checking your booster eligibility…' : statusError ? 'We could not verify eligibility. Refresh and try again.' : cashEligible ? 'A qualifying booster is active.' : 'An active booster worth at least ₦2,000 is required. Expired boosters do not qualify.'}</p>
+        <p className="text-xs text-muted-foreground">{checking || !statusReady ? 'Checking your booster eligibility…' : statusError ? 'Checking your booster eligibility…' : cashEligible ? 'A qualifying booster is active.' : 'An active booster worth at least ₦2,000 is required. Expired boosters do not qualify.'}</p>
         <div className="space-y-3"><div><label htmlFor="bank-name" className="mb-1 block text-xs">Bank name</label><input id="bank-name" value={bankName} onChange={e=>setBankName(e.target.value)} disabled={!cashEligible||busy} className="surface min-h-11 w-full rounded-lg px-3 text-sm" autoComplete="off"/></div><div><label htmlFor="account-number" className="mb-1 block text-xs">10-digit account number</label><input id="account-number" inputMode="numeric" maxLength={10} value={accountNumber} onChange={e=>setAccountNumber(e.target.value.replace(/\D/g,'').slice(0,10))} disabled={!cashEligible||busy} className="surface min-h-11 w-full rounded-lg px-3 text-sm" autoComplete="off"/></div><div><label htmlFor="account-name" className="mb-1 block text-xs">Account holder name</label><input id="account-name" value={accountName} onChange={e=>setAccountName(e.target.value)} disabled={!cashEligible||busy} className="surface min-h-11 w-full rounded-lg px-3 text-sm" autoComplete="off"/></div></div>
       </>:<p className="text-xs text-muted-foreground">Redeem all eligible milestones together at 500 FC per group. Choose cash instead if you prefer manual cashout.</p>}
       <Button className="gold-button min-h-12 w-full whitespace-normal" onClick={()=>void redeem()} disabled={busy||unavailable||(option==='fc'&&capReached)||(option==='cash'&&(!cashEligible||!bankName.trim()||accountNumber.length!==10||accountName.trim().length<2))}>{busy?<RefreshCw className="animate-spin"/>:option==='fc'?<Gift/>:<Wallet/>}{busy?'Submitting…':option==='fc'?'Redeem eligible FC milestones':'Request ₦1,000 manual cashout'}</Button>
       <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground"><ShieldCheck className="size-4 shrink-0 text-primary"/>Cashout requests are reviewed by the team and are not instant payments.</p>
     </section>
     <section className="space-y-3"><h2 className="font-display text-xl font-bold uppercase">Cashout requests</h2>
-      {checking?<p role="status" className="text-xs text-muted-foreground">Loading cashout status…</p>:cashouts.length===0?<p className="text-xs text-muted-foreground">{statusError?'Cashout history is unavailable.':authenticated?"You haven't made any cashout requests yet.":'Open Football Coin in Telegram to view your cashout requests.'}</p>:cashouts.map((row,i)=><article key={String(row['id']??i)} className="gold-card rounded-lg p-3"><div className="flex justify-between gap-2"><p className="text-xs font-bold">Milestone {String(row['milestone_number']??'—')}</p><span className="text-xs font-bold uppercase text-primary">{String(row['status']??'Status unavailable')}</span></div><p className="mt-1 text-[11px] text-muted-foreground">{String(row['bank_name']??'Bank')} · ••••{String(row['account_number']??'').slice(-4)}</p>{String(row['status'])==='pending'&&<p className="mt-2 text-xs text-primary">Awaiting manual review · not yet paid</p>}</article>)}
+      {checking?<p role="status" className="text-xs text-muted-foreground">Loading cashout status…</p>:cashouts.length===0?<p className="text-xs text-muted-foreground">{statusError?'Cashout requests will appear here.':authenticated?"You haven't made any cashout requests yet.":'Open Football Coin in Telegram to view your cashout requests.'}</p>:cashouts.map((row,i)=><article key={String(row['id']??i)} className="gold-card rounded-lg p-3"><div className="flex justify-between gap-2"><p className="text-xs font-bold">Milestone {String(row['milestone_number']??'—')}</p><span className="text-xs font-bold uppercase text-primary">{String(row['status']??'Pending')}</span></div><p className="mt-1 text-[11px] text-muted-foreground">{String(row['bank_name']??'Bank')} · ••••{String(row['account_number']??'').slice(-4)}</p>{String(row['status'])==='pending'&&<p className="mt-2 text-xs text-primary">Awaiting manual review · not yet paid</p>}</article>)}
     </section>
   </div>;
 }
