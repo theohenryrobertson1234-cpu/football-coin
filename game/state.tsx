@@ -77,7 +77,6 @@ type Ctx = {
   ready: boolean;
   authenticated: boolean;
   authLoading: boolean;
-  authError: string | null;
   retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
@@ -86,7 +85,6 @@ type Ctx = {
   missions: Mission[];
   refreshMissions: () => Promise<void>;
   pendingTaps: number;
-  actionError: string | null;
   tap: () => boolean;
   refreshWallet: () => Promise<void>;
   refreshPlayerData: () => Promise<void>;
@@ -204,14 +202,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Row | null>(null);
   const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
   const [playerDataLoading, setPlayerDataLoading] = useState(false);
   const [playerDataErrors, setPlayerDataErrors] = useState<string[]>([]);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [pendingTaps, setPendingTaps] = useState(0);
-  const [actionError, setActionError] = useState<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
   const queueRef = useRef(0);
@@ -331,7 +327,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const retryAuth = useCallback(async () => {
     setAuthLoading(true);
-    setAuthError(null);
     setAuthenticated(false);
     try {
       const auth = await authenticateTelegram();
@@ -347,9 +342,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       void refreshPlayerData();
       void refreshMissions();
     } catch (error) {
-      setAuthError(
-        "We could not sign you in. Please reopen Football Coin from Telegram and try again.",
-      );
       setAuthenticated(false);
     } finally {
       setAuthLoading(false);
@@ -398,11 +390,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       batchRef.current = null;
       applyWallet(receipt.wallet);
       void refreshMissions();
-      setActionError(null);
       setPendingTaps(queueRef.current);
     } catch (error) {
       // Keep the same batch and idempotency key: a retry cannot double-credit.
-      setActionError("Your taps are being retried. Please keep the game open.");
     } finally {
       flushingRef.current = false;
     }
@@ -477,20 +467,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
     queueRef.current += 1;
     setState(next);
     setPendingTaps(queueRef.current + (batchRef.current?.taps ?? 0));
-    setActionError(null);
     return true;
   }, [authenticated, authLoading]);
 
   const claimTask = useCallback(
     async (taskId: string, proof?: string) => {
       try {
-        setActionError(null);
         const result = await claimTaskOnServer(taskId, undefined, proof);
         await Promise.all([refreshWallet(), refreshPlayerData()]);
         return result;
       } catch (error) {
-        const message = "We could not complete that task. Please try again.";
-        setActionError(message);
         throw error;
       }
     },
@@ -551,13 +537,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     ready,
     authenticated,
     authLoading,
-    actionError,
     playerData,
     claimAutoMining,
   }), [
     state.fc, state.xp, state.ep, state.energyMax, state.energyRegenSeconds,
     state.progressionLevel, state.progressionRank, state.xpToNext, state.dailyStreak,
-    ready, authenticated, authLoading, actionError, playerData, claimAutoMining,
+    ready, authenticated, authLoading, playerData, claimAutoMining,
   ]);
 
   const value = useMemo<Ctx>(() => ({
@@ -566,7 +551,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     ready,
     authenticated,
     authLoading,
-    authError,
     retryAuth,
     profile,
     playerData,
@@ -589,7 +573,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }), [
     state, settings, ready, authenticated, authLoading, authError, retryAuth,
     profile, playerData, playerDataLoading, playerDataErrors, missions,
-    refreshMissions, pendingTaps, actionError, tap, refreshWallet,
+    refreshMissions, pendingTaps, tap, refreshWallet,
     refreshPlayerData, claimAutoMining, awardXp, equipBallSkin,
     updateSettings, claimMission, claimTask, resetDemo,
   ]);
