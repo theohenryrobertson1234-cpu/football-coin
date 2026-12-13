@@ -70,7 +70,7 @@ function Profile() {
             )}
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            Authenticated player profile · synced from Football Coin
+            Football Coin player
           </p>
           <p className="text-xs text-muted-foreground">
             Level {lvl.level} · {lvl.rank}
