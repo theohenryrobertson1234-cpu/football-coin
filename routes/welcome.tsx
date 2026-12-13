@@ -114,11 +114,6 @@ function Welcome() {
             <p className="font-bold text-primary">
               {authLoading ? "Getting your arena ready…" : "Open Football Coin in Telegram"}
             </p>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
-              {authLoading
-                ? "Getting your player profile ready…"
-                : "Please reopen Football Coin from the Telegram game button and try again."}
-            </p>
           </div>
         )}
       </main>
