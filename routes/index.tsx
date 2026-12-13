@@ -178,10 +178,8 @@ function HomeGame() {
                         ? `Collected ${amount.toLocaleString("en-NG")} FC. Wallet refreshed.`
                         : "Auto-mining checked. No FC was available to collect yet.",
                     );
-                  } catch (error) {
-                    setMiningMessage(
-                      "We could not collect your rewards right now. Please try again.",
-                    );
+                  } catch {
+                    // A failed collection is never presented as a successful claim.
                   } finally {
                     setMiningBusy(false);
                   }
