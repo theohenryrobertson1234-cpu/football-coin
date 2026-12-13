@@ -75,13 +75,11 @@ type Ctx = {
   ready: boolean;
   authenticated: boolean;
   authLoading: boolean;
-  authError: string | null;
   retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
   heartbeat: HeartbeatReceipt | null;
   pendingTaps: number;
-  actionError: string | null;
   tap: () => boolean;
   refreshWallet: () => Promise<void>;
   refreshPlayerData: () => Promise<void>;
@@ -188,12 +186,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Row | null>(null);
   const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
   const [heartbeat, setHeartbeat] = useState<HeartbeatReceipt | null>(null);
   const [pendingTaps, setPendingTaps] = useState(0);
-  const [actionError, setActionError] = useState<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
   const queueRef = useRef(0);
@@ -305,7 +301,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const retryAuth = useCallback(async () => {
     setAuthLoading(true);
-    setAuthError(null);
     setAuthenticated(false);
     try {
       // authenticateTelegram waits for Telegram's SDK and reads fresh signed initData.
@@ -317,9 +312,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setAuthenticated(true);
       await refreshPlayerData();
     } catch (error) {
-      setAuthError(
-        error instanceof Error ? error.message : "Unable to sign in to Football Coin.",
-      );
       setAuthenticated(false);
     } finally {
       setAuthLoading(false);
@@ -367,11 +359,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const receipt = await syncTaps(batch.taps, batch.key);
       batchRef.current = null;
       applyWallet(receipt.wallet);
-      setActionError(null);
       setPendingTaps(queueRef.current);
     } catch (error) {
       // Keep the same batch and idempotency key: a retry cannot double-credit.
-      setActionError(error instanceof Error ? error.message : "Tap sync failed. Retrying shortly.");
     } finally {
       flushingRef.current = false;
     }
@@ -395,7 +385,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
         if (active) setHeartbeat(result);
       } catch (error) {
         if (active)
-          setActionError(error instanceof Error ? error.message : "Play-time sync failed.");
       }
     };
     void sendHeartbeat();
@@ -419,19 +408,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (queueRef.current + (batchRef.current?.taps ?? 0) >= energy) return false;
     queueRef.current += 1;
     setPendingTaps(queueRef.current + (batchRef.current?.taps ?? 0));
-    setActionError(null);
     return true;
   }, [authenticated, authLoading]);
 
   const claimTask = useCallback(
     async (taskId: string) => {
       try {
-        setActionError(null);
         await claimTaskOnServer(taskId);
         await Promise.all([refreshWallet(), refreshPlayerData()]);
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Task claim failed.";
-        setActionError(message);
         throw error;
       }
     },
@@ -450,13 +435,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     ready,
     authenticated,
     authLoading,
-    authError,
     retryAuth,
     profile,
     playerData,
     heartbeat,
     pendingTaps,
-    actionError,
     tap,
     refreshWallet,
     refreshPlayerData,
