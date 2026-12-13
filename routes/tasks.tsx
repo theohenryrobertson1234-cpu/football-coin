@@ -124,6 +124,7 @@ function Tasks() {
     const claim = claims.find((row) => String(row.task_id) === taskId && String(row.period_key) === key);
     const status = String(claim?.status ?? "");
     const manual = String(task.task_type) === "manual_review";
+    const telegramVerification = String(task.task_type ?? "").startsWith("telegram_channel:");
     const taskIdentity = [task.task_key, task.title, task.description]
       .map((value) => String(value ?? ""))
       .join(" ")
@@ -183,6 +184,8 @@ function Tasks() {
               className="surface min-h-11 w-full rounded-lg px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
             />
           </>
+        ) : telegramVerification ? (
+          <a href={socialUrl} target="_blank" rel="noreferrer" className="gold-button flex min-h-10 items-center justify-center rounded-lg text-xs font-bold">Open official {socialTarget}</a>
         ) : (
           <div>
             <div className="mb-1 flex justify-between text-[10px] text-muted-foreground">
@@ -201,11 +204,11 @@ function Tasks() {
           <button
             type="button"
             onClick={() => void submit(task)}
-            disabled={busy === taskId || (!manual && !complete)}
+            disabled={busy === taskId || (!manual && !telegramVerification && !complete)}
             className="gold-button flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold uppercase tracking-wider disabled:opacity-45"
           >
             <RefreshCw className={`size-4 ${busy === taskId ? "animate-spin" : ""}`} />
-            {busy === taskId ? "Checking…" : manual ? "Submit for review" : complete ? "Claim reward" : "Complete challenge"}
+            {busy === taskId ? "Checking…" : manual ? "Submit for review" : telegramVerification ? "Verify membership" : complete ? "Claim reward" : "Complete challenge"}
           </button>
         )}
       </article>
