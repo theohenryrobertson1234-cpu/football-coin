@@ -17,14 +17,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const welcomeCheckDone = useRef(false);
-  const isIntro = pathname === "/welcome" || pathname === "/onboarding";
+  const isIntro = pathname === "/welcome" || pathname === "/onboarding" || pathname === "/paystack-return";
 
   // Returning players see the welcome-back screen once on each fresh app load,
   // regardless of which mini-app route Telegram restores.
   useEffect(() => {
     if (welcomeCheckDone.current) return;
     welcomeCheckDone.current = true;
-    if (pathname === "/welcome" || pathname === "/onboarding") return;
+    if (pathname === "/welcome" || pathname === "/onboarding" || pathname === "/paystack-return") return;
 
     try {
       const saved = localStorage.getItem("fc-onboarding-v1");
