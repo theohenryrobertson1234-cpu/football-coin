@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import stadium from "../../assets/football-stadium.webp.asset.json";
-import stadiumClip from "../../assets/stadium_night_720p.mp4.asset.json";
 import { useFootballGame } from "@/game/state";
 
 // Keep motion on the home pitch only. Other screens use the lightweight still image.
+const stadiumUrl = "/__l5e/assets-v1/a47b9fb7-d885-4eee-a739-32f54fb683d9/football-stadium.webp";
+const stadiumClipUrl = "/__l5e/assets-v1/73b1a603-cd21-437b-a0c0-5f33eebe332f/stadium_night_720p.mp4";
 const trainingClipUrl = "/__l5e/assets-v1/93fae209-8a14-45c7-9687-54ac51c9c319/football_training_720p.mp4";
-const CLIPS = [stadiumClip.url, trainingClipUrl] as const;
+const CLIPS = [stadiumClipUrl, trainingClipUrl] as const;
 
 export function StadiumBackdrop({ videoEnabled = true }: { videoEnabled?: boolean }) {
   const { settings } = useFootballGame();
@@ -75,7 +75,7 @@ export function StadiumBackdrop({ videoEnabled = true }: { videoEnabled?: boolea
   return (
     <div aria-hidden="true" className="stadium-backdrop pointer-events-none fixed inset-0">
       <img
-        src={stadium.url}
+        src={stadiumUrl}
         alt=""
         className="stadium-media"
         decoding="async"
