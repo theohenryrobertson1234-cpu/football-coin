@@ -36,5 +36,8 @@ jobs:
         run: test -f index.html
 
       # Recheck the latest application changes on every source update.
+      - name: Ensure Nitro does not raw-import Lovable asset metadata
+        run: '! grep -R "\.asset\.json" components'
+
       - name: Production build
         run: bun run build -- --debug
