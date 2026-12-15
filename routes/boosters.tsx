@@ -47,7 +47,8 @@ function Boosters() {
     try {
       const checkout=await initializePaystackPayment(id,email);
       const destination=new URL(checkout.authorization_url);
-      if(destination.protocol!=='https:' || !destination.hostname.toLowerCase().endsWith('paystack.com')) {
+      const host=destination.hostname.toLowerCase();
+      if(destination.protocol!=='https:' || !(host==='paystack.com' || host.endsWith('.paystack.com'))) {
         throw new Error('Paystack returned an invalid checkout address.');
       }
       window.location.assign(destination.toString());
