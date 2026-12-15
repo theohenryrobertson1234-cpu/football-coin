@@ -41,7 +41,7 @@ function Boosters() {
   const buyWithPaystack = async (item:Row) => {
     const id=boosterItemId(item);
     const email=paystackEmail.trim();
-    if(!id || !authenticated || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || checkoutLock.current) return;
+    if(!id || !authenticated || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || checkoutLock.current) return;
     checkoutLock.current=true;
     setBusy(id);setNotice('');
     try {
@@ -85,7 +85,7 @@ function Boosters() {
           {benefits.length>0?<dl className="mt-3 grid grid-cols-2 gap-2 text-xs">{benefits.map(benefit=><div key={benefit.label}><dt className="text-muted-foreground">{benefit.label}</dt><dd className="mt-0.5 font-bold text-primary">{benefit.value.toLocaleString('en-NG')}</dd></div>)}</dl>:<p className="mt-3 text-xs text-muted-foreground">{playerDataLoading?'Loading benefits…':'Benefits will be displayed when available.'}</p>}
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button className="gold-button min-h-11 w-full" disabled={!authenticated || !id || !priceReady || busy!==null || playerDataLoading} onClick={()=>item && void buy(item)}><Zap/>{busy===id && id?'Opening checkout…':id?'Pay with Telegram Stars':'Coming soon'}</Button>
-            <Button variant="outline" className="min-h-11 w-full border-primary/50" disabled={!authenticated || !id || !paystackReady || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(paystackEmail.trim()) || busy!==null || playerDataLoading} onClick={()=>item && void buyWithPaystack(item)}>{busy===id?'Opening Paystack…':'Pay with Paystack'}</Button>
+            <Button variant="outline" className="min-h-11 w-full border-primary/50" disabled={!authenticated || !id || !paystackReady || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(paystackEmail.trim()) || busy!==null || playerDataLoading} onClick={()=>item && void buyWithPaystack(item)}>{busy===id?'Opening Paystack…':'Pay with Paystack'}</Button>
           </div>
         </article>;
       })}
