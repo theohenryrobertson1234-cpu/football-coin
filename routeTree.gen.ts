@@ -19,6 +19,7 @@ import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as SquadRouteImport } from './routes/squad'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as PaystackReturnRouteImport } from './routes/paystack-return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaystackReturnRoute = PaystackReturnRouteImport.update({
+  id: '/paystack-return',
+  path: '/paystack-return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
+  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -121,6 +128,7 @@ export interface FileRouteTypes {
     | '/squad'
     | '/tasks'
     | '/welcome'
+    | '/paystack-return'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -158,6 +166,7 @@ export interface RootRouteChildren {
   SquadRoute: typeof SquadRoute
   TasksRoute: typeof TasksRoute
   WelcomeRoute: typeof WelcomeRoute
+  PaystackReturnRoute: typeof PaystackReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/paystack-return': {
+      id: '/paystack-return'
+      path: '/paystack-return'
+      fullPath: '/paystack-return'
+      preLoaderRoute: typeof PaystackReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   SquadRoute: SquadRoute,
   TasksRoute: TasksRoute,
   WelcomeRoute: WelcomeRoute,
+  PaystackReturnRoute: PaystackReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
