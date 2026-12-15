@@ -35,5 +35,6 @@ jobs:
       - name: Confirm TanStack Start HTML entry
         run: test -f index.html
 
+      # Recheck the latest application changes on every source update.
       - name: Production build
         run: bun run build -- --debug
