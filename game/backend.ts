@@ -387,6 +387,28 @@ export async function invokeFunction<T = unknown>(name: string, payload: Row = {
   })) as T;
 }
 
+export type PaystackInitialization = {
+  authorization_url: string;
+  reference: string;
+  amount_kobo: number;
+  currency: "NGN";
+};
+
+export type PaystackVerification = {
+  status: "paid" | "pending" | "failed" | "cancelled";
+  message?: string;
+};
+
+export const initializePaystackPayment = (boosterId: string, email: string) =>
+  invokeFunction<PaystackInitialization>("initialize-paystack-payment", {
+    booster_id: boosterId,
+    email: email.trim(),
+  });
+
+export const verifyPaystackPayment = (reference: string) =>
+  invokeFunction<PaystackVerification>("verify-paystack-payment", { reference });
+
+
 export const getWalletSnapshot = () => rpc<WalletSnapshot>("get_my_wallet_snapshot");
 
 /** Pass the same idempotencyKey only when retrying the same batch. */
