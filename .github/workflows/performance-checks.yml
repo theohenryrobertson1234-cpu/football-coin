@@ -33,4 +33,4 @@ jobs:
         run: bun run test
 
       - name: Production build
-        run: bun run build
+        run: bun run build -- --debug
