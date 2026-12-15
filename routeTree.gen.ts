@@ -89,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
   '/paystack-return': typeof PaystackReturnRoute
+  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -101,6 +102,7 @@ export interface FileRoutesByTo {
   '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
+  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -114,6 +116,7 @@ export interface FileRoutesById {
   '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
+  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -129,6 +132,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/welcome'
     | '/paystack-return'
+    | '/paystack-return'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -141,6 +145,7 @@ export interface FileRouteTypes {
     | '/squad'
     | '/tasks'
     | '/welcome'
+    | '/paystack-return'
   id:
     | '__root__'
     | '/'
@@ -153,6 +158,7 @@ export interface FileRouteTypes {
     | '/squad'
     | '/tasks'
     | '/welcome'
+    | '/paystack-return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
