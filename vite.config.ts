@@ -5,7 +5,7 @@ export default defineConfig({
   // Explicitly enable Nitro in CI as well as the Lovable sandbox.
   // The wrapper otherwise detects server.ts but can leave Vite with the
   // default index.html entry when the hosting environment is not detected.
-  nitro: {
+  nitro: ({
     serverAssets: [
       {
         baseName: "assets",
@@ -14,7 +14,7 @@ export default defineConfig({
         ignore: ["**/*.asset.json"],
       },
     ],
-  },
+  } as any),
   tanstackStart: {
     srcDirectory: ".",
     server: { entry: "server" },
