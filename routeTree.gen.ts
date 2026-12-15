@@ -89,7 +89,6 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
   '/paystack-return': typeof PaystackReturnRoute
-  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -131,7 +130,6 @@ export interface FileRouteTypes {
     | '/squad'
     | '/tasks'
     | '/welcome'
-    | '/paystack-return'
     | '/paystack-return'
   fileRoutesByTo: FileRoutesByTo
   to:
