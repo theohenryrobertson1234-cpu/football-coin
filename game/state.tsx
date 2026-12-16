@@ -213,6 +213,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const queueRef = useRef(0);
   const batchRef = useRef<{ taps: number; key: string } | null>(null);
   const flushingRef = useRef(false);
+  const lastMissionsRefreshRef = useRef(0);
 
   const applyWallet = useCallback((snapshot: WalletSnapshot) => {
     setState((current) => ({ ...current, ...mapWallet(snapshot) }));
@@ -414,7 +415,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const receipt = await syncTaps(batch.taps, batch.key);
       batchRef.current = null;
       applyWallet(receipt.wallet);
-      void refreshMissions();
+      // Mission progress is refreshed on a cooldown, not after every tap batch.
+      // This avoids turning rapid gameplay into a stream of extra database requests.
+      const now = Date.now();
+      if (now - lastMissionsRefreshRef.current >= 30000) {
+        lastMissionsRefreshRef.current = now;
+        void refreshMissions();
+      }
       setPendingTaps(queueRef.current);
     } catch (error) {
       // Keep the same batch and idempotency key: a retry cannot double-credit.
@@ -427,7 +434,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!authenticated) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void flushTapQueue();
-    }, 500);
+    }, 2000);
     return () => window.clearInterval(timer);
   }, [authenticated, flushTapQueue]);
 
