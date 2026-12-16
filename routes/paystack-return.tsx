@@ -76,7 +76,7 @@ function PaystackReturn() {
         <Icon className={`mx-auto size-12 ${status === 'paid' ? 'text-primary' : status === 'checking' ? 'animate-spin text-primary' : 'text-muted-foreground'}`} />
         <h1 className="font-display text-2xl font-bold uppercase">Paystack payment</h1>
         <p role="status" aria-live="polite" className="text-sm leading-relaxed text-muted-foreground">{message}</p>
-        {status === 'paid' && <p className="text-xs text-primary">Verified by Football Coin’s Supabase payment service.</p>}
+        {status === 'paid' && <p className="text-xs text-primary">Your payment has been securely verified.</p>}
         {(status === 'pending' || status === 'error') && <Button className="w-full" disabled={checking} onClick={() => void checkPayment()}>{checking ? 'Checking…' : 'Check payment again'}</Button>}
         <a href="/boosters" className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-border px-4 text-sm font-semibold hover:bg-accent">Return to boosters</a>
       </section>
