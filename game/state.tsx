@@ -434,7 +434,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!authenticated) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void flushTapQueue();
-    }, 2000);
+    }, 1000);
     return () => window.clearInterval(timer);
   }, [authenticated, flushTapQueue]);
 
