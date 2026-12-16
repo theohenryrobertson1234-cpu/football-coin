@@ -26,7 +26,7 @@ const FIRST_GREETING =
 const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena awaits.";
 
 function Welcome() {
-  const [returning, setReturning] = useState(false);
+  const [returning, setReturning] = useState<boolean | null>(null);
   const { authenticated, authLoading, retryAuth } = useGame();
 
   useEffect(() => {
@@ -38,7 +38,7 @@ function Welcome() {
     }
   }, []);
 
-  const greeting = returning ? RETURN_GREETING : FIRST_GREETING;
+  const greeting = returning === null ? "Welcome to Football Coin. Preparing your arena." : returning ? RETURN_GREETING : FIRST_GREETING;
 
   useEffect(() => {
     const timer = window.setTimeout(() => speakFootballCoin(greeting), 350);
@@ -63,7 +63,7 @@ function Welcome() {
           </span>
         </div>
         <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
-          {returning ? "Welcome back" : "Your journey begins"}
+          {returning === null ? "Preparing your arena" : returning ? "Welcome back" : "Your journey begins"}
         </span>
       </header>
 
@@ -91,10 +91,10 @@ function Welcome() {
         </div>
 
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.35em] text-primary">
-          {returning ? "The lights are on. Your club is waiting." : "A new chapter starts here"}
+          {returning === null ? "Your football journey is loading" : returning ? "The lights are on. Your club is waiting." : "A new chapter starts here"}
         </p>
         <h1 className="max-w-sm font-display text-5xl font-extrabold uppercase leading-[0.95] tracking-wide">
-          {returning ? (
+          {returning === null ? (<>Welcome <span className="text-gold">to the arena.</span></>) : returning ? (
             <>
               Welcome <span className="text-gold">back, champion.</span>
             </>
@@ -119,7 +119,7 @@ function Welcome() {
       </main>
 
       <footer className="space-y-3">
-        {authenticated ? (
+        {authenticated && returning !== null ? (
           <Link
             to={returning ? "/" : "/onboarding"}
             className="gold-button flex min-h-14 w-full items-center justify-center gap-3 px-6 text-sm font-extrabold uppercase tracking-[0.16em]"
