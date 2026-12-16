@@ -27,16 +27,42 @@ const RETURN_GREETING = "Welcome back, champion. Your club is ready. The arena a
 
 function Welcome() {
   const [returning, setReturning] = useState<boolean | null>(null);
-  const { authenticated, authLoading, retryAuth } = useGame();
+  const { authenticated, authLoading, profile, retryAuth } = useGame();
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!authenticated) {
+      setReturning(false);
+      return;
+    }
+
     try {
       const saved = localStorage.getItem("fc-onboarding-v1");
-      setReturning(Boolean(saved && JSON.parse(saved)?.completed === true));
+      if (saved && JSON.parse(saved)?.completed === true) {
+        setReturning(true);
+        return;
+      }
+
+      // A returning Telegram account may open the Mini App on a new phone or
+      // after clearing browser storage. Use the account creation date as the
+      // fallback, then restore the onboarding flag so Home does not redirect
+      // the player back to this page forever.
+      const createdAt = profile?.created_at;
+      const createdTime = typeof createdAt === "string" ? Date.parse(createdAt) : NaN;
+      const isExistingAccount =
+        Number.isFinite(createdTime) && Date.now() - createdTime > 10 * 60 * 1000;
+
+      if (isExistingAccount) {
+        localStorage.setItem(
+          "fc-onboarding-v1",
+          JSON.stringify({ completed: true, restoredForReturningPlayer: true }),
+        );
+      }
+      setReturning(isExistingAccount);
     } catch {
       setReturning(false);
     }
-  }, []);
+  }, [authenticated, authLoading, profile]);
 
   const greeting = returning === null ? "Welcome to Football Coin. Preparing your arena." : returning ? RETURN_GREETING : FIRST_GREETING;
 
