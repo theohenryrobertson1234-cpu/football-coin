@@ -22,8 +22,18 @@ function Missions() {
   const { state, missions, refreshMissions, claimMission } = useGame();
   const [claiming, setClaiming] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  useEffect(() => { void refreshMissions(); }, [refreshMissions]);
+  const refresh = async () => {
+    setLoading(true);
+    setLoadError(false);
+    const ok = await refreshMissions();
+    setLoadError(!ok);
+    setLoading(false);
+  };
+
+  useEffect(() => { void refresh(); }, [refreshMissions]);
 
   const claim = async (missionId: string) => {
     setClaiming(missionId);
@@ -55,11 +65,23 @@ function Missions() {
         </div>
       </section>
 
-      {missions.length === 0 ? (
+      {loading ? (
+        <section role="status" className="gold-card rounded-2xl p-5 text-center">
+          <Circle className="mx-auto size-8 animate-pulse text-muted-foreground" />
+          <p className="mt-3 text-sm font-bold">Loading your achievements…</p>
+        </section>
+      ) : loadError ? (
+        <section className="gold-card rounded-2xl p-5 text-center">
+          <p role="alert" className="text-sm font-bold">We couldn’t load your achievements.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Check your connection and try again.</p>
+          <button type="button" onClick={() => void refresh()} className="gold-button mt-4 min-h-10 rounded-lg px-4 text-xs font-bold">Try again</button>
+        </section>
+      ) : missions.length === 0 ? (
         <section className="gold-card rounded-2xl p-5 text-center">
           <Circle className="mx-auto size-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-bold">Your achievement board is loading</p>
+          <p className="mt-3 text-sm font-bold">No achievements available yet</p>
           <p className="mt-1 text-xs text-muted-foreground">Your milestones will appear here as they become available.</p>
+          <button type="button" onClick={() => void refresh()} className="gold-button mt-4 min-h-10 rounded-lg px-4 text-xs font-bold">Refresh achievements</button>
         </section>
       ) : (
         <div className="space-y-3">
