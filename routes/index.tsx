@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins, Flame, Trophy, ArrowUpRight } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
@@ -37,34 +37,9 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const navigate = useNavigate();
-  const [onboardingReady, setOnboardingReady] = useState(false);
-
-  // SSR-safe gate: never render the actual home screen until onboarding has been checked.
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("fc-onboarding-v1");
-      if (!saved || !JSON.parse(saved)?.completed) {
-        void navigate({ to: "/welcome", replace: true });
-        return;
-      }
-      setOnboardingReady(true);
-    } catch {
-      void navigate({ to: "/welcome", replace: true });
-    }
-  }, [navigate]);
-
-  if (!onboardingReady) {
-    return (
-      <div className="flex min-h-[70dvh] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto mb-3 size-8 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
-          <p className="text-xs font-semibold text-muted-foreground">Preparing your arena…</p>
-        </div>
-      </div>
-    );
-  }
-
+  // The route-level beforeLoad guard and AppShell welcome flow already handle
+  // onboarding. A second localStorage gate here could strand players on a
+  // permanent loading screen in Telegram WebViews with restricted storage.
   return <HomeGame />;
 }
 
