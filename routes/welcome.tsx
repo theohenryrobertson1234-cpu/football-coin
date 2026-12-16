@@ -53,10 +53,14 @@ function Welcome() {
         Number.isFinite(createdTime) && Date.now() - createdTime > 10 * 60 * 1000;
 
       if (isExistingAccount) {
-        localStorage.setItem(
-          "fc-onboarding-v1",
-          JSON.stringify({ completed: true, restoredForReturningPlayer: true }),
-        );
+        try {
+          localStorage.setItem(
+            "fc-onboarding-v1",
+            JSON.stringify({ completed: true, restoredForReturningPlayer: true }),
+          );
+        } catch {
+          // The returning-player screen still works when browser storage is blocked.
+        }
       }
       setReturning(isExistingAccount);
     } catch {
