@@ -334,8 +334,9 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
 
   const referralCode = referralCodeFromStartParam(getTelegramStartParam());
   const user = app?.initDataUnsafe?.user;
-  const username =
-    user?.username || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || undefined;
+  // Only Telegram's actual @username belongs in the username field.
+  // A display name such as "First Last" is shown separately on the profile.
+  const username = user?.username || undefined;
 
   const response = await fetchWithTimeout(`${PROJECT_URL}/functions/v1/telegram-auth`, {
     method: "POST",
