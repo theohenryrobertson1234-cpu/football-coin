@@ -4,7 +4,7 @@ import { PageTitle } from "@/components/game/ui";
 import { BallPreview } from "@/components/game/Football";
 import { Switch } from "@/components/ui/switch";
 import { fmt, useGame } from "@/game/state";
-import { pick } from "@/game/backend";
+import { getTelegramWebApp, pick } from "@/game/backend";
 import { BALL_SKINS } from "@/game/ballSkins";
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -23,6 +23,13 @@ export const Route = createFileRoute("/profile")({
 function Profile() {
   const { state, settings, setSettings, equipBallSkin, profile, playerData } = useGame();
   const currentProfile = { ...(playerData.profile ?? {}), ...(profile ?? {}) };
+  const telegramUser = getTelegramWebApp()?.initDataUnsafe?.user;
+  const telegramName = [telegramUser?.first_name, telegramUser?.last_name].filter(Boolean).join(" ").trim();
+  const storedName = String(pick(currentProfile, "username", "display_name", "telegram_username") ?? "").trim();
+  const safeStoredName = /^verified telegram playerz?$/i.test(storedName) ? "" : storedName;
+  const playerName = telegramUser?.username
+    ? `@${telegramUser.username}`
+    : telegramName || safeStoredName || "Football Coin Player";
   const lvl = { level: state.progressionLevel, rank: state.progressionRank };
   const achievements = [
     {
@@ -59,16 +66,7 @@ function Profile() {
           {lvl.level}
         </div>
         <div>
-          <p className="font-semibold">
-            {String(
-              pick(
-                profile ?? playerData.profile,
-                "username",
-                "display_name",
-                "telegram_username",
-              ) ?? "Verified Telegram player",
-            )}
-          </p>
+          <p className="font-semibold">{playerName}</p>
           <p className="mt-1 text-[10px] text-muted-foreground">
             Football Coin player
           </p>
