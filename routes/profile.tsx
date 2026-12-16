@@ -26,7 +26,7 @@ function Profile() {
   const telegramUser = getTelegramWebApp()?.initDataUnsafe?.user;
   const telegramName = [telegramUser?.first_name, telegramUser?.last_name].filter(Boolean).join(" ").trim();
   const storedName = String(pick(currentProfile, "username", "display_name", "telegram_username") ?? "").trim();
-  const safeStoredName = /^verified telegram playerz?$/i.test(storedName) ? "" : storedName;
+  const safeStoredName = /^verified[\\s_-]*telegram[\\s_-]*playerz?$/i.test(storedName) ? "" : storedName;
   const playerName = telegramUser?.username
     ? `@${telegramUser.username}`
     : telegramName || safeStoredName || "Football Coin Player";
