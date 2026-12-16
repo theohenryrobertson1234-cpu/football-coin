@@ -362,10 +362,18 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
   const session = normaliseSession((body["session"] ?? {}) as Row);
   if (!session) throw new BackendError("The sign-in service did not return a valid session.");
   saveSession(session);
+  const walletPayload = body["wallet"] as Row | undefined;
+  // telegram-auth currently returns the raw wallets table row (balance only),
+  // not the complete game snapshot. Fetch the authoritative snapshot through
+  // get_my_wallet_snapshot instead of treating that partial row as a full wallet.
+  const walletSnapshot =
+    walletPayload && walletPayload["balances"] && walletPayload["progression"]
+      ? (walletPayload as unknown as WalletSnapshot)
+      : null;
   return {
     session,
     profile: (body["profile"] ?? {}) as Row,
-    wallet: (body["wallet"] as WalletSnapshot | undefined) ?? null,
+    wallet: walletSnapshot,
     isNew: body["is_new"] === true,
   };
 }
