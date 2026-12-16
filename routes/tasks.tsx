@@ -39,9 +39,11 @@ function Tasks() {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const [taskRows, claimRows, missionRows] = await Promise.all([
         selectRows<Row>("tasks", { active: "eq.true", order: "cadence.asc" }),
@@ -52,7 +54,7 @@ function Tasks() {
       setClaims(claimRows);
       setMissionClaimRows(missionRows);
     } catch {
-      // Keep unavailable task data out of the player-facing interface.
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -112,6 +114,7 @@ function Tasks() {
       }
       await refresh();
     } catch {
+      setNotice("We couldn't complete that task. Please try again.");
       await refresh();
     } finally {
       setBusy(null);
@@ -245,7 +248,8 @@ function Tasks() {
         </div>
       </section>
       {notice && <p role="status" className="surface rounded-xl p-3 text-xs text-primary">{notice}</p>}
-      {loading ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">Loading your challenges…</div> : (
+      {loadError && <p role="alert" className="surface rounded-xl p-3 text-xs text-destructive">We couldn’t load your challenges. Check your connection and tap Refresh tasks to try again.</p>}
+      {loading ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">Loading your challenges…</div> : loadError ? null : tasks.length === 0 ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">There are no active challenges right now. Please check again later.</div> : (
         groups.map((group) => {
           const items = tasks.filter((task) => String(task.cadence ?? "once") === group.key);
           if (!items.length) return null;
