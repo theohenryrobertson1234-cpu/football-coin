@@ -14,12 +14,12 @@ import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as BoostersRouteImport } from './routes/boosters'
 import { Route as MissionsRouteImport } from './routes/missions'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PaystackReturnRouteImport } from './routes/paystack-return'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as SquadRouteImport } from './routes/squad'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as PaystackReturnRouteImport } from './routes/paystack-return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +44,11 @@ const MissionsRoute = MissionsRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaystackReturnRoute = PaystackReturnRouteImport.update({
+  id: '/paystack-return',
+  path: '/paystack-return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -71,11 +76,6 @@ const WelcomeRoute = WelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PaystackReturnRoute = PaystackReturnRouteImport.update({
-  id: '/paystack-return',
-  path: '/paystack-return',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -83,12 +83,12 @@ export interface FileRoutesByFullPath {
   '/boosters': typeof BoostersRoute
   '/missions': typeof MissionsRoute
   '/onboarding': typeof OnboardingRoute
+  '/paystack-return': typeof PaystackReturnRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
   '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
-  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -96,12 +96,12 @@ export interface FileRoutesByTo {
   '/boosters': typeof BoostersRoute
   '/missions': typeof MissionsRoute
   '/onboarding': typeof OnboardingRoute
+  '/paystack-return': typeof PaystackReturnRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
   '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
-  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -110,12 +110,12 @@ export interface FileRoutesById {
   '/boosters': typeof BoostersRoute
   '/missions': typeof MissionsRoute
   '/onboarding': typeof OnboardingRoute
+  '/paystack-return': typeof PaystackReturnRoute
   '/profile': typeof ProfileRoute
   '/referrals': typeof ReferralsRoute
   '/squad': typeof SquadRoute
   '/tasks': typeof TasksRoute
   '/welcome': typeof WelcomeRoute
-  '/paystack-return': typeof PaystackReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -125,12 +125,12 @@ export interface FileRouteTypes {
     | '/boosters'
     | '/missions'
     | '/onboarding'
+    | '/paystack-return'
     | '/profile'
     | '/referrals'
     | '/squad'
     | '/tasks'
     | '/welcome'
-    | '/paystack-return'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -138,12 +138,12 @@ export interface FileRouteTypes {
     | '/boosters'
     | '/missions'
     | '/onboarding'
+    | '/paystack-return'
     | '/profile'
     | '/referrals'
     | '/squad'
     | '/tasks'
     | '/welcome'
-    | '/paystack-return'
   id:
     | '__root__'
     | '/'
@@ -151,12 +151,12 @@ export interface FileRouteTypes {
     | '/boosters'
     | '/missions'
     | '/onboarding'
+    | '/paystack-return'
     | '/profile'
     | '/referrals'
     | '/squad'
     | '/tasks'
     | '/welcome'
-    | '/paystack-return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,12 +165,12 @@ export interface RootRouteChildren {
   BoostersRoute: typeof BoostersRoute
   MissionsRoute: typeof MissionsRoute
   OnboardingRoute: typeof OnboardingRoute
+  PaystackReturnRoute: typeof PaystackReturnRoute
   ProfileRoute: typeof ProfileRoute
   ReferralsRoute: typeof ReferralsRoute
   SquadRoute: typeof SquadRoute
   TasksRoute: typeof TasksRoute
   WelcomeRoute: typeof WelcomeRoute
-  PaystackReturnRoute: typeof PaystackReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -210,6 +210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/paystack-return': {
+      id: '/paystack-return'
+      path: '/paystack-return'
+      fullPath: '/paystack-return'
+      preLoaderRoute: typeof PaystackReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -245,13 +252,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/paystack-return': {
-      id: '/paystack-return'
-      path: '/paystack-return'
-      fullPath: '/paystack-return'
-      preLoaderRoute: typeof PaystackReturnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -261,12 +261,12 @@ const rootRouteChildren: RootRouteChildren = {
   BoostersRoute: BoostersRoute,
   MissionsRoute: MissionsRoute,
   OnboardingRoute: OnboardingRoute,
+  PaystackReturnRoute: PaystackReturnRoute,
   ProfileRoute: ProfileRoute,
   ReferralsRoute: ReferralsRoute,
   SquadRoute: SquadRoute,
   TasksRoute: TasksRoute,
   WelcomeRoute: WelcomeRoute,
-  PaystackReturnRoute: PaystackReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
