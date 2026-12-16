@@ -84,7 +84,7 @@ type Ctx = {
   playerDataLoading: boolean;
   playerDataErrors: string[];
   missions: Mission[];
-  refreshMissions: () => Promise<void>;
+  refreshMissions: () => Promise<boolean>;
   pendingTaps: number;
   tap: () => boolean;
   refreshWallet: () => Promise<void>;
@@ -227,8 +227,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     try {
       const result = await getMyMissions();
       setMissions(Array.isArray(result) ? result : []);
+      return true;
     } catch {
       setMissions([]);
+      return false;
     }
   }, []);
 
