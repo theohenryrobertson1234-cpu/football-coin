@@ -15,7 +15,8 @@ export const Route = createFileRoute('/boosters')({head:()=>({meta:[
 ]}),component:Boosters});
 const naira = (value:number) => `₦${value.toLocaleString('en-NG')}`;
 function Boosters() {
-  const {playerData,authenticated,authLoading,playerDataLoading,refreshPlayerData,refreshWallet} = useGame();
+  const {playerData,authenticated,authLoading,playerDataLoading,playerDataErrors,refreshPlayerData,refreshWallet} = useGame();
+  const catalogFailed = playerDataErrors.includes('booster_catalog');
   const [busy,setBusy]=useState<string|null>(null);
   const checkoutLock=useRef(false);
   const [notice,setNotice]=useState('');
@@ -81,11 +82,11 @@ function Boosters() {
         const priceReady=Number.isFinite(itemPrice)&&Number(itemPrice)>0&&Number.isFinite(starsPrice)&&Number(starsPrice)>0;
         const paystackReady=Number.isFinite(itemPrice)&&Number(itemPrice)>0;
         return <article key={rank.id} className="gold-card rounded-lg p-4">
-          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="gold-icon flex size-10 items-center justify-center rounded-lg font-display text-xl font-bold">{String(index+1).padStart(2,'0')}</span><h2 className="font-display text-2xl font-bold uppercase">{rank.name}</h2></div><div className="text-right"><p className="font-display text-2xl font-bold text-gold">{item?(priceReady?naira(Number(itemPrice)):'—'):playerDataLoading?'Loading price…' :'Coming soon'}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{priceReady?`${Number(starsPrice).toLocaleString('en-NG')} Telegram Stars` :''}</p></div></div>
+          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="gold-icon flex size-10 items-center justify-center rounded-lg font-display text-xl font-bold">{String(index+1).padStart(2,'0')}</span><h2 className="font-display text-2xl font-bold uppercase">{rank.name}</h2></div><div className="text-right"><p className="font-display text-2xl font-bold text-gold">{item?(priceReady?naira(Number(itemPrice)):'Price unavailable'):authLoading||playerDataLoading?'Loading…':!authenticated?'Open in Telegram':catalogFailed?'Try again':'Unavailable'}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{priceReady?`${Number(starsPrice).toLocaleString('en-NG')} Telegram Stars` :''}</p></div></div>
           {items.length>1 && <div className="mt-3 flex flex-wrap gap-2">{items.map((entry,i)=>{const entryId=boosterItemId(entry);if(!entryId)return null;return <Button key={entryId} variant={entryId===id?'default':'outline'} size="sm" aria-pressed={entryId===id} onClick={()=>setSelection(current=>({...current,[rank.id]:entryId}))}>{String(pick(entry,'display_name','name') ?? `Level ${BOOSTER_SUBLEVELS[i] ?? i+1}`)}</Button>;})}</div>}
-          {benefits.length>0?<dl className="mt-3 grid grid-cols-2 gap-2 text-xs">{benefits.map(benefit=><div key={benefit.label}><dt className="text-muted-foreground">{benefit.label}</dt><dd className="mt-0.5 font-bold text-primary">{benefit.value.toLocaleString('en-NG')}</dd></div>)}</dl>:<p className="mt-3 text-xs text-muted-foreground">{playerDataLoading?'Loading benefits…':'Benefits will be displayed when available.'}</p>}
+          {benefits.length>0?<dl className="mt-3 grid grid-cols-2 gap-2 text-xs">{benefits.map(benefit=><div key={benefit.label}><dt className="text-muted-foreground">{benefit.label}</dt><dd className="mt-0.5 font-bold text-primary">{benefit.value.toLocaleString('en-NG')}</dd></div>)}</dl>:<p className="mt-3 text-xs text-muted-foreground">{authLoading||playerDataLoading?'Loading benefits…':!authenticated?'Open the game in Telegram to view your booster benefits.':catalogFailed?'We could not load the booster details. Use refresh to try again.':'Booster benefits are being updated.'}</p>}
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Button className="gold-button min-h-11 w-full" disabled={!authenticated || !id || !priceReady || busy!==null || playerDataLoading} onClick={()=>item && void buy(item)}><Zap/>{busy===id && id?'Opening checkout…':id?'Pay with Telegram Stars':'Coming soon'}</Button>
+            <Button className="gold-button min-h-11 w-full" disabled={!authenticated || !id || !priceReady || busy!==null || playerDataLoading} onClick={()=>item && void buy(item)}><Zap/>{busy===id && id?'Opening checkout…':id?'Pay with Telegram Stars':!authenticated?'Sign in to continue':catalogFailed?'Retry loading':'Unavailable'}</Button>
             <Button variant="outline" className="min-h-11 w-full border-primary/50" disabled={!authenticated || !id || !paystackReady || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(paystackEmail.trim()) || busy!==null || playerDataLoading} onClick={()=>item && void buyWithPaystack(item)}>{busy===id?'Opening Paystack…':'Pay with Paystack'}</Button>
           </div>
         </article>;
