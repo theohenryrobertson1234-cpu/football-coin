@@ -22,6 +22,7 @@ import {
   pick,
   pickNumber,
   selectRows,
+  selectPublicRows,
   syncTaps,
   type Row,
   type WalletSnapshot,
@@ -298,7 +299,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
     setPlayerDataErrors(names.filter((_, index) => results[index]?.status === "rejected"));
     setPlayerDataLoading(false);
-    setPlayerData(next);
+    setPlayerData((current) => ({
+      ...next,
+      // Keep the public catalogue if an authenticated refresh is temporarily unavailable.
+      boosterCatalog: next.boosterCatalog.length ? next.boosterCatalog : current.boosterCatalog,
+      boosterBenefits: next.boosterBenefits.length ? next.boosterBenefits : current.boosterBenefits,
+    }));
     if (next.profile) setProfile(next.profile);
     if (next.dailyStats.length) {
       const stats = next.dailyStats[0] ?? {};
@@ -347,6 +353,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setReady(true);
     }
   }, [applyWallet, refreshPlayerData, refreshMissions]);
+
+  // Public booster catalogue is safe to load before sign-in; RLS exposes only active,
+  // configured catalogue rows. This keeps the shop populated while Telegram auth starts.
+  useEffect(() => {
+    let active = true;
+    void Promise.allSettled([
+      selectPublicRows<Row>("booster_catalog", { active: "eq.true", order: "rank_id.asc,sublevel.asc" }),
+      selectPublicRows<Row>("booster_benefits", { configured: "eq.true" }),
+    ]).then(([catalog, benefits]) => {
+      if (!active) return;
+      setPlayerData((current) => ({
+        ...current,
+        boosterCatalog: catalog.status === "fulfilled" ? catalog.value : current.boosterCatalog,
+        boosterBenefits: benefits.status === "fulfilled" ? benefits.value : current.boosterBenefits,
+      }));
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     try {
