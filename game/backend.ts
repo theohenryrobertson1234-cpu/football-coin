@@ -385,6 +385,20 @@ export async function rpc<T = unknown>(name: string, args: Row = {}): Promise<T>
   })) as T;
 }
 
+/** Public catalogue reads use the publishable key and the table's public-read RLS policies. */
+export async function selectPublicRows<T = Row>(
+  table: string,
+  query: Record<string, string> = {},
+): Promise<T[]> {
+  const params = new URLSearchParams({ select: "*", ...query });
+  const response = await fetchWithTimeout(
+    PROJECT_URL + "/rest/v1/" + encodeURIComponent(table) + "?" + params.toString(),
+    { method: "GET", headers: publicHeaders() },
+  );
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) throw new BackendError("We couldn't load the latest game catalogue.", response.status);
+  return (Array.isArray(body) ? body : []) as T[];
+}
 /** Read-only PostgREST select. RLS decides which rows the player may see. */
 export async function selectRows<T = Row>(
   table: string,
