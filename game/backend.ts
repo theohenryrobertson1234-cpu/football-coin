@@ -109,6 +109,18 @@ export function hasBackendSession() {
   return Boolean(memorySession ?? readSession());
 }
 
+async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = 12000): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch {
+    throw new BackendError("Connection is taking too long. Check your internet and try again.", 408, "request_timeout");
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
 function publicHeaders(extra: Record<string, string> = {}) {
   if (!PUBLIC_KEY) {
     throw new BackendError(
@@ -191,7 +203,7 @@ export function clearBackendSession() {
 async function refreshSession(session: SupabaseSession): Promise<SupabaseSession> {
   if (refreshing) return refreshing;
   refreshing = (async () => {
-    const response = await fetch(`${PROJECT_URL}/auth/v1/token?grant_type=refresh_token`, {
+    const response = await fetchWithTimeout(`${PROJECT_URL}/auth/v1/token?grant_type=refresh_token`, {
       method: "POST",
       headers: publicHeaders(),
       body: JSON.stringify({ refresh_token: session.refresh_token }),
@@ -229,7 +241,7 @@ async function authenticatedFetch(
   retried = false,
 ): Promise<unknown> {
   const session = await getSession();
-  const response = await fetch(`${PROJECT_URL}${path}`, {
+  const response = await fetchWithTimeout(`${PROJECT_URL}${path}`, {
     ...init,
     headers: publicHeaders({
       Authorization: `Bearer ${session.access_token}`,
@@ -325,7 +337,7 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
   const username =
     user?.username || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || undefined;
 
-  const response = await fetch(`${PROJECT_URL}/functions/v1/telegram-auth`, {
+  const response = await fetchWithTimeout(`${PROJECT_URL}/functions/v1/telegram-auth`, {
     method: "POST",
     // Legacy anon keys are JWTs and satisfy verify_jwt; sb_publishable_ keys must not be sent as Bearer.
     headers: publicHeaders(
