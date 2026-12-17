@@ -83,7 +83,7 @@ function Profile() {
           </div>
         ))}
       </section>
-      <section className="gold-card rounded-2xl p-4">
+      <section data-tour="profile-identity" className="gold-card rounded-2xl p-4">
         <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
           <Award className="size-4 text-primary" /> Achievements
         </h2>
