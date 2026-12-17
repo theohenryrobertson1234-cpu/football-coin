@@ -126,7 +126,7 @@ function Profile() {
         </ul>
       </section>
 
-      <section className="surface rounded-2xl p-4">
+      <section data-tour="profile-balls" className="surface rounded-2xl p-4">
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold">Ball collection</h2>
