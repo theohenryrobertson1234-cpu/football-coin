@@ -21,7 +21,6 @@ export const TOUR_CHAPTERS: TourChapter[] = [
       { id: "home-progress", target: "home-progress", title: "Level and rank", body: "Earn XP to fill this bar, level up and climb the ranks. Your daily streak is tracked here too." },
       { id: "home-ep", target: "home-ep", title: "EP balance", body: "EP is a separate balance earned from achievements and club activities. It is not the same as FC." },
       { id: "home-nav", target: "app-nav", title: "Move around the club", body: "Use this bar to reach Boosters, Tasks, Referrals and your Profile." },
-      { id: "home-help", target: "tour-help", title: "Help is always here", body: "Tap this button any time to replay a tour or pick a single section to learn about." },
     ],
   },
   {
