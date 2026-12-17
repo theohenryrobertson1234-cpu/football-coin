@@ -152,7 +152,7 @@ function Tasks() {
     const pending = status === "pending";
     const reward = Number(task.reward_coins) || 0;
     return (
-      <article key={taskId} className="gold-card space-y-3 rounded-2xl p-4">
+      <article data-tour="tasks-card" key={taskId} className="gold-card space-y-3 rounded-2xl p-4">
         <div className="flex items-start gap-3">
           <div className="gold-icon flex size-10 shrink-0 items-center justify-center rounded-xl">
             {claimed ? <Check className="size-5 text-primary" /> : manual ? <ShieldCheck className="size-5 text-primary" /> : <Trophy className="size-5 text-primary" />}
@@ -220,7 +220,7 @@ function Tasks() {
   };
 
   return (
-    <div className="gold-world space-y-4">
+    <div data-tour="tasks-summary" className="gold-world space-y-4">
       <PageTitle title="Task centre" subtitle="Complete challenges and earn FC rewards." />
       <section className="gold-card space-y-4 rounded-2xl p-4">
         <div className="flex items-center justify-between gap-3">
@@ -261,7 +261,7 @@ function Tasks() {
           );
         })
       )}
-      <button type="button" onClick={() => void refresh()} disabled={loading} className="surface flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold text-muted-foreground">
+      <button data-tour="tasks-refresh" type="button" onClick={() => void refresh()} disabled={loading} className="surface flex min-h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-semibold text-muted-foreground">
         <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh tasks
       </button>
     </div>
