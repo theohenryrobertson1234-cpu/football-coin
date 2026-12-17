@@ -13,6 +13,7 @@ import { GAME_CONFIG } from "./config";
 import { regenerate } from "./logic";
 import {
   authenticateTelegram,
+  hasBackendSession,
   claimAutoMining as claimAutoMiningRequest,
   claimTaskOnServer,
   getWalletSnapshot,
@@ -337,6 +338,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setAuthLoading(true);
     setAuthenticated(false);
     try {
+      // Restore the player's existing Supabase session first. Telegram WebViews
+      // can delay or omit initData on a reload even while the saved session is valid.
+      // This keeps returning players from being stranded at the arena loading screen.
+      if (hasBackendSession()) {
+        try {
+          const snapshot = await getWalletSnapshot();
+          applyWallet(snapshot);
+          setAuthenticated(true);
+          void refreshPlayerData();
+          void refreshMissions();
+          return;
+        } catch {
+          // The saved session may have expired or been revoked; fall through to
+          // fresh Telegram verification rather than leaving the player stuck.
+        }
+      }
+
       const auth = await authenticateTelegram();
       if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
       if (auth.wallet) {
@@ -349,7 +367,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       // Let the arena open as soon as auth succeeds; profile extras load in the background.
       void refreshPlayerData();
       void refreshMissions();
-    } catch (error) {
+    } catch {
       setAuthenticated(false);
     } finally {
       setAuthLoading(false);
