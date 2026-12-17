@@ -52,7 +52,7 @@ function Missions() {
   return (
     <div className="gold-world space-y-4">
       <PageTitle title="Achievements" subtitle="Your milestones, progress and club rewards." />
-      <section className="gold-card rounded-2xl p-4">
+      <section data-tour="achievements-ep" className="gold-card rounded-2xl p-4">
         <div className="flex items-center gap-3">
           <div className="gold-icon flex size-11 items-center justify-center rounded-xl">
             <Trophy className="size-5 text-primary" />
@@ -84,7 +84,7 @@ function Missions() {
           <button type="button" onClick={() => void refresh()} className="gold-button mt-4 min-h-10 rounded-lg px-4 text-xs font-bold">Refresh achievements</button>
         </section>
       ) : (
-        <div className="space-y-3">
+        <div data-tour="achievements-list" className="space-y-3">
           {missions.map((mission) => {
             const progress = Math.max(0, Math.min(100, (mission.progress / Math.max(1, mission.target)) * 100));
             const complete = mission.progress >= mission.target;
