@@ -61,7 +61,7 @@ function Profile() {
   return (
     <div className="space-y-4">
       <PageTitle title="Profile" subtitle="Your football journey" />
-      <section className="gold-card flex items-center gap-4 rounded-2xl p-4">
+      <section data-tour="profile-identity" className="gold-card flex items-center gap-4 rounded-2xl p-4">
         <div className="bg-gold flex size-14 items-center justify-center rounded-2xl font-display text-2xl font-bold text-primary-foreground">
           {lvl.level}
         </div>
@@ -75,7 +75,7 @@ function Profile() {
           </p>
         </div>
       </section>
-      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section data-tour="profile-stats" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="gold-card rounded-xl p-3 text-center">
             <p className="font-display text-lg font-semibold tabular-nums">{s.value}</p>
@@ -83,7 +83,7 @@ function Profile() {
           </div>
         ))}
       </section>
-      <section data-tour="profile-identity" className="gold-card rounded-2xl p-4">
+      <section className="gold-card rounded-2xl p-4">
         <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
           <Award className="size-4 text-primary" /> Achievements
         </h2>
@@ -179,7 +179,7 @@ function Profile() {
         <span>Replay welcome & tutorial</span>
         <span className="text-gold">Open →</span>
       </Link>
-      <section className="surface divide-y divide-border rounded-2xl">
+      <section data-tour="profile-settings" className="surface divide-y divide-border rounded-2xl">
         <Row
           icon={Accessibility}
           label="Reduced motion"
