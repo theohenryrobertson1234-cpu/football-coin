@@ -142,7 +142,7 @@ function Referrals() {
     <div className="gold-world space-y-5">
       <PageTitle title="Referral centre" subtitle="Invite your team. Earn real rewards." />
 
-      <section className="space-y-3 border-b border-border pb-5">
+      <section data-tour="referrals-link" className="space-y-3 border-b border-border pb-5">
         <div className="flex items-center gap-3">
           <span className="gold-icon flex size-11 items-center justify-center rounded-lg"><Users className="size-5" /></span>
           <h2 className="font-display text-2xl font-bold uppercase">Your invite link</h2>
@@ -166,7 +166,7 @@ function Referrals() {
         {notice && <p role="status" className="text-xs leading-relaxed text-primary">{notice}</p>}
       </section>
 
-      <section className="space-y-4" aria-label="Referral progress">
+      <section data-tour="referrals-progress" className="space-y-4" aria-label="Referral progress">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold uppercase">Your progress</h2>
           <Button variant="ghost" size="icon" aria-label="Refresh referral records" disabled={!authenticated || busy || checking || playerDataLoading} onClick={() => void Promise.all([refreshPlayerData(), refreshStatus()])}>
@@ -189,7 +189,7 @@ function Referrals() {
         </article>
       </section>
 
-      <section className="space-y-4 border-y border-border py-5">
+      <section data-tour="referrals-request" className="space-y-4 border-y border-border py-5">
         <div className="flex items-center gap-2"><Wallet className="size-5 text-primary" /><h2 className="font-display text-xl font-bold uppercase">Request your reward</h2></div>
         {pendingCash && (
           <p role="status" className="flex gap-2 text-xs text-primary">
