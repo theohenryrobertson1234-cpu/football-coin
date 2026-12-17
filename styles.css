@@ -462,3 +462,33 @@ body::after {
 .stadium-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; }
 .stadium-shade { background: var(--stadium-shade); }
 .home-cinematic-content .gold-card { background: var(--stadium-surface); }
+
+
+/* Football Coin Academy guided spotlight */
+.tour-spotlight {
+  position: fixed;
+  z-index: 101;
+  border: 2px solid var(--gold-bright);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / .78), 0 0 24px rgb(238 190 82 / .42), inset 0 0 0 1px rgb(255 255 255 / .12);
+  pointer-events: none;
+  transition: top .2s ease, left .2s ease, width .2s ease, height .2s ease;
+}
+.tour-panel { color: var(--color-foreground); max-height: min(78dvh, 650px); overflow-y: auto; }
+.tour-choice {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 42px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgb(222 183 91 / .35);
+  background: linear-gradient(145deg, rgb(70 55 25 / .45), rgb(24 24 23 / .95));
+  text-align: left; font-size: 12px; font-weight: 700;
+}
+.tour-choice:active, .tour-nav-button:active { transform: scale(.98); }
+.tour-nav-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / .14); background: rgb(255 255 255 / .06);
+}
+.tour-nav-button:disabled { opacity: .35; }
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight { transition: none; }
+}
