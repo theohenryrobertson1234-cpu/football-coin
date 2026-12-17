@@ -205,7 +205,7 @@ function Tasks() {
         ) : pending ? (
           <p className="flex items-center gap-2 text-xs text-amber-300"><Clock3 className="size-4" /> Submitted · awaiting review</p>
         ) : (
-          <button
+          <button data-tour="tasks-claim"
             type="button"
             onClick={() => void submit(task)}
             disabled={busy === taskId || (!manual && !telegramVerification && !complete)}
