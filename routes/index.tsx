@@ -257,7 +257,7 @@ function HomeGame() {
             <div className="min-w-0 flex-1"><p className="text-sm font-bold">Daily objectives</p><p className="text-[10px] text-muted-foreground">Check challenges and earn rewards</p></div>
             <ArrowUpRight className="size-4 text-muted-foreground" />
           </Link>
-          <section className="gold-card flex min-w-[88px] flex-col justify-center rounded-2xl px-3" aria-label="Engagement points">
+          <section className="gold-card flex min-w-[88px] flex-col justify-center rounded-2xl px-3" data-tour="home-ep" aria-label="Engagement points">
             <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><Sparkles className="size-3 text-ep" /> EP</span>
             <span className="font-display text-xl font-semibold tabular-nums text-ep">{fmt(state.ep)}</span>
           </section>
