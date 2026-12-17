@@ -4,6 +4,7 @@ import { ClipboardList, Home, Share2, UserRound, Zap } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { StadiumBackdrop } from "./StadiumBackdrop";
 import { playGameSound } from "@/game/sound";
+import { GuidedTour } from "./GuidedTour";
 
 const NAV = [
   { to: "/", label: "Home", icon: Home },
@@ -68,6 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
       {!isIntro && (
         <nav
+          data-tour="app-nav"
           aria-label="Primary"
           className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
         >
@@ -91,6 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
       )}
+      <GuidedTour />
     </div>
   );
 }
