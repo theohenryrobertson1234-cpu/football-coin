@@ -99,7 +99,7 @@ function HomeGame() {
         )}
 
 
-        <section aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
+        <section data-tour="home-balance" aria-live="polite" className="gold-card rounded-3xl px-4 py-5 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-primary">
             Club Assets · FC Balance
           </p>
@@ -123,9 +123,9 @@ function HomeGame() {
             Tap the football · earn FC · build your club
           </p>
         </div>
-        <Football />
+        <div data-tour="home-ball"><Football /></div>
 
-        <EnergyPanel energyMax={max} regenSeconds={state.energyRegenSeconds} />
+        <div data-tour="home-energy"><EnergyPanel energyMax={max} regenSeconds={state.energyRegenSeconds} /></div>
 
         {authenticated && playerData.activeBoosters.length > 0 && (
           <section className="gold-card rounded-2xl p-3">
@@ -212,7 +212,7 @@ function HomeGame() {
           </div>
           <ChevronRight className="size-4 text-muted-foreground" />
         </Link>
-        <section className="gold-card overflow-hidden rounded-3xl p-4">
+        <section data-tour="home-progress" className="gold-card overflow-hidden rounded-3xl p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-primary">Career progression</p>
