@@ -210,7 +210,7 @@ function Referrals() {
         {!playerDataLoading && readyGroups < 1 && <p className="text-xs text-muted-foreground">Complete 10 qualified referrals to unlock your next ₦1,000 reward.</p>}
       </section>
 
-      <section className="space-y-3">
+      <section data-tour="referrals-history" className="space-y-3">
         <h2 className="font-display text-xl font-bold uppercase">Reward history</h2>
         {checking ? <p role="status" className="text-xs text-muted-foreground">Loading reward history…</p> :
           cashouts.length === 0 ? <p className="text-xs text-muted-foreground">{statusError ? "Reward history is temporarily unavailable." : authenticated ? "Your reward requests will appear here." : "Open Football Coin in Telegram to view your reward history."}</p> :
