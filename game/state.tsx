@@ -79,6 +79,7 @@ type Ctx = {
   ready: boolean;
   authenticated: boolean;
   authLoading: boolean;
+  authError: string | null;
   retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
@@ -190,6 +191,8 @@ type HomeCtx = {
   ready: boolean;
   authenticated: boolean;
   authLoading: boolean;
+  authError: string | null;
+  retryAuth: () => Promise<void>;
   playerData: PlayerData;
   claimAutoMining: () => Promise<Row>;
 };
@@ -203,6 +206,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Row | null>(null);
   const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
   const [playerDataLoading, setPlayerDataLoading] = useState(false);
@@ -336,6 +340,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const retryAuth = useCallback(async () => {
     setAuthLoading(true);
+    setAuthError(null);
     setAuthenticated(false);
     try {
       // Restore the player's existing Supabase session first. Telegram WebViews
@@ -367,8 +372,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
       // Let the arena open as soon as auth succeeds; profile extras load in the background.
       void refreshPlayerData();
       void refreshMissions();
-    } catch {
+    } catch (error) {
       setAuthenticated(false);
+      setAuthError(
+        error instanceof Error && error.message
+          ? error.message
+          : "We couldn't restore your player account. Please try again.",
+      );
     } finally {
       setAuthLoading(false);
       setReady(true);
@@ -587,6 +597,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     ready,
     authenticated,
     authLoading,
+    authError,
+    retryAuth,
     playerData,
     claimAutoMining,
   }), [
@@ -601,6 +613,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     ready,
     authenticated,
     authLoading,
+    authError,
     retryAuth,
     profile,
     playerData,
@@ -620,7 +633,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     claimTask,
     resetDemo,
   }), [
-    state, settings, ready, authenticated, authLoading, retryAuth,
+    state, settings, ready, authenticated, authLoading, authError, retryAuth,
     profile, playerData, playerDataLoading, playerDataErrors, missions,
     refreshMissions, pendingTaps, tap, refreshWallet,
     refreshPlayerData, claimAutoMining, awardXp, equipBallSkin,
