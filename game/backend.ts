@@ -109,13 +109,25 @@ export function hasBackendSession() {
   return Boolean(memorySession ?? readSession());
 }
 
-async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = 12000): Promise<Response> {
+async function fetchJsonWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs = 12000,
+): Promise<{ response: Response; body: unknown }> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(input, { ...init, signal: controller.signal });
+    const response = await fetch(input, { ...init, signal: controller.signal });
+    // Keep the timeout active while reading the body too. A response whose
+    // headers arrive but whose JSON body stalls must never freeze player auth.
+    const body: unknown = await response.json().catch(() => null);
+    return { response, body };
   } catch {
-    throw new BackendError("Connection is taking too long. Check your internet and try again.", 408, "request_timeout");
+    throw new BackendError(
+      "Connection is taking too long. Check your internet and try again.",
+      408,
+      "request_timeout",
+    );
   } finally {
     window.clearTimeout(timeout);
   }
@@ -203,17 +215,17 @@ export function clearBackendSession() {
 async function refreshSession(session: SupabaseSession): Promise<SupabaseSession> {
   if (refreshing) return refreshing;
   refreshing = (async () => {
-    const response = await fetchWithTimeout(`${PROJECT_URL}/auth/v1/token?grant_type=refresh_token`, {
+    const { response, body } = await fetchJsonWithTimeout(`${PROJECT_URL}/auth/v1/token?grant_type=refresh_token`, {
       method: "POST",
       headers: publicHeaders(),
       body: JSON.stringify({ refresh_token: session.refresh_token }),
     });
-    const body = (await response.json().catch(() => ({}))) as Row;
-    const next = response.ok ? normaliseSession(body) : null;
+    const tokenBody = (body ?? {}) as Row;
+    const next = response.ok ? normaliseSession(tokenBody) : null;
     if (!next) {
       clearBackendSession();
       throw new BackendError(
-        errorMessage(body, "Your Football Coin session has expired. Reopen the game in Telegram."),
+        errorMessage(tokenBody, "Your Football Coin session has expired. Reopen the game in Telegram."),
         response.status || 401,
       );
     }
@@ -241,14 +253,13 @@ async function authenticatedFetch(
   retried = false,
 ): Promise<unknown> {
   const session = await getSession();
-  const response = await fetchWithTimeout(`${PROJECT_URL}${path}`, {
+  const { response, body } = await fetchJsonWithTimeout(`${PROJECT_URL}${path}`, {
     ...init,
     headers: publicHeaders({
       Authorization: `Bearer ${session.access_token}`,
       ...(init.headers as Record<string, string> | undefined),
     }),
   });
-  const body: unknown = await response.json().catch(() => null);
   if (response.status === 401 && !retried) {
     await refreshSession(session);
     return authenticatedFetch(path, init, true);
@@ -338,7 +349,7 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
   // A display name such as "First Last" is shown separately on the profile.
   const username = user?.username || undefined;
 
-  const response = await fetchWithTimeout(`${PROJECT_URL}/functions/v1/telegram-auth`, {
+  const { response, body } = await fetchJsonWithTimeout(`${PROJECT_URL}/functions/v1/telegram-auth`, {
     method: "POST",
     // Legacy anon keys are JWTs and satisfy verify_jwt; sb_publishable_ keys must not be sent as Bearer.
     headers: publicHeaders(
@@ -351,19 +362,19 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
       ...(referralCode ? { referral_code: referralCode } : {}),
     }),
   });
-  const body = (await response.json().catch(() => ({}))) as Row;
+  const authBody = (body ?? {}) as Row;
   if (!response.ok) {
-    const code = typeof body["code"] === "string" ? body["code"] : undefined;
+    const code = typeof authBody["code"] === "string" ? authBody["code"] : undefined;
     const message =
       code === "invalid_init_data"
         ? "Telegram sign-in could not be verified. Close the game and reopen it from the Football Coin bot."
-        : errorMessage(body, "Telegram sign-in failed.");
+        : errorMessage(authBody, "Telegram sign-in failed.");
     throw new BackendError(message, response.status, code);
   }
-  const session = normaliseSession((body["session"] ?? {}) as Row);
+  const session = normaliseSession((authBody["session"] ?? {}) as Row);
   if (!session) throw new BackendError("The sign-in service did not return a valid session.");
   saveSession(session);
-  const walletPayload = body["wallet"] as Row | undefined;
+  const walletPayload = authBody["wallet"] as Row | undefined;
   // telegram-auth currently returns the raw wallets table row (balance only),
   // not the complete game snapshot. Fetch the authoritative snapshot through
   // get_my_wallet_snapshot instead of treating that partial row as a full wallet.
@@ -373,9 +384,9 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
       : null;
   return {
     session,
-    profile: (body["profile"] ?? {}) as Row,
+    profile: (authBody["profile"] ?? {}) as Row,
     wallet: walletSnapshot,
-    isNew: body["is_new"] === true,
+    isNew: authBody["is_new"] === true,
   };
 }
 
@@ -392,11 +403,10 @@ export async function selectPublicRows<T = Row>(
   query: Record<string, string> = {},
 ): Promise<T[]> {
   const params = new URLSearchParams({ select: "*", ...query });
-  const response = await fetchWithTimeout(
+  const { response, body } = await fetchJsonWithTimeout(
     PROJECT_URL + "/rest/v1/" + encodeURIComponent(table) + "?" + params.toString(),
     { method: "GET", headers: publicHeaders() },
   );
-  const body: unknown = await response.json().catch(() => null);
   if (!response.ok) throw new BackendError("We couldn't load the latest game catalogue.", response.status);
   return (Array.isArray(body) ? body : []) as T[];
 }
