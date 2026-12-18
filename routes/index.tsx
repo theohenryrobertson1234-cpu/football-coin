@@ -49,6 +49,8 @@ function HomeGame() {
     ready,
     authenticated,
     authLoading,
+    authError,
+    retryAuth,
     playerData,
     claimAutoMining,
   } = useHomeGame();
@@ -92,9 +94,14 @@ function HomeGame() {
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {authLoading
-                ? "Getting your arena ready…"
-                : "Please reopen Football Coin from the Telegram game button and try again."}
+                ? "Restoring your saved player session…"
+                : authError || "Your player account could not be restored. Please try again."}
             </p>
+            {!authLoading && (
+              <Button type="button" size="sm" className="mt-3" onClick={() => void retryAuth()}>
+                Try again
+              </Button>
+            )}
           </section>
         )}
 
