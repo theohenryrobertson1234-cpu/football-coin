@@ -604,7 +604,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }), [
     state.fc, state.xp, state.ep, state.energyMax, state.energyRegenSeconds,
     state.progressionLevel, state.progressionRank, state.xpToNext, state.dailyStreak,
-    ready, authenticated, authLoading, playerData, claimAutoMining,
+    ready, authenticated, authLoading, authError, retryAuth, playerData, claimAutoMining,
   ]);
 
   const value = useMemo<Ctx>(() => ({
