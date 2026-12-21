@@ -249,10 +249,11 @@ async function authenticatedFetch(
   }
   if (!response.ok) {
     const record = body && typeof body === "object" ? (body as Row) : {};
+    const codeValue = record["code"] ?? record["error_code"];
     throw new BackendError(
       errorMessage(body, `Backend request failed (${response.status})`),
       response.status,
-      typeof record["code"] === "string" ? record["code"] : undefined,
+      typeof codeValue === "string" ? codeValue : undefined,
     );
   }
   return body;
@@ -347,7 +348,14 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
   });
   const body = (await response.json().catch(() => ({}))) as Row;
   if (!response.ok) {
-    const code = typeof body["code"] === "string" ? body["code"] : undefined;
+    const rawCode = body["code"] ?? body["error_code"];
+    const rawError = body["error"];
+    const code =
+      typeof rawCode === "string"
+        ? rawCode
+        : typeof rawError === "string" && /^[a-z0-9_]+$/i.test(rawError)
+          ? rawError
+          : undefined;
     const message =
       code === "invalid_init_data"
         ? "Telegram supplied launch data, but the server rejected its signature. The Supabase TELEGRAM_BOT_TOKEN must match the token for @FootballCoingamebot."
