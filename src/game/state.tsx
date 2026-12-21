@@ -232,7 +232,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     );
     const next = { ...emptyPlayerData };
     results.forEach((result, index) => {
-      if (result.status !== "fulfilled") return;
+      if (result.status !== "fulfilled") {
+        // Keep optional panels resilient, but never hide why player data is absent.
+        console.error(`[Football Coin] Failed to load ${names[index]}:`, result.reason);
+        return;
+      }
       const rows = result.value;
       switch (names[index]) {
         case "profiles":
@@ -313,6 +317,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       await refreshPlayerData();
     } catch (error) {
       setAuthenticated(false);
+      console.error("[Football Coin] Telegram authentication/player initialisation failed:", error);
     } finally {
       setAuthLoading(false);
       setReady(true);
@@ -384,7 +389,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const result = await recordPlayHeartbeat();
         if (active) setHeartbeat(result);
       } catch (error) {
-        if (active)
+        if (active) {
+          console.warn("[Football Coin] Play heartbeat failed:", error);
+        }
       }
     };
     void sendHeartbeat();
