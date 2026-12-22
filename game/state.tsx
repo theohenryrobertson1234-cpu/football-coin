@@ -9,6 +9,7 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
+import { reportInitializationDiagnostic, subscribeInitializationDiagnostics, redactDiagnostic, type InitializationDiagnostic } from "./diagnostics";
 import { GAME_CONFIG } from "./config";
 import { regenerate } from "./logic";
 import {
@@ -80,6 +81,7 @@ type Ctx = {
   authenticated: boolean;
   authLoading: boolean;
   authError: string | null;
+  initializationDiagnostics: InitializationDiagnostic[];
   retryAuth: () => Promise<void>;
   profile: Row | null;
   playerData: PlayerData;
@@ -192,6 +194,7 @@ type HomeCtx = {
   authenticated: boolean;
   authLoading: boolean;
   authError: string | null;
+  initializationDiagnostics: InitializationDiagnostic[];
   retryAuth: () => Promise<void>;
   playerData: PlayerData;
   claimAutoMining: () => Promise<Row>;
@@ -207,6 +210,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [authenticated, setAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [initializationDiagnostics, setInitializationDiagnostics] = useState<InitializationDiagnostic[]>([]);
+  useEffect(() => subscribeInitializationDiagnostics((diagnostic) => {
+    setInitializationDiagnostics(current => [...current.filter(item =>
+      item.operation !== diagnostic.operation || item.endpoint !== diagnostic.endpoint), diagnostic]);
+  }), []);
   const [profile, setProfile] = useState<Row | null>(null);
   const [playerData, setPlayerData] = useState<PlayerData>(emptyPlayerData);
   const [playerDataLoading, setPlayerDataLoading] = useState(false);
@@ -221,7 +229,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const lastMissionsRefreshRef = useRef(0);
 
   const applyWallet = useCallback((snapshot: WalletSnapshot) => {
-    setState((current) => ({ ...current, ...mapWallet(snapshot) }));
+    // Map synchronously so malformed wallet responses reach the initialization catch,
+    // not an uncaught React state updater on the next render.
+    let patch: Partial<GameState>;
+    try { patch = mapWallet(snapshot); }
+    catch (error) {
+      if (error instanceof Error) Object.assign(error, { operation: "get_my_wallet_snapshot RPC: response parsing" });
+      throw error;
+    }
+    setState((current) => ({ ...current, ...patch }));
   }, []);
 
   const refreshWallet = useCallback(async () => {
@@ -267,7 +283,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     );
     const next = { ...emptyPlayerData };
     results.forEach((result, index) => {
-      if (result.status !== "fulfilled") return;
+      if (result.status !== "fulfilled") {
+        reportInitializationDiagnostic(result.reason, `Player-data loading: ${names[index]}`);
+        return;
+      }
       const rows = result.value;
       switch (names[index]) {
         case "profiles":
@@ -341,6 +360,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const retryAuth = useCallback(async () => {
     setAuthLoading(true);
     setAuthError(null);
+    setInitializationDiagnostics([]);
     setAuthenticated(false);
     try {
       // Restore the player's existing Supabase session first. Telegram WebViews
@@ -354,7 +374,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
           void refreshPlayerData();
           void refreshMissions();
           return;
-        } catch {
+        } catch (error) {
+          reportInitializationDiagnostic(error, "Saved-session wallet initialization");
           // The saved session may have expired or been revoked; fall through to
           // fresh Telegram verification rather than leaving the player stuck.
         }
@@ -373,11 +394,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       void refreshPlayerData();
       void refreshMissions();
     } catch (error) {
+      const diagnostic = reportInitializationDiagnostic(error, "Telegram initData/authentication initialization");
       setAuthenticated(false);
       setAuthError(
-        error instanceof Error && error.message
-          ? error.message
-          : "We couldn't restore your player account. Please try again.",
+        redactDiagnostic(diagnostic.message),
       );
     } finally {
       setAuthLoading(false);
@@ -598,13 +618,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     authenticated,
     authLoading,
     authError,
+    initializationDiagnostics,
     retryAuth,
     playerData,
     claimAutoMining,
   }), [
     state.fc, state.xp, state.ep, state.energyMax, state.energyRegenSeconds,
     state.progressionLevel, state.progressionRank, state.xpToNext, state.dailyStreak,
-    ready, authenticated, authLoading, authError, retryAuth, playerData, claimAutoMining,
+    ready, authenticated, authLoading, authError, initializationDiagnostics, retryAuth, playerData, claimAutoMining,
   ]);
 
   const value = useMemo<Ctx>(() => ({
@@ -614,6 +635,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     authenticated,
     authLoading,
     authError,
+    initializationDiagnostics,
     retryAuth,
     profile,
     playerData,
@@ -633,7 +655,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     claimTask,
     resetDemo,
   }), [
-    state, settings, ready, authenticated, authLoading, authError, retryAuth,
+    state, settings, ready, authenticated, authLoading, authError, initializationDiagnostics, retryAuth,
     profile, playerData, playerDataLoading, playerDataErrors, missions,
     refreshMissions, pendingTaps, tap, refreshWallet,
     refreshPlayerData, claimAutoMining, awardXp, equipBallSkin,

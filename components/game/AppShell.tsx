@@ -4,6 +4,7 @@ import { ClipboardList, Home, Share2, UserRound, Zap } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { StadiumBackdrop } from "./StadiumBackdrop";
 import { playGameSound } from "@/game/sound";
+import { InitializationDiagnostics } from "./InitializationDiagnostics";
 import { GuidedTour } from "./GuidedTour";
 
 const NAV = [
@@ -65,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         key={pathname}
         className={`relative z-10 min-w-0 flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"} ${isIntro ? "" : "animate-page-in"}`}
       >
+        <InitializationDiagnostics />
         {children}
       </main>
       {!isIntro && (

@@ -1,3 +1,5 @@
+import { redactDiagnostic, reportInitializationDiagnostic } from "./diagnostics";
+
 /**
  * Football Coin's browser-safe Supabase gateway.
  *
@@ -93,6 +95,9 @@ declare global {
 export class BackendError extends Error {
   status: number;
   code: string | undefined;
+  operation?: string;
+  endpoint?: string;
+  kind?: string;
   constructor(message: string, status = 0, code?: string) {
     super(message);
     this.name = "BackendError";
@@ -109,25 +114,59 @@ export function hasBackendSession() {
   return Boolean(memorySession ?? readSession());
 }
 
+function diagnosticOperation(endpoint: string) {
+  if (endpoint.includes("telegram-auth")) return "Telegram authentication exchange";
+  if (endpoint.includes("/auth/v1/token")) return "Session refresh";
+  if (endpoint.includes("get_my_wallet_snapshot")) return "get_my_wallet_snapshot RPC";
+  return `Player-data loading: ${endpoint.split("/").pop() ?? "unknown endpoint"}`;
+}
+
+let diagnosticSessionSecrets: string[] = [];
+
+function protectMessage(message: string) {
+  // Exact known values supplement pattern redaction; no request is logged.
+  return redactDiagnostic(message, [...diagnosticSessionSecrets, PUBLIC_KEY, memorySession?.access_token ?? "",
+    memorySession?.refresh_token ?? "", getTelegramWebApp()?.initData ?? ""]);
+}
+
+function contextualError(error: unknown, operation: string, endpoint?: string, status = 0): BackendError {
+  const record = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  // DOMException and cross-realm WebView errors need not be instanceof Error.
+  const message = typeof record["message"] === "string" ? record["message"] : typeof error === "string" ? error : String(error);
+  const next = new BackendError(protectMessage(message), status);
+  next.name = typeof record["name"] === "string" ? record["name"] : "UnknownError";
+  next.operation = operation;
+  next.endpoint = endpoint;
+  return next;
+}
+
 async function fetchJsonWithTimeout(
   input: RequestInfo | URL,
   init: RequestInit = {},
   timeoutMs = 12000,
 ): Promise<{ response: Response; body: unknown }> {
+  const endpoint = String(input).split("?")[0];
+  const operation = diagnosticOperation(endpoint);
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+  let response: Response | undefined;
   try {
-    const response = await fetch(input, { ...init, signal: controller.signal });
-    // Keep the timeout active while reading the body too. A response whose
-    // headers arrive but whose JSON body stalls must never freeze player auth.
-    const body: unknown = await response.json().catch(() => null);
+    response = await fetch(input, { ...init, signal: controller.signal });
+    const text = await response.text();
+    let body: unknown;
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch (error) {
+      // Preserve an HTTP error's actual text, even when the service returns no JSON.
+      if (!response.ok) body = { message: text || response.statusText };
+      else throw contextualError(error, `${operation}: response parsing`, endpoint, response.status);
+    }
     return { response, body };
-  } catch {
-    throw new BackendError(
-      "Connection is taking too long. Check your internet and try again.",
-      408,
-      "request_timeout",
-    );
+  } catch (error) {
+    if (error instanceof BackendError) throw error;
+    const failure = contextualError(error, operation, endpoint, response?.status);
+    failure.kind = controller.signal.aborted ? `Request timed out after ${timeoutMs / 1000} seconds` : "Network/request failure";
+    throw failure;
   } finally {
     window.clearTimeout(timeout);
   }
@@ -153,11 +192,21 @@ export function newIdempotencyKey(prefix = "fc") {
 
 function errorMessage(body: unknown, fallback: string) {
   const record = body && typeof body === "object" ? (body as Row) : {};
-  const value =
-    record["message"] ?? record["error"] ?? record["msg"] ?? record["error_description"];
-  if (typeof value !== "string" || !value) return fallback;
-  if (/backend|server|database|supabase|postgrest|postgres|edge function|rpc|sql|stack trace|internal error/i.test(value)) return fallback;
-  return value;
+  const nested = record["error"] && typeof record["error"] === "object" ? record["error"] as Row : {};
+  const value = record["message"] ?? nested["message"] ?? record["error"] ?? record["msg"] ?? record["error_description"];
+  return protectMessage(typeof value === "string" && value ? value : fallback);
+}
+function responseError(body: unknown, response: Response, endpoint: string, operation = diagnosticOperation(endpoint)) {
+  const record = body && typeof body === "object" ? body as Row : {};
+  const nested = record["error"] && typeof record["error"] === "object" ? record["error"] as Row : {};
+  const code = record["code"] ?? nested["code"] ?? record["error_code"];
+  const name = record["name"] ?? nested["name"];
+  const failure = new BackendError(errorMessage(body, response.statusText || "HTTP request failed without an error message."),
+    response.status, typeof code === "string" ? protectMessage(code) : undefined);
+  if (typeof name === "string") failure.name = protectMessage(name);
+  failure.endpoint = endpoint.split("?")[0];
+  failure.operation = operation;
+  return failure;
 }
 
 function readSession(): SupabaseSession | null {
@@ -166,8 +215,11 @@ function readSession(): SupabaseSession | null {
     const raw = window.localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as SupabaseSession;
-    return value?.access_token && value?.refresh_token ? value : null;
-  } catch {
+    if (!value?.access_token || !value?.refresh_token) throw new Error("Stored session is missing access_token or refresh_token.");
+    diagnosticSessionSecrets = [value.access_token, value.refresh_token, ...diagnosticSessionSecrets].slice(0, 4);
+    return value;
+  } catch (error) {
+    reportInitializationDiagnostic(contextualError(error, "Session parsing/storage read"), "Session parsing/storage read");
     return null;
   }
 }
@@ -176,6 +228,7 @@ function normaliseSession(body: Row): SupabaseSession | null {
   const access = body["access_token"];
   const refresh = body["refresh_token"];
   if (typeof access !== "string" || typeof refresh !== "string") return null;
+  diagnosticSessionSecrets = [access, refresh, ...diagnosticSessionSecrets].slice(0, 4);
   const expiresIn = typeof body["expires_in"] === "number" ? body["expires_in"] : 3600;
   return {
     access_token: access,
@@ -192,8 +245,9 @@ function saveSession(session: SupabaseSession) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  } catch {
-    /* storage unavailable: session lives for this page only */
+  } catch (error) {
+    reportInitializationDiagnostic(contextualError(error, "Session storage write"), "Session storage write");
+    // Retain the existing in-memory fallback; storage failure is now visible.
   }
   memorySession = session;
 }
@@ -224,10 +278,14 @@ async function refreshSession(session: SupabaseSession): Promise<SupabaseSession
     const next = response.ok ? normaliseSession(tokenBody) : null;
     if (!next) {
       clearBackendSession();
-      throw new BackendError(
-        errorMessage(tokenBody, "Your Football Coin session has expired. Reopen the game in Telegram."),
-        response.status || 401,
+      const failure = new BackendError(
+        errorMessage(tokenBody, response.ok ? "Session refresh response did not contain a valid session." : response.statusText),
+        response.status,
+        typeof tokenBody["code"] === "string" ? tokenBody["code"] : undefined,
       );
+      failure.operation = response.ok ? "Session parsing: refresh response" : "Session refresh";
+      failure.endpoint = `${PROJECT_URL}/auth/v1/token`;
+      throw failure;
     }
     saveSession(next);
     return next;
@@ -252,7 +310,15 @@ async function authenticatedFetch(
   init: RequestInit = {},
   retried = false,
 ): Promise<unknown> {
-  const session = await getSession();
+  let session: SupabaseSession;
+  try { session = await getSession(); }
+  catch (error) {
+    if (error instanceof BackendError && !error.operation) {
+      error.operation = "Session restoration";
+      error.endpoint = `${PROJECT_URL}${path.split("?")[0]}`;
+    }
+    throw error;
+  }
   const { response, body } = await fetchJsonWithTimeout(`${PROJECT_URL}${path}`, {
     ...init,
     headers: publicHeaders({
@@ -265,12 +331,7 @@ async function authenticatedFetch(
     return authenticatedFetch(path, init, true);
   }
   if (!response.ok) {
-    const record = body && typeof body === "object" ? (body as Row) : {};
-    throw new BackendError(
-      errorMessage(body, "We couldn’t complete that action. Please try again."),
-      response.status,
-      typeof record["code"] === "string" ? record["code"] : undefined,
-    );
+    throw responseError(body, response, `${PROJECT_URL}${path}`);
   }
   return body;
 }
@@ -364,15 +425,15 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
   });
   const authBody = (body ?? {}) as Row;
   if (!response.ok) {
-    const code = typeof authBody["code"] === "string" ? authBody["code"] : undefined;
-    const message =
-      code === "invalid_init_data"
-        ? "Telegram sign-in could not be verified. Close the game and reopen it from the Football Coin bot."
-        : errorMessage(authBody, "Telegram sign-in failed.");
-    throw new BackendError(message, response.status, code);
+    throw responseError(authBody, response, `${PROJECT_URL}/functions/v1/telegram-auth`);
   }
   const session = normaliseSession((authBody["session"] ?? {}) as Row);
-  if (!session) throw new BackendError("The sign-in service did not return a valid session.");
+  if (!session) {
+    const failure = new BackendError("The sign-in service did not return a valid session.", response.status);
+    failure.operation = "Session parsing: telegram-auth response";
+    failure.endpoint = `${PROJECT_URL}/functions/v1/telegram-auth`;
+    throw failure;
+  }
   saveSession(session);
   const walletPayload = authBody["wallet"] as Row | undefined;
   // telegram-auth currently returns the raw wallets table row (balance only),
