@@ -56,4 +56,20 @@ describe("gateway diagnostic boundaries", () => {
     expect(diagnostics[0]).toMatchObject({ name: "SecurityError", message: "Storage is denied", operation: "Session storage write" });
     setItem.mockRestore(); off();
   });
+  it("times out even when the WebView fetch ignores AbortController", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => { /* deliberately never settles */ })));
+    const backend = await gateway();
+    const check = expect(backend.authenticateTelegram()).rejects.toMatchObject({
+      name: "BackendError",
+      message: "Request did not complete within 12 seconds.",
+      status: 408,
+      code: "request_timeout",
+      kind: "Request timed out after 12 seconds",
+      operation: "Telegram authentication exchange",
+    });
+    await vi.advanceTimersByTimeAsync(12001);
+    await check;
+  });
+
 });

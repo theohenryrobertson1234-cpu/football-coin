@@ -148,27 +148,58 @@ async function fetchJsonWithTimeout(
   const endpoint = String(input).split("?")[0];
   const operation = diagnosticOperation(endpoint);
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
-  let response: Response | undefined;
-  try {
-    response = await fetch(input, { ...init, signal: controller.signal });
+  let timedOut = false;
+  let timer: number | undefined;
+
+  // Race the whole request (including response-body reading) against an
+  // independent timer. AbortController is best-effort; the Promise race is
+  // what guarantees this operation settles even in a WebView that ignores abort.
+  const request = (async () => {
+    const response = await fetch(input, { ...init, signal: controller.signal });
     const text = await response.text();
-    let body: unknown;
-    try {
-      body = text ? JSON.parse(text) : null;
-    } catch (error) {
-      // Preserve an HTTP error's actual text, even when the service returns no JSON.
-      if (!response.ok) body = { message: text || response.statusText };
-      else throw contextualError(error, `${operation}: response parsing`, endpoint, response.status);
+    let body: unknown = null;
+    if (text) {
+      try {
+        body = JSON.parse(text);
+      } catch (error) {
+        if (!response.ok) {
+          body = { message: text || response.statusText };
+        } else {
+          throw contextualError(error, `${operation}: response parsing`, endpoint, response.status);
+        }
+      }
     }
     return { response, body };
+  })();
+
+  const deadline = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      const failure = new BackendError(
+        `Request did not complete within ${timeoutMs / 1000} seconds.`,
+        408,
+        "request_timeout",
+      );
+      failure.operation = operation;
+      failure.endpoint = endpoint;
+      failure.kind = `Request timed out after ${timeoutMs / 1000} seconds`;
+      reject(failure);
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([request, deadline]);
   } catch (error) {
     if (error instanceof BackendError) throw error;
-    const failure = contextualError(error, operation, endpoint, response?.status);
-    failure.kind = controller.signal.aborted ? `Request timed out after ${timeoutMs / 1000} seconds` : "Network/request failure";
+    const failure = contextualError(error, operation, endpoint);
+    failure.kind = timedOut
+      ? `Request timed out after ${timeoutMs / 1000} seconds`
+      : "Network/request failure";
     throw failure;
   } finally {
-    window.clearTimeout(timeout);
+    if (timer !== undefined) window.clearTimeout(timer);
+    controller.abort();
   }
 }
 
@@ -211,128 +242,177 @@ function responseError(body: unknown, response: Response, endpoint: string, oper
 
 function readSession(): SupabaseSession | null {
   if (typeof window === "undefined") return null;
+  let raw: string | null;
   try {
-    const raw = window.localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as SupabaseSession;
-    if (!value?.access_token || !value?.refresh_token) throw new Error("Stored session is missing access_token or refresh_token.");
+    raw = window.localStorage.getItem(SESSION_KEY);
+  } catch (error) {
+    reportInitializationDiagnostic(contextualError(error, "Session storage read"), "Session storage read");
+    return memorySession;
+  }
+  if (!raw) return null;
+
+  try {
+    const value = JSON.parse(raw) as Partial<SupabaseSession>;
+    if (
+      typeof value.access_token !== "string" || !value.access_token ||
+      typeof value.refresh_token !== "string" || !value.refresh_token
+    ) {
+      throw new Error("Stored session is missing a valid access token or refresh token.");
+    }
+    if (value.expires_at !== undefined && typeof value.expires_at !== "number") {
+      throw new Error("Stored session has an invalid expiry timestamp.");
+    }
     diagnosticSessionSecrets = [value.access_token, value.refresh_token, ...diagnosticSessionSecrets].slice(0, 4);
-    return value;
+    return value as SupabaseSession;
   } catch (error) {
     reportInitializationDiagnostic(contextualError(error, "Session parsing/storage read"), "Session parsing/storage read");
+    try { window.localStorage.removeItem(SESSION_KEY); } catch { /* storage may be unavailable */ }
     return null;
   }
 }
 
-function normaliseSession(body: Row): SupabaseSession | null {
+function normaliseSession(value: unknown): SupabaseSession | null {
+  if (!value || typeof value !== "object") return null;
+  const body = value as Row;
   const access = body["access_token"];
   const refresh = body["refresh_token"];
-  if (typeof access !== "string" || typeof refresh !== "string") return null;
+  if (typeof access !== "string" || !access || typeof refresh !== "string" || !refresh) return null;
+
   diagnosticSessionSecrets = [access, refresh, ...diagnosticSessionSecrets].slice(0, 4);
-  const expiresIn = typeof body["expires_in"] === "number" ? body["expires_in"] : 3600;
+  const expiresIn = typeof body["expires_in"] === "number" && Number.isFinite(body["expires_in"])
+    ? body["expires_in"] : 3600;
+  const expiresAt = typeof body["expires_at"] === "number" && Number.isFinite(body["expires_at"])
+    ? body["expires_at"] : Math.floor(Date.now() / 1000) + expiresIn;
+
   return {
     access_token: access,
     refresh_token: refresh,
     expires_in: expiresIn,
-    expires_at:
-      typeof body["expires_at"] === "number"
-        ? body["expires_at"]
-        : Math.floor(Date.now() / 1000) + expiresIn,
+    expires_at: expiresAt,
+    token_type: typeof body["token_type"] === "string" ? body["token_type"] : "bearer",
   };
 }
 
 function saveSession(session: SupabaseSession) {
+  // Keep a usable in-memory session even when Telegram's WebView blocks storage.
+  memorySession = session;
+  diagnosticSessionSecrets = [session.access_token, session.refresh_token, ...diagnosticSessionSecrets].slice(0, 4);
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch (error) {
     reportInitializationDiagnostic(contextualError(error, "Session storage write"), "Session storage write");
-    // Retain the existing in-memory fallback; storage failure is now visible.
   }
-  memorySession = session;
 }
 
 let memorySession: SupabaseSession | null = null;
-let refreshing: Promise<SupabaseSession> | null = null;
+let refreshInFlight: Promise<SupabaseSession> | null = null;
 
 export function clearBackendSession() {
   memorySession = null;
+  refreshInFlight = null;
   if (typeof window !== "undefined") {
     try {
       window.localStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* ignore */
+    } catch (error) {
+      reportInitializationDiagnostic(contextualError(error, "Session storage clear"), "Session storage clear");
     }
   }
 }
 
-async function refreshSession(session: SupabaseSession): Promise<SupabaseSession> {
-  if (refreshing) return refreshing;
-  refreshing = (async () => {
-    const { response, body } = await fetchJsonWithTimeout(`${PROJECT_URL}/auth/v1/token?grant_type=refresh_token`, {
+async function refreshSession(current: SupabaseSession): Promise<SupabaseSession> {
+  if (refreshInFlight) return refreshInFlight;
+
+  const refreshRequest = (async () => {
+    const endpoint = `${PROJECT_URL}/auth/v1/token?grant_type=refresh_token`;
+    const { response, body } = await fetchJsonWithTimeout(endpoint, {
       method: "POST",
       headers: publicHeaders(),
-      body: JSON.stringify({ refresh_token: session.refresh_token }),
+      body: JSON.stringify({ refresh_token: current.refresh_token }),
     });
-    const tokenBody = (body ?? {}) as Row;
-    const next = response.ok ? normaliseSession(tokenBody) : null;
-    if (!next) {
-      clearBackendSession();
-      const failure = new BackendError(
-        errorMessage(tokenBody, response.ok ? "Session refresh response did not contain a valid session." : response.statusText),
-        response.status,
-        typeof tokenBody["code"] === "string" ? tokenBody["code"] : undefined,
-      );
-      failure.operation = response.ok ? "Session parsing: refresh response" : "Session refresh";
-      failure.endpoint = `${PROJECT_URL}/auth/v1/token`;
+
+    if (!response.ok) {
+      const failure = responseError(body, response, endpoint, "Session refresh");
+      if (response.status === 400 || response.status === 401) clearBackendSession();
       throw failure;
     }
+
+    const next = normaliseSession(body);
+    if (!next) {
+      clearBackendSession();
+      const failure = contextualError(
+        new Error("Supabase refresh response did not contain both access_token and refresh_token."),
+        "Session parsing: refresh response",
+        endpoint,
+        response.status,
+      );
+      throw failure;
+    }
+
     saveSession(next);
     return next;
   })();
+
+  refreshInFlight = refreshRequest;
   try {
-    return await refreshing;
+    return await refreshRequest;
   } finally {
-    refreshing = null;
+    if (refreshInFlight === refreshRequest) refreshInFlight = null;
   }
 }
 
 async function getSession(): Promise<SupabaseSession> {
   const session = memorySession ?? readSession();
-  if (!session) throw new BackendError("Open Football Coin from Telegram to sign in.", 401);
-  const expiresAt = session.expires_at ?? 0;
-  if (expiresAt && expiresAt - Math.floor(Date.now() / 1000) < 60) return refreshSession(session);
+  if (!session) {
+    const failure = new BackendError("No saved Football Coin session is available.", 401, "session_missing");
+    failure.operation = "Session restoration";
+    throw failure;
+  }
+
+  const expiresAt = session.expires_at;
+  const expiresSoon = typeof expiresAt === "number" &&
+    expiresAt - Math.floor(Date.now() / 1000) <= 60;
+  if (expiresSoon) return refreshSession(session);
   return session;
 }
 
 async function authenticatedFetch(
   path: string,
   init: RequestInit = {},
-  retried = false,
+  alreadyRetried = false,
 ): Promise<unknown> {
   let session: SupabaseSession;
-  try { session = await getSession(); }
-  catch (error) {
+  try {
+    session = await getSession();
+  } catch (error) {
     if (error instanceof BackendError && !error.operation) {
       error.operation = "Session restoration";
       error.endpoint = `${PROJECT_URL}${path.split("?")[0]}`;
     }
     throw error;
   }
-  const { response, body } = await fetchJsonWithTimeout(`${PROJECT_URL}${path}`, {
+
+  const endpoint = `${PROJECT_URL}${path}`;
+  const { response, body } = await fetchJsonWithTimeout(endpoint, {
     ...init,
     headers: publicHeaders({
       Authorization: `Bearer ${session.access_token}`,
       ...(init.headers as Record<string, string> | undefined),
     }),
   });
-  if (response.status === 401 && !retried) {
-    await refreshSession(session);
-    return authenticatedFetch(path, init, true);
+
+  if (response.status === 401 && !alreadyRetried) {
+    const renewed = await refreshSession(session);
+    // Use the newly rotated access token exactly once; never loop indefinitely.
+    return authenticatedFetch(path, {
+      ...init,
+      headers: {
+        ...(init.headers as Record<string, string> | undefined),
+        Authorization: `Bearer ${renewed.access_token}`,
+      },
+    }, true);
   }
-  if (!response.ok) {
-    throw responseError(body, response, `${PROJECT_URL}${path}`);
-  }
+  if (!response.ok) throw responseError(body, response, endpoint);
   return body;
 }
 
@@ -360,18 +440,15 @@ export function referralCodeFromStartParam(startParam: string | null) {
   return code.length ? code : undefined;
 }
 
-/**
- * Telegram's WebApp SDK may become available just after the app bundle starts,
- * especially in mobile webviews. Wait for real signed initData; never fabricate it.
- */
+/** Wait for Telegram's signed launch payload; never use initDataUnsafe as proof. */
 async function waitForTelegramLaunch(timeoutMs = 6000): Promise<TelegramWebApp | null> {
   if (typeof window === "undefined") return null;
-  const startedAt = Date.now();
-  while (Date.now() - startedAt < timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+
+  while (Date.now() < deadline) {
     const app = getTelegramWebApp();
     if (app) {
-      app.ready?.();
-      app.expand?.();
+      try { app.ready?.(); app.expand?.(); } catch { /* Telegram UI hints are non-critical */ }
       if (typeof app.initData === "string" && app.initData.length > 0) return app;
     }
     await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
@@ -387,35 +464,33 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
 }> {
   const app = await waitForTelegramLaunch();
   if (!app) {
-    throw new BackendError(
-      "Telegram's Mini App SDK did not load. Close Football Coin and reopen it from @FootballCoingamebot.",
+    const failure = new BackendError(
+      "Telegram's Mini App SDK did not load. Reopen Football Coin from @FootballCoingamebot.",
       401,
       "telegram_sdk_unavailable",
     );
+    failure.operation = "Telegram SDK initialization";
+    throw failure;
   }
+
   const initData = app.initData;
-  if (typeof initData !== "string" || !initData.length) {
-    throw new BackendError(
-      "Telegram did not provide signed launch data. Reopen Football Coin using the bot's Play button inside Telegram.",
+  if (typeof initData !== "string" || initData.length === 0) {
+    const failure = new BackendError(
+      "Telegram did not provide signed launch data. Reopen the game using the bot's Play button inside Telegram.",
       401,
       "missing_init_data",
     );
+    failure.operation = "Telegram initData acquisition";
+    throw failure;
   }
-  app.ready?.();
-  app.expand?.();
 
   const referralCode = referralCodeFromStartParam(getTelegramStartParam());
-  const user = app?.initDataUnsafe?.user;
-  // Only Telegram's actual @username belongs in the username field.
-  // A display name such as "First Last" is shown separately on the profile.
-  const username = user?.username || undefined;
-
-  const { response, body } = await fetchJsonWithTimeout(`${PROJECT_URL}/functions/v1/telegram-auth`, {
+  const username = app.initDataUnsafe?.user?.username || undefined;
+  const endpoint = `${PROJECT_URL}/functions/v1/telegram-auth`;
+  const { response, body } = await fetchJsonWithTimeout(endpoint, {
     method: "POST",
-    // Legacy anon keys are JWTs and satisfy verify_jwt; sb_publishable_ keys must not be sent as Bearer.
-    headers: publicHeaders(
-      PUBLIC_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${PUBLIC_KEY}` } : {},
-    ),
+    // Legacy anon JWTs satisfy verify_jwt; publishable keys must never be sent as Bearer.
+    headers: publicHeaders(PUBLIC_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${PUBLIC_KEY}` } : {}),
     body: JSON.stringify({
       init_data: initData,
       ...(username ? { username } : {}),
@@ -423,29 +498,31 @@ export async function authenticateTelegram(extra: { favorite_player?: string } =
       ...(referralCode ? { referral_code: referralCode } : {}),
     }),
   });
-  const authBody = (body ?? {}) as Row;
-  if (!response.ok) {
-    throw responseError(authBody, response, `${PROJECT_URL}/functions/v1/telegram-auth`);
-  }
-  const session = normaliseSession((authBody["session"] ?? {}) as Row);
+
+  if (!response.ok) throw responseError(body, response, endpoint, "Telegram authentication exchange");
+
+  const authBody = body && typeof body === "object" ? body as Row : {};
+  const session = normaliseSession(authBody["session"]);
   if (!session) {
-    const failure = new BackendError("The sign-in service did not return a valid session.", response.status);
-    failure.operation = "Session parsing: telegram-auth response";
-    failure.endpoint = `${PROJECT_URL}/functions/v1/telegram-auth`;
-    throw failure;
+    throw contextualError(
+      new Error("The Telegram authentication function returned no valid Supabase session."),
+      "Session parsing: telegram-auth response",
+      endpoint,
+      response.status,
+    );
   }
+
   saveSession(session);
-  const walletPayload = authBody["wallet"] as Row | undefined;
-  // telegram-auth currently returns the raw wallets table row (balance only),
-  // not the complete game snapshot. Fetch the authoritative snapshot through
-  // get_my_wallet_snapshot instead of treating that partial row as a full wallet.
-  const walletSnapshot =
-    walletPayload && walletPayload["balances"] && walletPayload["progression"]
-      ? (walletPayload as unknown as WalletSnapshot)
-      : null;
+  const profile = authBody["profile"] && typeof authBody["profile"] === "object"
+    ? authBody["profile"] as Row : {};
+  const walletPayload = authBody["wallet"] && typeof authBody["wallet"] === "object"
+    ? authBody["wallet"] as Row : undefined;
+  const walletSnapshot = walletPayload?.["balances"] && walletPayload?.["progression"]
+    ? walletPayload as unknown as WalletSnapshot : null;
+
   return {
     session,
-    profile: (authBody["profile"] ?? {}) as Row,
+    profile,
     wallet: walletSnapshot,
     isNew: authBody["is_new"] === true,
   };
