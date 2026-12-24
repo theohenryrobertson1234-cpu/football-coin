@@ -148,27 +148,58 @@ async function fetchJsonWithTimeout(
   const endpoint = String(input).split("?")[0];
   const operation = diagnosticOperation(endpoint);
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
-  let response: Response | undefined;
-  try {
-    response = await fetch(input, { ...init, signal: controller.signal });
+  let timedOut = false;
+  let timer: number | undefined;
+
+  // Race the whole request (including response-body reading) against an
+  // independent timer. AbortController is best-effort; the Promise race is
+  // what guarantees this operation settles even in a WebView that ignores abort.
+  const request = (async () => {
+    const response = await fetch(input, { ...init, signal: controller.signal });
     const text = await response.text();
-    let body: unknown;
-    try {
-      body = text ? JSON.parse(text) : null;
-    } catch (error) {
-      // Preserve an HTTP error's actual text, even when the service returns no JSON.
-      if (!response.ok) body = { message: text || response.statusText };
-      else throw contextualError(error, `${operation}: response parsing`, endpoint, response.status);
+    let body: unknown = null;
+    if (text) {
+      try {
+        body = JSON.parse(text);
+      } catch (error) {
+        if (!response.ok) {
+          body = { message: text || response.statusText };
+        } else {
+          throw contextualError(error, `${operation}: response parsing`, endpoint, response.status);
+        }
+      }
     }
     return { response, body };
+  })();
+
+  const deadline = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      const failure = new BackendError(
+        `Request did not complete within ${timeoutMs / 1000} seconds.`,
+        408,
+        "request_timeout",
+      );
+      failure.operation = operation;
+      failure.endpoint = endpoint;
+      failure.kind = `Request timed out after ${timeoutMs / 1000} seconds`;
+      reject(failure);
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([request, deadline]);
   } catch (error) {
     if (error instanceof BackendError) throw error;
-    const failure = contextualError(error, operation, endpoint, response?.status);
-    failure.kind = controller.signal.aborted ? `Request timed out after ${timeoutMs / 1000} seconds` : "Network/request failure";
+    const failure = contextualError(error, operation, endpoint);
+    failure.kind = timedOut
+      ? `Request timed out after ${timeoutMs / 1000} seconds`
+      : "Network/request failure";
     throw failure;
   } finally {
-    window.clearTimeout(timeout);
+    if (timer !== undefined) window.clearTimeout(timer);
+    controller.abort();
   }
 }
 
