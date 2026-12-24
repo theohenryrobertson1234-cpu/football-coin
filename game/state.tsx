@@ -15,6 +15,8 @@ import { regenerate } from "./logic";
 import {
   authenticateTelegram,
   hasBackendSession,
+  clearBackendSession,
+  BackendError,
   claimAutoMining as claimAutoMiningRequest,
   claimTaskOnServer,
   getWalletSnapshot,
@@ -375,9 +377,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
           void refreshMissions();
           return;
         } catch (error) {
-          reportInitializationDiagnostic(error, "Saved-session wallet initialization");
-          // The saved session may have expired or been revoked; fall through to
-          // fresh Telegram verification rather than leaving the player stuck.
+          // Only an authentication/session rejection should trigger a fresh
+          // Telegram sign-in. Network errors, timeouts, RLS failures, and RPC
+          // errors must remain visible instead of being hidden by a second login.
+          const recoverableSessionFailure =
+            error instanceof BackendError &&
+            (error.status === 401 ||
+              (error.operation === "Session refresh" && error.status >= 400 && error.status < 500));
+          if (!recoverableSessionFailure) throw error;
+          clearBackendSession();
+          reportInitializationDiagnostic(error, "Expired saved session; requesting fresh Telegram sign-in");
         }
       }
 
