@@ -364,10 +364,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
     setInitializationDiagnostics([]);
     setAuthenticated(false);
-    try {
-      // Restore the player's existing Supabase session first. Telegram WebViews
-      // can delay or omit initData on a reload even while the saved session is valid.
-      // This keeps returning players from being stranded at the arena loading screen.
+
+    // Hard ceiling so the home screen never stays on "Getting your arena ready…" forever.
+    const AUTH_BUDGET_MS = 18000;
+    let budgetTimer: number | undefined;
+    const budget = new Promise<never>((_, reject) => {
+      budgetTimer = window.setTimeout(() => {
+        const failure = new BackendError(
+          "Sign-in took too long. Tap Retry, or reopen Football Coin from @FootballCoingamebot.",
+          408,
+          "auth_budget_timeout",
+        );
+        failure.operation = "Player authentication";
+        failure.kind = "Overall auth budget exceeded";
+        reject(failure);
+      }, AUTH_BUDGET_MS);
+    });
+
+    const run = async () => {
+      // 1) Try saved session. Any failure clears it and continues to Telegram.
       if (hasBackendSession()) {
         try {
           const snapshot = await getWalletSnapshot();
@@ -377,19 +392,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
           void refreshMissions();
           return;
         } catch (error) {
-          // Only an authentication/session rejection should trigger a fresh
-          // Telegram sign-in. Network errors, timeouts, RLS failures, and RPC
-          // errors must remain visible instead of being hidden by a second login.
-          const recoverableSessionFailure =
-            error instanceof BackendError &&
-            (error.status === 401 ||
-              (error.operation === "Session refresh" && error.status >= 400 && error.status < 500));
-          if (!recoverableSessionFailure) throw error;
+          reportInitializationDiagnostic(error, "Saved-session wallet load failed; trying Telegram sign-in");
           clearBackendSession();
-          reportInitializationDiagnostic(error, "Expired saved session; requesting fresh Telegram sign-in");
         }
       }
 
+      // 2) Fresh Telegram → Supabase exchange
       const auth = await authenticateTelegram();
       if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
       if (auth.wallet) {
@@ -399,16 +407,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
         applyWallet(snapshot);
       }
       setAuthenticated(true);
-      // Let the arena open as soon as auth succeeds; profile extras load in the background.
       void refreshPlayerData();
       void refreshMissions();
+    };
+
+    try {
+      await Promise.race([run(), budget]);
     } catch (error) {
-      const diagnostic = reportInitializationDiagnostic(error, "Telegram initData/authentication initialization");
+      const diagnostic = reportInitializationDiagnostic(error, "Player authentication");
       setAuthenticated(false);
-      setAuthError(
-        redactDiagnostic(diagnostic.message),
-      );
+      setAuthError(redactDiagnostic(diagnostic.message));
     } finally {
+      if (budgetTimer !== undefined) window.clearTimeout(budgetTimer);
       setAuthLoading(false);
       setReady(true);
     }
