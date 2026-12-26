@@ -1,0 +1,43 @@
+name: Performance PR checks
+
+on:
+  pull_request:
+    branches:
+      - football-coin-gold-world-design
+  push:
+    branches:
+      - performance-smoothness-pass-1
+      - football-coin-gold-world-design
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build, typecheck and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript check
+        run: bun run typecheck
+
+      - name: Run tests
+        run: bun run test
+
+      - name: Confirm TanStack Start HTML entry
+        run: test -f index.html
+
+      # Recheck the latest application changes on every source update.
+      - name: Ensure Nitro does not raw-import Lovable asset metadata
+        run: '! grep -R "\.asset\.json" components'
+
+      - name: Production build
+        run: bun run build -- --debug

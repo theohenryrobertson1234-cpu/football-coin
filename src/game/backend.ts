@@ -1,0 +1,500 @@
+/**
+ * Football Coin's browser-safe Supabase gateway.
+ *
+ * Only the public publishable/anon key belongs in the frontend. Never put a
+ * service-role key, database password, Telegram bot token, or webhook secret in VITE_* config.
+ * This module never writes server-owned economy tables: it only reads rows (RLS applies)
+ * and calls the deployed RPCs / edge functions that own every balance change.
+ */
+const PROJECT_URL = (
+  import.meta.env["VITE_SUPABASE_URL"] || "https://tqujrbfbnnzxnyndfpow.supabase.co"
+).replace(/\/$/, "");
+const PUBLIC_KEY: string =
+  import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+  import.meta.env["VITE_SUPABASE_ANON_KEY"] ||
+  "sb_publishable_GliVj1_sdKuz4O4ioVopxw_ScULLmUu";
+
+const SESSION_KEY = "football-coin.supabase-session.v1";
+
+export type Row = Record<string, unknown>;
+
+export type SupabaseSession = {
+  access_token: string;
+  refresh_token: string;
+  expires_at?: number;
+  expires_in?: number;
+  token_type?: string;
+};
+
+export type WalletEnergy = {
+  current?: number;
+  maximum?: number;
+  regenIntervalSeconds?: number;
+  updatedAt?: string;
+  [key: string]: unknown;
+};
+
+export type WalletSnapshot = {
+  playerId: string;
+  balances: { fc: number; xp: number; ep: number };
+  progression: { level: number; rank: string; xpToNext: number | null };
+  activeBoosters: unknown[];
+  energy?: WalletEnergy;
+  serverTime: string;
+  version: number;
+  [key: string]: unknown;
+};
+
+export type TapReceipt = {
+  idempotencyKey: string;
+  ledgerEntryId: string;
+  awarded: { fc: number; xp: number };
+  wallet: WalletSnapshot;
+  serverTime: string;
+};
+
+export type HeartbeatReceipt = {
+  dayKey: string;
+  activeSeconds: number;
+  remainingSeconds: number;
+  dailyLimitSeconds: number;
+  serverTime: string;
+};
+
+export type BoosterCheckout = {
+  checkoutId?: string;
+  status: "pending";
+  provider: string;
+  checkoutUrl?: string;
+  invoice_url?: string;
+  purchase_id?: string;
+  serverTime?: string;
+};
+
+export type ReferralClaimReceipt = {
+  milestonesPaid: number;
+  fcAwarded: number;
+  ledgerEntryIds?: number[];
+  walletBalance: number;
+  capReached: boolean;
+};
+
+type TelegramWebApp = {
+  initData?: string;
+  initDataUnsafe?: {
+    user?: { username?: string; first_name?: string; last_name?: string };
+    start_param?: string;
+  };
+  ready?: () => void;
+  expand?: () => void;
+  openInvoice?: (url: string, callback?: (status: string) => void) => void;
+  openLink?: (url: string) => void;
+  openTelegramLink?: (url: string) => void;
+};
+
+declare global {
+  interface Window {
+    Telegram?: { WebApp?: TelegramWebApp };
+  }
+}
+
+export class BackendError extends Error {
+  status: number;
+  code: string | undefined;
+  constructor(message: string, status = 0, code?: string) {
+    super(message);
+    this.name = "BackendError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function isBackendConfigured() {
+  return Boolean(PUBLIC_KEY);
+}
+
+export function hasBackendSession() {
+  return Boolean(memorySession ?? readSession());
+}
+
+function publicHeaders(extra: Record<string, string> = {}) {
+  if (!PUBLIC_KEY) {
+    throw new BackendError(
+      "Football Coin backend is not configured. Add the Supabase publishable key to the deployment environment.",
+    );
+  }
+  return { apikey: PUBLIC_KEY, "Content-Type": "application/json", ...extra };
+}
+
+/** 16..128 chars, unique per new request. Reuse only when retrying the same request. */
+export function newIdempotencyKey(prefix = "fc") {
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  return `${prefix}-${id}`.slice(0, 128);
+}
+
+function errorMessage(body: unknown, fallback: string) {
+  const record = body && typeof body === "object" ? (body as Row) : {};
+  const value =
+    record["message"] ?? record["error"] ?? record["msg"] ?? record["error_description"];
+  return typeof value === "string" && value ? value : fallback;
+}
+
+function readSession(): SupabaseSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as SupabaseSession;
+    return value?.access_token && value?.refresh_token ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function normaliseSession(body: Row): SupabaseSession | null {
+  const access = body["access_token"];
+  const refresh = body["refresh_token"];
+  if (typeof access !== "string" || typeof refresh !== "string") return null;
+  const expiresIn = typeof body["expires_in"] === "number" ? body["expires_in"] : 3600;
+  return {
+    access_token: access,
+    refresh_token: refresh,
+    expires_in: expiresIn,
+    expires_at:
+      typeof body["expires_at"] === "number"
+        ? body["expires_at"]
+        : Math.floor(Date.now() / 1000) + expiresIn,
+  };
+}
+
+function saveSession(session: SupabaseSession) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    /* storage unavailable: session lives for this page only */
+  }
+  memorySession = session;
+}
+
+let memorySession: SupabaseSession | null = null;
+let refreshing: Promise<SupabaseSession> | null = null;
+
+export function clearBackendSession() {
+  memorySession = null;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(SESSION_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+async function refreshSession(session: SupabaseSession): Promise<SupabaseSession> {
+  if (refreshing) return refreshing;
+  refreshing = (async () => {
+    const response = await fetch(`${PROJECT_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: publicHeaders(),
+      body: JSON.stringify({ refresh_token: session.refresh_token }),
+    });
+    const body = (await response.json().catch(() => ({}))) as Row;
+    const next = response.ok ? normaliseSession(body) : null;
+    if (!next) {
+      clearBackendSession();
+      throw new BackendError(
+        errorMessage(body, "Your Football Coin session has expired. Reopen the game in Telegram."),
+        response.status || 401,
+      );
+    }
+    saveSession(next);
+    return next;
+  })();
+  try {
+    return await refreshing;
+  } finally {
+    refreshing = null;
+  }
+}
+
+async function getSession(): Promise<SupabaseSession> {
+  const session = memorySession ?? readSession();
+  if (!session) throw new BackendError("Open Football Coin from Telegram to sign in.", 401);
+  const expiresAt = session.expires_at ?? 0;
+  if (expiresAt && expiresAt - Math.floor(Date.now() / 1000) < 60) return refreshSession(session);
+  return session;
+}
+
+async function authenticatedFetch(
+  path: string,
+  init: RequestInit = {},
+  retried = false,
+): Promise<unknown> {
+  const session = await getSession();
+  const response = await fetch(`${PROJECT_URL}${path}`, {
+    ...init,
+    headers: publicHeaders({
+      Authorization: `Bearer ${session.access_token}`,
+      ...(init.headers as Record<string, string> | undefined),
+    }),
+  });
+  const body: unknown = await response.json().catch(() => null);
+  if (response.status === 401 && !retried) {
+    await refreshSession(session);
+    return authenticatedFetch(path, init, true);
+  }
+  if (!response.ok) {
+    const record = body && typeof body === "object" ? (body as Row) : {};
+    throw new BackendError(
+      errorMessage(body, `Backend request failed (${response.status})`),
+      response.status,
+      typeof record["code"] === "string" ? record["code"] : undefined,
+    );
+  }
+  return body;
+}
+
+export function getTelegramWebApp(): TelegramWebApp | null {
+  if (typeof window === "undefined") return null;
+  return window.Telegram?.WebApp ?? null;
+}
+
+/** True only when Telegram supplied signed launch data. */
+export function isTelegramLaunch() {
+  return Boolean(getTelegramWebApp()?.initData);
+}
+
+export function getTelegramStartParam(): string | null {
+  if (typeof window === "undefined") return null;
+  const value =
+    getTelegramWebApp()?.initDataUnsafe?.start_param ??
+    new URLSearchParams(window.location.search).get("tgWebAppStartParam");
+  return typeof value === "string" && value.length ? value : null;
+}
+
+export function referralCodeFromStartParam(startParam: string | null) {
+  if (!startParam?.startsWith("ref_")) return undefined;
+  const code = startParam.slice(4).trim();
+  return code.length ? code : undefined;
+}
+
+/**
+ * Telegram's WebApp object can arrive slightly after the page bundle in some
+ * Android webviews. Wait briefly for the official SDK and signed initData.
+ * This never manufactures launch data and never authenticates from initDataUnsafe.
+ */
+async function waitForTelegramLaunch(timeoutMs = 6000): Promise<TelegramWebApp | null> {
+  if (typeof window === "undefined") return null;
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    const app = getTelegramWebApp();
+    if (app) {
+      app.ready?.();
+      app.expand?.();
+      if (typeof app.initData === "string" && app.initData.length > 0) return app;
+    }
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
+  }
+  return getTelegramWebApp();
+}
+
+export async function authenticateTelegram(extra: { favorite_player?: string } = {}): Promise<{
+  session: SupabaseSession;
+  profile: Row;
+  wallet: WalletSnapshot | null;
+  isNew: boolean;
+}> {
+  const app = await waitForTelegramLaunch();
+  if (!app) {
+    throw new BackendError(
+      "Telegram's Mini App SDK did not load. Close the game and reopen it from @FootballCoingamebot.",
+      401,
+      "telegram_sdk_unavailable",
+    );
+  }
+  const initData = app.initData;
+  if (typeof initData !== "string" || !initData.length) {
+    throw new BackendError(
+      "Telegram did not provide signed launch data. Reopen Football Coin using the bot's Play button inside Telegram.",
+      401,
+      "missing_init_data",
+    );
+  }
+  app.ready?.();
+  app.expand?.();
+
+  const referralCode = referralCodeFromStartParam(getTelegramStartParam());
+  const user = app?.initDataUnsafe?.user;
+  const username =
+    user?.username || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || undefined;
+
+  const response = await fetch(`${PROJECT_URL}/functions/v1/telegram-auth`, {
+    method: "POST",
+    // Legacy anon keys are JWTs and satisfy verify_jwt; sb_publishable_ keys must not be sent as Bearer.
+    headers: publicHeaders(
+      PUBLIC_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${PUBLIC_KEY}` } : {},
+    ),
+    body: JSON.stringify({
+      init_data: initData,
+      ...(username ? { username } : {}),
+      ...(extra.favorite_player ? { favorite_player: extra.favorite_player } : {}),
+      ...(referralCode ? { referral_code: referralCode } : {}),
+    }),
+  });
+  const body = (await response.json().catch(() => ({}))) as Row;
+  if (!response.ok) {
+    const code = typeof body["code"] === "string" ? body["code"] : undefined;
+    const message =
+      code === "invalid_init_data"
+        ? "Telegram supplied launch data, but the server rejected its signature. The Supabase TELEGRAM_BOT_TOKEN must match the token for @FootballCoingamebot."
+        : errorMessage(body, "Telegram sign-in failed.");
+    throw new BackendError(message, response.status, code);
+  }
+  const session = normaliseSession((body["session"] ?? {}) as Row);
+  if (!session) throw new BackendError("The sign-in service did not return a valid session.");
+  saveSession(session);
+  return {
+    session,
+    profile: (body["profile"] ?? {}) as Row,
+    wallet: (body["wallet"] as WalletSnapshot | undefined) ?? null,
+    isNew: body["is_new"] === true,
+  };
+}
+
+export async function rpc<T = unknown>(name: string, args: Row = {}): Promise<T> {
+  return (await authenticatedFetch(`/rest/v1/rpc/${encodeURIComponent(name)}`, {
+    method: "POST",
+    body: JSON.stringify(args),
+  })) as T;
+}
+
+/** Read-only PostgREST select. RLS decides which rows the player may see. */
+export async function selectRows<T = Row>(
+  table: string,
+  query: Record<string, string> = {},
+): Promise<T[]> {
+  const params = new URLSearchParams({ select: "*", ...query });
+  const result = await authenticatedFetch(
+    `/rest/v1/${encodeURIComponent(table)}?${params.toString()}`,
+    {
+      method: "GET",
+    },
+  );
+  return (Array.isArray(result) ? result : []) as T[];
+}
+
+export async function invokeFunction<T = unknown>(name: string, payload: Row = {}): Promise<T> {
+  return (await authenticatedFetch(`/functions/v1/${encodeURIComponent(name)}`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  })) as T;
+}
+
+export type PaystackInitialization = {
+  authorization_url: string;
+  reference: string;
+  amount_kobo: number;
+  currency: "NGN";
+};
+
+export type PaystackVerification = {
+  status: "paid" | "pending" | "failed" | "cancelled";
+  message?: string;
+};
+
+export const initializePaystackPayment = (boosterId: string, email: string) =>
+  invokeFunction<PaystackInitialization>("initialize-paystack-payment", {
+    booster_id: boosterId,
+    email: email.trim(),
+  });
+
+export const verifyPaystackPayment = (reference: string) =>
+  invokeFunction<PaystackVerification>("verify-paystack-payment", { reference });
+
+
+export const getWalletSnapshot = () => rpc<WalletSnapshot>("get_my_wallet_snapshot");
+
+/** Pass the same idempotencyKey only when retrying the same batch. */
+export async function syncTaps(taps: number, idempotencyKey: string) {
+  if (!Number.isInteger(taps) || taps < 1 || taps > 500) {
+    throw new BackendError("Tap batches must contain between 1 and 500 taps.");
+  }
+  if (idempotencyKey.length < 16 || idempotencyKey.length > 128) {
+    throw new BackendError("Invalid tap batch key.");
+  }
+  return invokeFunction<TapReceipt>("sync-taps", { taps, idempotencyKey });
+}
+
+export const recordPlayHeartbeat = () => rpc<HeartbeatReceipt>("record_play_heartbeat");
+
+export const claimAutoMining = () => invokeFunction<Row>("claim-auto-mining", {});
+
+export async function claimTaskOnServer(taskId: string, periodKey?: string) {
+  return invokeFunction<Row>("claim-task", {
+    taskId,
+    ...(periodKey ? { periodKey } : {}),
+    idempotencyKey: newIdempotencyKey("task"),
+  });
+}
+
+// Exact deployed slug, including its typo.
+const PURCHASE_FN = "purchae--item";
+
+export const purchaseBooster = (itemId: string) =>
+  invokeFunction<BoosterCheckout>(PURCHASE_FN, { kind: "booster", item_id: itemId });
+
+export const purchaseSquadUpgrade = (itemId: string) =>
+  invokeFunction<{ new_balance: number; mining_per_hour: number }>(PURCHASE_FN, {
+    kind: "squad_upgrade",
+    item_id: itemId,
+  });
+
+export const claimReferralMilestones = () => rpc<ReferralClaimReceipt>("claim_referral_milestones");
+
+export const canAccessReferralCentre = () => rpc<boolean>("can_access_referral_centre");
+
+export type EntryPayload =
+  | { type: "prediction"; match_id: string; pick: "home" | "draw" | "away"; stake: number }
+  | { type: "tournament"; tournament_id: string };
+
+export const submitEntry = (payload: EntryPayload) => invokeFunction<Row>("submit-entry", payload);
+
+/**
+ * Opens a Telegram Stars invoice. Resolves with Telegram's status ("paid", "cancelled",
+ * "failed", "pending") or "external" when opened outside Telegram. A "paid" status is
+ * NOT fulfilment: the server webhook must confirm before inventory changes.
+ */
+export function openInvoice(url: string): Promise<string> {
+  const app = getTelegramWebApp();
+  return new Promise((resolve) => {
+    if (app?.openInvoice) {
+      app.openInvoice(url, (status) => resolve(status));
+      return;
+    }
+    if (/^https:\/\//i.test(url)) {
+      if (app?.openTelegramLink && /^https:\/\/t\.me\//i.test(url)) app.openTelegramLink(url);
+      else if (app?.openLink) app.openLink(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
+      resolve("external");
+    } else resolve("failed");
+  });
+}
+
+/** Defensive readers for rows whose exact column names vary. */
+export function pick<T = unknown>(row: Row | null | undefined, ...keys: string[]): T | undefined {
+  if (!row) return undefined;
+  for (const key of keys) {
+    const value = row[key];
+    if (value !== undefined && value !== null && value !== "") return value as T;
+  }
+  return undefined;
+}
+export function pickNumber(row: Row | null | undefined, ...keys: string[]) {
+  const value = pick(row, ...keys);
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) ? n : undefined;
+}
