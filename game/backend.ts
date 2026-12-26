@@ -441,7 +441,8 @@ export function referralCodeFromStartParam(startParam: string | null) {
 }
 
 /** Wait for Telegram's signed launch payload; never use initDataUnsafe as proof. */
-async function waitForTelegramLaunch(timeoutMs = 6000): Promise<TelegramWebApp | null> {
+/** Wait for Telegram's signed launch payload; never use initDataUnsafe as proof. */
+async function waitForTelegramLaunch(timeoutMs = 8000): Promise<TelegramWebApp | null> {
   if (typeof window === "undefined") return null;
   const deadline = Date.now() + timeoutMs;
 
@@ -451,6 +452,24 @@ async function waitForTelegramLaunch(timeoutMs = 6000): Promise<TelegramWebApp |
       try { app.ready?.(); app.expand?.(); } catch { /* Telegram UI hints are non-critical */ }
       if (typeof app.initData === "string" && app.initData.length > 0) return app;
     }
+    // Some WebViews expose launch data on the hash/query before WebApp.initData is set.
+    try {
+      const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
+      const fromHash = new URLSearchParams(hash).get("tgWebAppData");
+      const fromQuery = new URLSearchParams(window.location.search).get("tgWebAppData");
+      const raw = fromHash || fromQuery;
+      if (raw && app) {
+        const decoded = decodeURIComponent(raw);
+        if (decoded.length > 0) {
+          try {
+            Object.defineProperty(app, "initData", { value: decoded, configurable: true });
+          } catch {
+            (app as { initData?: string }).initData = decoded;
+          }
+          if (typeof app.initData === "string" && app.initData.length > 0) return app;
+        }
+      }
+    } catch { /* non-critical */ }
     await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
   }
   return getTelegramWebApp();
