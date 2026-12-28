@@ -22,7 +22,7 @@ describe("mapActivity", () => {
   it("drops zero-value rows and limits history to the newest 50 supplied rows", () => {
     const rows = Array.from({ length: 55 }, (_, index) => ({
       id: String(index),
-      amount_fc: index === 54 ? 0 : 1,
+      amount_fc: index === 49 ? 0 : 1,
       amount_xp: 0,
       amount_ep: 0,
     }));
