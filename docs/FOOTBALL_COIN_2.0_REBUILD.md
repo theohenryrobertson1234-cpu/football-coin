@@ -98,3 +98,12 @@ Automated tests have been added but still require execution in a Node environmen
 - Existing task claim, reward, manual-review, Telegram verification and payment server contracts remain unchanged.
 
 Verification remains pending: automated typecheck, tests and production build have not been run in this environment.
+
+
+## Referral route reliability update
+
+- Added an in-flight guard to referral cashout-status refreshes so timer, visibility-change and manual refresh triggers cannot start overlapping reads.
+- Existing referral qualification, ₦1,000-per-10 reward presentation, cashout request payload and manual-review process are unchanged.
+- No bank details are persisted by this UI change; payout handling remains on the existing server-authoritative path.
+
+Verification remains pending: automated typecheck, tests and production build have not been run in this environment.
