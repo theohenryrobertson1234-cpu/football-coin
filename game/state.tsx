@@ -230,38 +230,32 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const refreshPlayerData = useCallback(async () => {
     setPlayerDataLoading(true);
     try {
-      // Startup and manual refresh now share one read-only repository, so the
-      // screen cannot drift into a second set of table names or query rules.
+      // Startup and manual refresh share one repository. A failed optional read
+      // keeps its last verified value instead of erasing a working screen.
       const snapshot = await loadPlayerSnapshot();
+      const failed = new Set(snapshot.failedReads);
       const next: PlayerData = {
-        profile: snapshot.profile,
-        inventory: snapshot.inventory,
-        activeBoosters: snapshot.activeBoosters,
-        activity: snapshot.activity,
-        dailyStats: snapshot.dailyStats,
-        purchases: snapshot.purchases,
-        boosterCatalog: snapshot.boosterCatalog,
-        boosterBenefits: snapshot.boosterBenefits,
-        squadCatalog: [],
-        squadUpgrades: [],
-        referrals: snapshot.referrals,
+        profile: failed.has("profiles") ? playerData.profile : snapshot.profile,
+        inventory: failed.has("user_booster_inventory") ? playerData.inventory : snapshot.inventory,
+        activeBoosters: failed.has("user_boosters") ? playerData.activeBoosters : snapshot.activeBoosters,
+        activity: failed.has("player_activity_events") ? playerData.activity : snapshot.activity,
+        dailyStats: failed.has("player_game_stats") ? playerData.dailyStats : snapshot.dailyStats,
+        purchases: failed.has("purchases") ? playerData.purchases : snapshot.purchases,
+        boosterCatalog: failed.has("booster_catalog") || !snapshot.boosterCatalog.length
+          ? playerData.boosterCatalog : snapshot.boosterCatalog,
+        boosterBenefits: failed.has("booster_benefits") || !snapshot.boosterBenefits.length
+          ? playerData.boosterBenefits : snapshot.boosterBenefits,
+        squadCatalog: playerData.squadCatalog,
+        squadUpgrades: playerData.squadUpgrades,
+        referrals: failed.has("referrals") ? playerData.referrals : snapshot.referrals,
       };
       setPlayerDataErrors(snapshot.failedReads);
-      // Keep mission state in sync with the same repository refresh as the rest
-      // of the player record; failed mission reads retain the last known list.
-      if (!snapshot.failedReads.includes("missions")) {
-        setMissions(snapshot.missions as Mission[]);
-      }
-      setPlayerData(current => ({
-        ...next,
-        // Retain the last known public catalogue during a temporary read failure.
-        boosterCatalog: next.boosterCatalog.length ? next.boosterCatalog : current.boosterCatalog,
-        boosterBenefits: next.boosterBenefits.length ? next.boosterBenefits : current.boosterBenefits,
-      }));
-      if (snapshot.profile) setProfile(snapshot.profile);
+      if (!failed.has("missions")) setMissions(snapshot.missions as Mission[]);
+      setPlayerData(next);
+      if (next.profile) setProfile(next.profile);
 
-      const stats = snapshot.dailyStats[0] ?? {};
-      const totalTaps = pickNumber(snapshot.profile, "total_taps") ??
+      const stats = next.dailyStats[0] ?? {};
+      const totalTaps = pickNumber(next.profile, "total_taps") ??
         pickNumber(stats, "daily_taps", "total_taps", "tap_count", "totalTapCount", "taps");
       const currentStreak = pickNumber(stats, "current_streak", "streak_current");
       const bestStreak = pickNumber(stats, "best_streak", "streak_best");
@@ -276,9 +270,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             ? lastActive
             : current.dailyStreak.lastActiveDayKey,
         },
-        ...(snapshot.activity.length
-          ? { activityLog: mapActivity(snapshot.activity) }
-          : {}),
+        ...(next.activity.length ? { activityLog: mapActivity(next.activity) } : {}),
       }));
       snapshot.failedReads.forEach(table => {
         reportInitializationDiagnostic(
@@ -289,7 +281,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     } finally {
       setPlayerDataLoading(false);
     }
-  }, []);
+  }, [playerData]);
 
   const retryAuth = useCallback(async () => {
     setAuthLoading(true);
