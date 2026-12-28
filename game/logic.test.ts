@@ -53,3 +53,38 @@ describe("levels", () => {
     expect(levelFor(600).level).toBe(2);
   });
 });
+
+
+describe("wall-clock energy reconciliation", () => {
+  const fourSecondCfg = { max: 10, regenAmount: 1, regenIntervalMs: 4_000 };
+
+  it("catches up multiple missed ticks after a throttled WebView resumes", () => {
+    expect(regenerate(2, 1_000, 13_000, fourSecondCfg)).toEqual({
+      energy: 5,
+      lastTs: 13_000,
+    });
+  });
+
+  it("preserves partial interval progress between timer callbacks", () => {
+    expect(regenerate(2, 1_000, 4_500, fourSecondCfg)).toEqual({
+      energy: 2,
+      lastTs: 1_000,
+    });
+    expect(regenerate(2, 1_000, 5_000, fourSecondCfg)).toEqual({
+      energy: 3,
+      lastTs: 5_000,
+    });
+  });
+
+  it("caps recovered energy and rebases the timestamp at full capacity", () => {
+    expect(regenerate(9, 1_000, 9_000, fourSecondCfg)).toEqual({
+      energy: 10,
+      lastTs: 9_000,
+    });
+  });
+
+  it("computes countdown from the partial interval already elapsed", () => {
+    expect(secondsToFull(8, fourSecondCfg, 3_000, 1_000)).toBe(6);
+    expect(secondsToFull(10, fourSecondCfg, 3_000, 1_000)).toBe(0);
+  });
+});
