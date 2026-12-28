@@ -11,7 +11,7 @@ import {
 } from "react";
 import { reportInitializationDiagnostic, subscribeInitializationDiagnostics, redactDiagnostic, type InitializationDiagnostic } from "./diagnostics";
 import { GAME_CONFIG } from "./config";
-import { startFootballCoin } from "./v2";
+import { startFootballCoin, validateWalletSnapshot } from "./v2";
 import { loadPlayerSnapshot } from "./v2/player-repository";
 import { mapActivity, type ActivityEntry } from "./v2/activity-mapper";
 import { TapBatchQueue } from "./v2/tap-batch-queue";
@@ -409,7 +409,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const receipt = await syncTaps(batch.taps, batch.key);
       // Acknowledge only after the server receipt is accepted. If local wallet
       // mapping fails, keep the same key so the next request is safely idempotent.
-      applyWallet(receipt.wallet);
+      applyWallet(validateWalletSnapshot(receipt.wallet));
       tapQueueRef.current.acknowledge(batch.key);
       // Mission progress is refreshed on a cooldown, not after every tap batch.
       // This avoids turning rapid gameplay into a stream of extra database requests.
