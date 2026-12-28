@@ -47,8 +47,17 @@ export async function loadPlayerSnapshot(): Promise<PlayerSnapshot> {
       return;
     }
     const { rows } = result.value;
-    if (spec.key === "profile") snapshot.profile = rows[0] ?? null;
-    else snapshot[spec.key] = rows;
+    switch (spec.key) {
+      case "profile": snapshot.profile = rows[0] ?? null; break;
+      case "activity": snapshot.activity = rows; break;
+      case "dailyStats": snapshot.dailyStats = rows; break;
+      case "purchases": snapshot.purchases = rows; break;
+      case "inventory": snapshot.inventory = rows; break;
+      case "activeBoosters": snapshot.activeBoosters = rows; break;
+      case "boosterCatalog": snapshot.boosterCatalog = rows; break;
+      case "boosterBenefits": snapshot.boosterBenefits = rows; break;
+      case "referrals": snapshot.referrals = rows; break;
+    }
   });
 
   const missions = await Promise.allSettled([getMyMissions()]);
