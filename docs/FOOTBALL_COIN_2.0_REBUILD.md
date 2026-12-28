@@ -137,3 +137,11 @@ Verification remains pending: run `npm run typecheck`, `npm test` and `npm run b
 - Existing task IDs, claim payloads, reward amounts, manual-review handling and server-side verification are unchanged.
 
 Verification remains pending: run `npm run typecheck`, `npm test` and `npm run build` in the project environment before preview/deployment.
+
+
+## Continuous integration verification update
+
+- Enabled the validation workflow for pushes and pull requests targeting `football-coin-2.0`.
+- First GitHub Actions run confirmed dependency installation and TypeScript checking pass.
+- The first test run exposed three stale assertions: the timeout test expected the aborted fetch error rather than the explicit bounded-timeout error, and two initialization tests still mocked the pre-v2 authentication path and expected pre-v2 diagnostic labels.
+- Updated those tests to assert the current timeout contract and the v2 startup coordinator's wallet/optional-player-data diagnostics. Production build remains gated on the test suite passing.
