@@ -145,3 +145,25 @@ Verification remains pending: run `npm run typecheck`, `npm test` and `npm run b
 - First GitHub Actions run confirmed dependency installation and TypeScript checking pass.
 - The first test run exposed three stale assertions: the timeout test expected the aborted fetch error rather than the explicit bounded-timeout error, and two initialization tests still mocked the pre-v2 authentication path and expected pre-v2 diagnostic labels.
 - Updated those tests to assert the current timeout contract and the v2 startup coordinator's wallet/optional-player-data diagnostics. Production build remains gated on the test suite passing.
+
+
+## Full automated verification — 28 December 2026
+
+The latest application-code commit, `75c28eb67bd00632dd6a7e62e5811f59c5a336ad`, passed the GitHub Actions validation workflow (run 52253740254):
+
+- Dependency installation: passed.
+- TypeScript check: passed.
+- Vitest: **14 test files, 81 tests passed; 0 failed**.
+- TanStack Start HTML entry check: passed.
+- Nitro asset-metadata guard: passed.
+- Production Vite build: passed.
+
+The build emits non-fatal dependency warnings about ignored `use client` module directives in bundled third-party packages; the build completes successfully.
+
+The startup retry now resets readiness while a new authentication/wallet attempt is in progress. The home balance displays a neutral placeholder rather than an unverified zero when Telegram authentication or wallet hydration has not succeeded.
+
+## Remaining release verification
+
+Automated checks do not replace live Telegram and payment-provider verification. Before public launch, use the Telegram Mini App preview with a real test account to confirm signed initData authentication, saved-session restoration, real wallet hydration, tap batching/retry and energy regeneration. Verify Telegram Stars and Paystack in their respective test flows, including server-confirmed booster fulfilment and the payment-return page. Also inspect tasks, missions, referrals and cashout status on a mobile Telegram WebView.
+
+No production deployment, Supabase mutation, database/RLS change, Edge Function change, or production payment has been performed by this rebuild work.
