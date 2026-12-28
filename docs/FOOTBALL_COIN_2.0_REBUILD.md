@@ -78,3 +78,13 @@ Verification remains pending: this environment has not run npm install, typechec
 - Added Vitest coverage for retry identity, taps arriving during a request, the 500-tap cap and stale acknowledgements.
 
 No gameplay values, reward calculations, server payloads, database objects, payment contracts or deployed services were changed. Verification remains pending because package installation and test/build execution are unavailable in this session.
+
+
+## Energy lifecycle verification update
+
+- Added regression coverage for elapsed-time catch-up after Telegram WebView timer throttling.
+- Added checks for partial regeneration interval preservation, capacity capping, and the full-energy countdown.
+- Tests use isolated energy configurations and do not alter the deployed energy rules. The active Rookie configuration remains 500 capacity, one energy per four seconds, and one energy per tap.
+- Existing energy reconciliation continues to use wall-clock timestamps and lifecycle events (focus, pageshow and visibility changes), rather than trusting interval callback counts.
+
+Automated tests have been added but still require execution in a Node environment with dependencies installed.
