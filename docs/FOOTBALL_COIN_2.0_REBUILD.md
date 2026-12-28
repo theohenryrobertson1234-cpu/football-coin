@@ -128,3 +128,12 @@ Verification remains pending: automated typecheck, unit tests and production bui
 - No economy values, balances, payment flows, database objects, or server contracts were changed.
 
 Verification remains pending: run `npm run typecheck`, `npm test` and `npm run build` in the project environment before preview/deployment.
+
+
+## Task-claim concurrency hardening
+
+- Task reward submissions now use a synchronous in-flight guard, so rapid taps cannot submit the same claim twice and a second task cannot start while another claim is being processed.
+- Task claim controls remain disabled until Telegram authentication is available, avoiding predictable unauthenticated claim failures.
+- Existing task IDs, claim payloads, reward amounts, manual-review handling and server-side verification are unchanged.
+
+Verification remains pending: run `npm run typecheck`, `npm test` and `npm run build` in the project environment before preview/deployment.
