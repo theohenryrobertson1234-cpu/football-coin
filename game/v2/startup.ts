@@ -19,6 +19,7 @@ import {
 } from "../backend";
 import type { StartupFailure, StartupResult } from "./contracts";
 import { loadPlayerSnapshot } from "./player-repository";
+import { isConfirmedSessionRejection } from "./session-policy";
 
 const AUTH_REJECTIONS = new Set(["session_missing", "invalid_token", "token_expired", "session_not_found"]);
 
@@ -38,13 +39,6 @@ function failureFrom(error: unknown, stage: StartupFailure["stage"]): StartupFai
   };
 }
 
-function isConfirmedSessionRejection(error: unknown) {
-  const value = error && typeof error === "object" ? error as Record<string, unknown> : {};
-  const code = typeof value.code === "string" ? value.code.toLowerCase() : "";
-  const message = typeof value.message === "string" ? value.message.toLowerCase() : "";
-  return AUTH_REJECTIONS.has(code) ||
-    (value.status === 401 && /(jwt|token|session|auth)/.test(message));
-}
 
 async function within<T>(promise: Promise<T>, ms: number, stage: StartupFailure["stage"]): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
