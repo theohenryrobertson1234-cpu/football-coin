@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Circle, Gift, Sparkles, Trophy } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { useGame } from "@/game/state";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/missions")({
 function Missions() {
   const { state, missions, refreshMissions, claimMission } = useGame();
   const [claiming, setClaiming] = useState<string | null>(null);
+  const claimLock = useRef(false);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -36,6 +37,8 @@ function Missions() {
   useEffect(() => { void refresh(); }, [refreshMissions]);
 
   const claim = async (missionId: string) => {
+    if (claimLock.current) return;
+    claimLock.current = true;
     setClaiming(missionId);
     setNotice("");
     try {
@@ -45,6 +48,7 @@ function Missions() {
       setNotice("This reward is not ready to claim yet. Your progress is safe.");
       await refreshMissions();
     } finally {
+      claimLock.current = false;
       setClaiming(null);
     }
   };
@@ -120,7 +124,7 @@ function Missions() {
                   ) : (
                     <button
                       type="button"
-                      disabled={!complete || claiming === mission.missionId}
+                      disabled={!complete || claiming !== null}
                       onClick={() => void claim(mission.missionId)}
                       className="gold-button min-h-9 rounded-lg px-4 text-[10px] font-bold disabled:opacity-40"
                     >
