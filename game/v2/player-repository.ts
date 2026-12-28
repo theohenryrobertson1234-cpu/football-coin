@@ -16,7 +16,7 @@ type ReadSpec = {
 const READS: ReadSpec[] = [
   { key: "profile", table: "profiles", query: { limit: "1" } },
   { key: "activity", table: "player_activity_events", query: { order: "created_at.desc", limit: "50" } },
-  { key: "dailyStats", table: "player_game_stats", query: { order: "created_at.desc", limit: "30" } },
+  { key: "dailyStats", table: "player_game_stats", query: { order: "daily_key.desc", limit: "30" } },
   { key: "purchases", table: "purchases", query: { order: "created_at.desc", limit: "50" } },
   { key: "inventory", table: "user_booster_inventory", query: { limit: "100" } },
   { key: "activeBoosters", table: "user_boosters", query: { limit: "100" } },
