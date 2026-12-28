@@ -449,27 +449,30 @@ async function waitForTelegramLaunch(timeoutMs = 8000): Promise<TelegramWebApp |
   while (Date.now() < deadline) {
     const app = getTelegramWebApp();
     if (app) {
-      try { app.ready?.(); app.expand?.(); } catch { /* Telegram UI hints are non-critical */ }
+      try { app.ready?.(); app.expand?.(); } catch { /* UI hints are non-critical */ }
       if (typeof app.initData === "string" && app.initData.length > 0) return app;
-    }
-    // Some WebViews expose launch data on the hash/query before WebApp.initData is set.
-    try {
-      const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
+
+      // URLSearchParams already percent-decodes values. Decoding a second time
+      // corrupts signed payloads containing encoded percent sequences.
+      const hash = window.location.hash.startsWith("#")
+        ? window.location.hash.slice(1)
+        : window.location.hash;
       const fromHash = new URLSearchParams(hash).get("tgWebAppData");
       const fromQuery = new URLSearchParams(window.location.search).get("tgWebAppData");
       const raw = fromHash || fromQuery;
-      if (raw && app) {
-        const decoded = decodeURIComponent(raw);
-        if (decoded.length > 0) {
-          try {
-            Object.defineProperty(app, "initData", { value: decoded, configurable: true });
-          } catch {
-            (app as { initData?: string }).initData = decoded;
-          }
-          if (typeof app.initData === "string" && app.initData.length > 0) return app;
+      if (raw) {
+        try {
+          Object.defineProperty(app, "initData", {
+            value: raw,
+            configurable: true,
+            writable: true,
+          });
+        } catch {
+          try { app.initData = raw; } catch { /* SDK property may be readonly */ }
         }
+        if (typeof app.initData === "string" && app.initData.length > 0) return app;
       }
-    } catch { /* non-critical */ }
+    }
     await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
   }
   return getTelegramWebApp();
