@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins, Flame, Trophy, ArrowUpRight } from "lucide-react";
 import { Football } from "@/components/game/Football";
 import { Meter } from "@/components/game/ui";
@@ -55,6 +55,7 @@ function HomeGame() {
     claimAutoMining,
   } = useHomeGame();
   const [miningBusy, setMiningBusy] = useState(false);
+  const miningLock = useRef(false);
   const [miningMessage, setMiningMessage] = useState("");
   const lvl = {
     level: state.progressionLevel,
@@ -150,6 +151,8 @@ function HomeGame() {
                 type="button"
                 disabled={miningBusy}
                 onClick={async () => {
+                  if (miningLock.current) return;
+                  miningLock.current = true;
                   setMiningBusy(true);
                   setMiningMessage("");
                   try {
@@ -161,8 +164,9 @@ function HomeGame() {
                         : "Auto-mining checked. No FC was available to collect yet.",
                     );
                   } catch {
-                    // A failed collection is never presented as a successful claim.
+                    setMiningMessage("Collection could not be completed. Your balance has not been changed; please try again.");
                   } finally {
+                    miningLock.current = false;
                     setMiningBusy(false);
                   }
                 }}
