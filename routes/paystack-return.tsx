@@ -22,9 +22,11 @@ function PaystackReturn() {
   const [message, setMessage] = useState('Checking your payment with Paystack…');
   const [checking, setChecking] = useState(false);
   const started = useRef(false);
+  const requestLock = useRef(false);
 
   const checkPayment = useCallback(async () => {
-    if (checking) return;
+    if (requestLock.current) return;
+    requestLock.current = true;
     setChecking(true);
     setStatus('checking');
     setMessage('Checking your payment with Paystack…');
@@ -55,9 +57,10 @@ function PaystackReturn() {
       setStatus('error');
       setMessage(error instanceof Error ? error.message : 'We could not verify this payment. Please try again.');
     } finally {
+      requestLock.current = false;
       setChecking(false);
     }
-  }, [checking, refreshPlayerData, refreshWallet]);
+  }, [refreshPlayerData, refreshWallet]);
 
   useEffect(() => {
     if (started.current) return;
