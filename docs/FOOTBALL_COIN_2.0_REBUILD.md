@@ -118,3 +118,13 @@ Verification remains pending: automated typecheck, tests and production build ha
 - All server-side verification and claim operations remain authoritative. No payment, reward, progression, or database contract was changed.
 
 Verification remains pending: automated typecheck, unit tests and production build have not been run in this environment.
+
+
+## Home and retired squad-route hardening
+
+- The home auto-mining collect action now has a synchronous in-flight guard, preventing rapid repeated taps from starting overlapping claims.
+- Failed auto-mining collection now displays a clear retry message instead of silently swallowing the failure; no reward is presented as collected unless the server confirms it.
+- The legacy `/squad` route now redirects to the home screen. Squad upgrades are not exposed as an active feature, matching the decision to keep squads out of the current game release. The route remains a harmless redirect so stale Telegram deep links do not land on an unsupported screen.
+- No economy values, balances, payment flows, database objects, or server contracts were changed.
+
+Verification remains pending: run `npm run typecheck`, `npm test` and `npm run build` in the project environment before preview/deployment.
