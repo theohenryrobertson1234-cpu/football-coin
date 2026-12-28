@@ -1,11 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Building2, Check, Coins, RefreshCw, ShieldCheck, TrendingUp } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { pick, pickNumber, purchaseSquadUpgrade, type Row } from "@/game/backend";
 import { fmt, useGame } from "@/game/state";
 
 export const Route = createFileRoute("/squad")({
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
   head: () => ({
     meta: [
       { title: "Squad — Football Coin" },
