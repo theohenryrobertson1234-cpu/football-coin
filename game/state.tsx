@@ -14,10 +14,6 @@ import { GAME_CONFIG } from "./config";
 import { startFootballCoin } from "./v2";
 import { regenerate } from "./logic";
 import {
-  authenticateTelegram,
-  hasBackendSession,
-  clearBackendSession,
-  BackendError,
   claimAutoMining as claimAutoMiningRequest,
   claimTaskOnServer,
   getWalletSnapshot,
