@@ -14,6 +14,7 @@ import { GAME_CONFIG } from "./config";
 import { startFootballCoin } from "./v2";
 import { loadPlayerSnapshot } from "./v2/player-repository";
 import { mapActivity, type ActivityEntry } from "./v2/activity-mapper";
+import { TapBatchQueue } from "./v2/tap-batch-queue";
 import { regenerate } from "./logic";
 import {
   claimAutoMining as claimAutoMiningRequest,
@@ -194,8 +195,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [pendingTaps, setPendingTaps] = useState(0);
   const stateRef = useRef(state);
   stateRef.current = state;
-  const queueRef = useRef(0);
-  const batchRef = useRef<{ taps: number; key: string } | null>(null);
+  const tapQueueRef = useRef(new TapBatchQueue());
   const flushingRef = useRef(false);
   const lastMissionsRefreshRef = useRef(0);
 
@@ -402,18 +402,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const flushTapQueue = useCallback(async () => {
     if (!authenticated || flushingRef.current) return;
-    if (!batchRef.current && queueRef.current > 0) {
-      const taps = Math.min(500, queueRef.current);
-      queueRef.current -= taps;
-      batchRef.current = { taps, key: newIdempotencyKey("tap") };
-    }
-    const batch = batchRef.current;
+    const batch = tapQueueRef.current.current(() => newIdempotencyKey("tap"));
     if (!batch) return;
     flushingRef.current = true;
     try {
       const receipt = await syncTaps(batch.taps, batch.key);
-      batchRef.current = null;
+      // Acknowledge only after the server receipt is accepted. If local wallet
+      // mapping fails, keep the same key so the next request is safely idempotent.
       applyWallet(receipt.wallet);
+      tapQueueRef.current.acknowledge(batch.key);
       // Mission progress is refreshed on a cooldown, not after every tap batch.
       // This avoids turning rapid gameplay into a stream of extra database requests.
       const now = Date.now();
@@ -421,7 +418,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         lastMissionsRefreshRef.current = now;
         void refreshMissions();
       }
-      setPendingTaps(queueRef.current);
+      setPendingTaps(tapQueueRef.current.pending);
     } catch (error) {
       // Keep the same batch and idempotency key: a retry cannot double-credit.
     } finally {
@@ -495,9 +492,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       energy: Math.max(0, current.energy - GAME_CONFIG.energy.costPerTap),
     };
     stateRef.current = next;
-    queueRef.current += 1;
+    tapQueueRef.current.enqueue();
     setState(next);
-    setPendingTaps(queueRef.current + (batchRef.current?.taps ?? 0));
+    setPendingTaps(tapQueueRef.current.pending);
     return true;
   }, [authenticated, authLoading]);
 
