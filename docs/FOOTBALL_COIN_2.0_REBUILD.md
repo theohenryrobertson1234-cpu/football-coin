@@ -29,10 +29,11 @@
 
 ## Delivery sequence
 - Phase 1: Map existing UI and backend contracts; identify the exact Supabase fields/RPC/Edge Function payloads used by the current app.
-- Phase 2: Build isolated, testable v2 modules for Telegram launch, auth/session, wallet/player repositories, and startup orchestration.
-- Phase 3: Wire the new state layer into the existing route/UI surfaces without changing the visual identity or server contracts.
-- Phase 4: Verify typecheck, unit tests, production build, Telegram launch flow, wallet hydration, tap sync, and read-only player data.
-- Phase 5: Review the diff and hand the branch to the user for Lovable preview/publishing. The old app remains available until the user explicitly chooses to switch.
+- Phase 2: Build isolated, testable v2 modules for Telegram launch, auth/session, wallet/player repositories, and startup orchestration. **Initial implementation is committed:** typed startup contracts, session-recovery policy, wallet payload validation, and parallel optional player-data hydration.
+- Phase 3: The new startup coordinator is now wired into `GameProvider`. A saved session is retained for network, timeout, RLS, and server failures; only confirmed authentication rejection triggers Telegram re-authentication. Optional profile/catalogue/activity/mission failures no longer block wallet readiness.
+- Phase 4: Continue rebuilding route/UI surfaces without changing the visual identity or server contracts.
+- Phase 5: Verify typecheck, unit tests, production build, Telegram launch flow, wallet hydration, tap sync, and read-only player data.
+- Phase 6: Review the diff and hand the branch to the user for Lovable preview/publishing. The old app remains available until the user explicitly chooses to switch.
 
 ## Explicitly out of scope without separate approval
 - Supabase migrations, RLS changes, Edge Function rewrites, RPC changes, production data edits, deleting the old application, changing game economics, and deployment.
