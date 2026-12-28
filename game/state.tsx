@@ -164,12 +164,14 @@ function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
 
 function mapActivity(rows: Row[]): ActivityEntry[] {
   return rows.slice(0, 50).flatMap((row, index) => {
-    const amount = pickNumber(row, "amount", "delta", "fc_amount", "xp_amount", "ep_amount");
-    const rawCurrency = String(
-      pick(row, "currency", "asset", "balance_type") ?? "FC",
-    ).toUpperCase();
-    const currency = rawCurrency.includes("XP") ? "XP" : rawCurrency.includes("EP") ? "EP" : "FC";
-    if (amount === undefined) return [];
+    const fcAmount = pickNumber(row, "amount_fc", "fc_amount");
+    const xpAmount = pickNumber(row, "amount_xp", "xp_amount");
+    const epAmount = pickNumber(row, "amount_ep", "ep_amount");
+    const genericAmount = pickNumber(row, "amount", "delta");
+    const rawCurrency = String(pick(row, "currency", "asset", "balance_type") ?? "").toUpperCase();
+    const currency = xpAmount || rawCurrency.includes("XP") ? "XP" : epAmount || rawCurrency.includes("EP") ? "EP" : "FC";
+    const amount = currency === "XP" ? xpAmount ?? genericAmount : currency === "EP" ? epAmount ?? genericAmount : fcAmount ?? genericAmount;
+    if (amount === undefined || amount === 0) return [];
     const created = pick(row, "created_at", "createdAt", "occurred_at");
     const date = created ? new Date(String(created)).getTime() : Date.now();
     return [
@@ -334,7 +336,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (next.profile) setProfile(next.profile);
     if (next.dailyStats.length) {
       const stats = next.dailyStats[0] ?? {};
-      const totalTaps = pickNumber(stats, "total_taps", "tap_count", "totalTapCount", "taps");
+      const totalTaps = pickNumber(result.profile ?? {}, "total_taps") ?? pickNumber(stats, "daily_taps", "total_taps", "tap_count", "totalTapCount", "taps");
       const currentStreak = pickNumber(stats, "current_streak", "streak_current");
       const bestStreak = pickNumber(stats, "best_streak", "streak_best");
       const lastActive = pick(stats, "last_active_day_key", "last_active_date");
@@ -395,6 +397,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
       });
       setPlayerDataErrors(result.player.failedReads);
       setMissions(result.player.missions as Mission[]);
+      const stats = result.player.dailyStats[0] ?? {};
+      const totalTaps = pickNumber(result.profile, "total_taps") ??
+        pickNumber(stats, "daily_taps", "total_taps", "tap_count", "totalTapCount", "taps");
+      const currentStreak = pickNumber(stats, "current_streak", "streak_current");
+      const bestStreak = pickNumber(stats, "best_streak", "streak_best");
+      const lastActive = pick(stats, "last_active_day_key", "last_active_date");
+      setState(current => ({
+        ...current,
+        ...(totalTaps !== undefined ? { taps: totalTaps } : {}),
+        dailyStreak: {
+          current: currentStreak ?? current.dailyStreak.current,
+          best: bestStreak ?? current.dailyStreak.best,
+          lastActiveDayKey: typeof lastActive === "string" ? lastActive : current.dailyStreak.lastActiveDayKey,
+        },
+        ...(result.player.activity.length ? { activityLog: mapActivity(result.player.activity) } : {}),
+      }));
       setAuthenticated(true);
 
       result.player.failedReads.forEach((table) => {
