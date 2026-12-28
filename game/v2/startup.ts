@@ -12,7 +12,6 @@
 import {
   authenticateTelegram,
   clearBackendSession,
-  getWalletSnapshot,
   hasBackendSession,
   type Row,
   type WalletSnapshot,
@@ -20,8 +19,7 @@ import {
 import type { StartupFailure, StartupResult } from "./contracts";
 import { loadPlayerSnapshot } from "./player-repository";
 import { isConfirmedSessionRejection } from "./session-policy";
-
-const AUTH_REJECTIONS = new Set(["session_missing", "invalid_token", "token_expired", "session_not_found"]);
+import { loadWalletSnapshot, validateWalletSnapshot } from "./wallet-repository";
 
 function failureFrom(error: unknown, stage: StartupFailure["stage"]): StartupFailure {
   const value = error && typeof error === "object" ? error as Record<string, unknown> : {};
@@ -59,7 +57,7 @@ async function within<T>(promise: Promise<T>, ms: number, stage: StartupFailure[
 async function acquireWallet(): Promise<{ wallet: WalletSnapshot; profile: Row | null }> {
   if (hasBackendSession()) {
     try {
-      const wallet = await within(getWalletSnapshot(), 12_000, "wallet");
+      const wallet = await within(loadWalletSnapshot(), 12_000, "wallet");
       return { wallet, profile: null };
     } catch (error) {
       if (!isConfirmedSessionRejection(error)) throw error;
@@ -68,7 +66,9 @@ async function acquireWallet(): Promise<{ wallet: WalletSnapshot; profile: Row |
   }
 
   const auth = await within(authenticateTelegram(), 18_000, "authenticating");
-  const wallet = auth.wallet ?? await within(getWalletSnapshot(), 12_000, "wallet");
+  const wallet = auth.wallet
+    ? validateWalletSnapshot(auth.wallet)
+    : await within(loadWalletSnapshot(), 12_000, "wallet");
   return { wallet, profile: auth.profile ?? null };
 }
 
