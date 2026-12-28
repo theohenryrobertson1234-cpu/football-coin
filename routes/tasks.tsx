@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Clock3, RefreshCw, ShieldCheck, Trophy, Coins, Target } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { pickNumber, selectRows, type Row } from "@/game/backend";
@@ -31,12 +31,13 @@ const periodKey = (cadence: string) => {
 };
 
 function Tasks() {
-  const { claimTask, state, playerData } = useGame();
+  const { claimTask, state, playerData, authenticated } = useGame();
   const [tasks, setTasks] = useState<Row[]>([]);
   const [claims, setClaims] = useState<Row[]>([]);
   const [missionClaimRows, setMissionClaimRows] = useState<Row[]>([]);
   const [proof, setProof] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const claimLock = useRef(false);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -104,6 +105,7 @@ function Tasks() {
   ], []);
 
   const submit = async (task: Row) => {
+    if (!authenticated || claimLock.current) return;
     const id = String(task.id);
     const taskKey = String(task.task_key);
     const manual = String(task.task_type) === "manual_review";
@@ -111,6 +113,7 @@ function Tasks() {
     if (manual && submittedProof.length < 3) {
       return;
     }
+    claimLock.current = true;
     setBusy(id); setNotice("");
     try {
       const result = await claimTask(taskKey, manual ? submittedProof : undefined);
@@ -124,6 +127,7 @@ function Tasks() {
       setNotice("We couldn't complete that task. Please try again.");
       await refresh();
     } finally {
+      claimLock.current = false;
       setBusy(null);
     }
   };
@@ -215,7 +219,7 @@ function Tasks() {
           <button data-tour="tasks-claim"
             type="button"
             onClick={() => void submit(task)}
-            disabled={busy === taskId || (!manual && !telegramVerification && !complete)}
+            disabled={!authenticated || busy !== null || (!manual && !telegramVerification && !complete)}
             className="gold-button flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-extrabold uppercase tracking-wider disabled:opacity-45"
           >
             <RefreshCw className={`size-4 ${busy === taskId ? "animate-spin" : ""}`} />
