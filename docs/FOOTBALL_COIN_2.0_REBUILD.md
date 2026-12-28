@@ -51,3 +51,8 @@ This audit is read-only. No schema, policies, RPCs, Edge Functions, wallet recor
 - Confirmed the v2 startup hydrator uses the deployed daily stats sort key.
 - Confirmed startup state maps persisted tap/streak values and activity currency amounts.
 - Automated typecheck, unit tests and production build remain **not run** in this environment. Run `npm run typecheck`, `npm test` and `npm run build` before preview/deployment.
+
+
+## Screen/data integration update
+
+The manual player-data refresh path in `game/state.tsx` now calls the same v2 read-only player repository as startup. This removes the previous parallel list of table names and query rules, preventing startup and later refreshes from hydrating different datasets. Activity history now exposes a refresh action using that shared repository. Activity detail mapping reads the deployed `source_key` field. The existing root route, AppShell, five-tab navigation and visual shell remain canonical; no wholesale UI redesign has been introduced.
