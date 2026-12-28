@@ -37,3 +37,17 @@
 
 ## Explicitly out of scope without separate approval
 - Supabase migrations, RLS changes, Edge Function rewrites, RPC changes, production data edits, deleting the old application, changing game economics, and deployment.
+
+
+## Verified schema alignment (read-only audit)
+
+The existing Supabase public schema was inspected without changing it. The v2 player repository now reads only verified existing tables for profile, activity, daily stats, purchases, booster inventory, active boosters, booster catalogue/benefits and referrals. The daily stats table is ordered by `daily_key` (not a nonexistent `created_at` column). Activity hydration maps the deployed `amount_fc`, `amount_xp` and `amount_ep` columns. The deployed `player_game_stats` fields include `daily_taps`, `weekly_taps`, `current_streak`, `best_streak` and `last_active_day_key`; profiles include `total_taps`.
+
+This audit is read-only. No schema, policies, RPCs, Edge Functions, wallet records, player records or balances were changed.
+
+## Current verification status
+
+- Confirmed source-level table and column names against the connected project's information schema.
+- Confirmed the v2 startup hydrator uses the deployed daily stats sort key.
+- Confirmed startup state maps persisted tap/streak values and activity currency amounts.
+- Automated typecheck, unit tests and production build remain **not run** in this environment. Run `npm run typecheck`, `npm test` and `npm run build` before preview/deployment.
