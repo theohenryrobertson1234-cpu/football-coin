@@ -107,3 +107,14 @@ Verification remains pending: automated typecheck, tests and production build ha
 - No bank details are persisted by this UI change; payout handling remains on the existing server-authoritative path.
 
 Verification remains pending: automated typecheck, tests and production build have not been run in this environment.
+
+
+## Profile and reward-route hardening update
+
+- Profile now distinguishes authentication/player-data loading from a loaded player profile. It no longer presents the initial zero balances, default level, or starter collection as if they were confirmed player data while startup is still in progress or authentication is unavailable.
+- Corrected the placeholder Telegram-player name filter so whitespace and separator variants are recognised properly.
+- Paystack return verification now uses a synchronous in-flight lock, preventing rapid repeated clicks or render timing from issuing duplicate verification requests.
+- Achievement reward claims now use an in-flight guard and disable other claim buttons until the active claim finishes, preventing overlapping claim submissions from the screen.
+- All server-side verification and claim operations remain authoritative. No payment, reward, progression, or database contract was changed.
+
+Verification remains pending: automated typecheck, unit tests and production build have not been run in this environment.
