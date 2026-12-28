@@ -252,7 +252,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setMissions(Array.isArray(result) ? result : []);
       return true;
     } catch {
-      setMissions([]);
+      // Keep the last verified mission list during a temporary network/RPC failure.
       return false;
     }
   }, []);
@@ -277,6 +277,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
         referrals: snapshot.referrals,
       };
       setPlayerDataErrors(snapshot.failedReads);
+      // Keep mission state in sync with the same repository refresh as the rest
+      // of the player record; failed mission reads retain the last known list.
+      if (!snapshot.failedReads.includes("missions")) {
+        setMissions(snapshot.missions as Mission[]);
+      }
       setPlayerData(current => ({
         ...next,
         // Retain the last known public catalogue during a temporary read failure.
