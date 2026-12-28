@@ -4,10 +4,12 @@ on:
   pull_request:
     branches:
       - football-coin-gold-world-design
+      - football-coin-2.0
   push:
     branches:
       - performance-smoothness-pass-1
       - football-coin-gold-world-design
+      - football-coin-2.0
 
 permissions:
   contents: read
