@@ -1,0 +1,38 @@
+# Football Coin 2.0 Rebuild
+
+## Safety boundaries
+- This branch is isolated as `football-coin-2.0`; the existing production branch and deployed app are not modified.
+- Keep the existing Supabase project, auth users, profiles, wallets, ledger, inventory, referrals, and payment records.
+- Do not change database schema, RLS policies, deployed Edge Functions, RPC contracts, or balances during the application rebuild.
+- Never place service-role keys, Telegram bot tokens, payment secrets, or webhook secrets in browser code.
+- All economy mutations remain server-authoritative and go through existing RPC/Edge Function contracts.
+- No deployment or Lovable-agent actions are part of this rebuild.
+
+## Repository findings
+- The project is a React 19 + TypeScript + Vite/TanStack Start application.
+- `AGENTS.md` identifies root-level `routes/`, `game/`, and `components/` as canonical. The duplicate `src/` tree must not be treated as the active app without verification.
+- `GameProvider` currently combines authentication, wallet hydration, player-data reads, tap batching, missions, and UI state in `game/state.tsx`.
+- `game/backend.ts` currently owns Telegram launch-data handling, Supabase session storage/refresh, authenticated requests, RPCs, and Edge Function wrappers.
+- The home route depends on `GameProvider` and currently renders an authentication loading/retry state.
+- Existing app surfaces include home, boosters, tasks, referrals, profile, onboarding, missions, and payment return. The current navigation exposes home, boosters, tasks, referrals, and profile.
+- Existing booster checkout uses Telegram Stars and Paystack wrappers. These server contracts must be preserved.
+- The stadium background is currently CSS-only; no external video URL should be introduced without a verified asset.
+
+## Rebuild principles
+1. Separate Telegram launch/authentication, Supabase session handling, player/wallet repositories, gameplay rules, and UI state.
+2. Give every startup stage an explicit state and bounded timeout: SDK readiness, signed initData acquisition, auth exchange/session validation, wallet hydration, and optional player-data hydration.
+3. Treat a valid authenticated session and a successfully loaded wallet as distinct facts. Optional profile/catalogue/activity failures must not masquerade as wallet/authentication failures.
+4. Preserve idempotency for tap batches and all server-owned rewards/purchases.
+5. Never fabricate a balance, profile, inventory item, booster benefit, task completion, or payment success in the client.
+6. Keep the UI responsive on mobile Telegram WebViews and avoid blocking the entire app on optional data.
+7. Add tests around launch-data parsing, session validation/refresh, startup state transitions, wallet mapping, and idempotent tap retry before wiring the new foundation into the app.
+
+## Delivery sequence
+- Phase 1: Map existing UI and backend contracts; identify the exact Supabase fields/RPC/Edge Function payloads used by the current app.
+- Phase 2: Build isolated, testable v2 modules for Telegram launch, auth/session, wallet/player repositories, and startup orchestration.
+- Phase 3: Wire the new state layer into the existing route/UI surfaces without changing the visual identity or server contracts.
+- Phase 4: Verify typecheck, unit tests, production build, Telegram launch flow, wallet hydration, tap sync, and read-only player data.
+- Phase 5: Review the diff and hand the branch to the user for Lovable preview/publishing. The old app remains available until the user explicitly chooses to switch.
+
+## Explicitly out of scope without separate approval
+- Supabase migrations, RLS changes, Edge Function rewrites, RPC changes, production data edits, deleting the old application, changing game economics, and deployment.
