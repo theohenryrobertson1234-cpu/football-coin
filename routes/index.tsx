@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Zap, Sparkles, ChevronRight, Hexagon, Loader2, ClipboardList, Coins, Flame, Trophy, ArrowUpRight } from "lucide-react";
 import { Football } from "@/components/game/Football";
+import { InitializationDiagnostics } from "@/components/game/InitializationDiagnostics";
 import { Meter } from "@/components/game/ui";
 import { Button } from "@/components/ui/button";
 import { GAME_CONFIG } from "@/game/config";
@@ -133,6 +134,7 @@ function HomeGame() {
             Tap the football · earn FC · build your club
           </p>
         </div>
+        <InitializationDiagnostics />
         <div data-tour="home-ball"><Football /></div>
 
         <div data-tour="home-energy"><EnergyPanel energyMax={max} regenSeconds={state.energyRegenSeconds} /></div>
