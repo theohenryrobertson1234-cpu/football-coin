@@ -32,11 +32,16 @@ function Boosters() {
     try {
       const checkout=await purchaseBooster(id);
       const url=checkout.checkoutUrl ?? checkout.invoice_url;
-      if(!url || !/^https:\/\//.test(url)) return;
+      if(!url || !/^https:\/\//.test(url)) {
+        setNotice('We could not get a secure checkout link. No payment was started. Please try again.');
+        return;
+      }
       const status=await openInvoice(url);
       setNotice(status==='paid' ? 'Payment submitted. Your booster will appear once the purchase is complete.' : status==='cancelled' ? 'Payment cancelled. No booster was activated.' : 'Checkout opened. Complete your payment to receive your booster.');
       await Promise.all([refreshPlayerData(),refreshWallet()]);
-    } catch { /* A failed checkout is never shown as a successful purchase. */ }
+    } catch(error) {
+      setNotice(error instanceof Error ? error.message : 'Could not open booster checkout. Please try again.');
+    }
     finally {checkoutLock.current=false;setBusy(null);}
   };
   const buyWithPaystack = async (item:Row) => {
