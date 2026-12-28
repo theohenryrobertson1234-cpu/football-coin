@@ -270,7 +270,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             ? lastActive
             : current.dailyStreak.lastActiveDayKey,
         },
-        ...(next.activity.length ? { activityLog: mapActivity(next.activity) } : {}),
+        ...(!failed.has("player_activity_events") ? { activityLog: mapActivity(next.activity) } : {}),
       }));
       snapshot.failedReads.forEach(table => {
         reportInitializationDiagnostic(
