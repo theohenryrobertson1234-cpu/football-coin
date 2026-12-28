@@ -336,7 +336,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (next.profile) setProfile(next.profile);
     if (next.dailyStats.length) {
       const stats = next.dailyStats[0] ?? {};
-      const totalTaps = pickNumber(result.profile ?? {}, "total_taps") ?? pickNumber(stats, "daily_taps", "total_taps", "tap_count", "totalTapCount", "taps");
+      const totalTaps = pickNumber(stats, "daily_taps", "total_taps", "tap_count", "totalTapCount", "taps");
       const currentStreak = pickNumber(stats, "current_streak", "streak_current");
       const bestStreak = pickNumber(stats, "best_streak", "streak_best");
       const lastActive = pick(stats, "last_active_day_key", "last_active_date");
