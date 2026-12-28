@@ -67,3 +67,14 @@ The manual player-data refresh path in `game/state.tsx` now calls the same v2 re
 - The state provider now consumes the isolated activity mapper. Tap batching and server-authoritative reward contracts remain unchanged.
 
 Verification remains pending: this environment has not run npm install, typecheck, Vitest or the production build. No production deployment or Supabase mutation has been performed.
+
+
+## Tap synchronization hardening update
+
+- Added a dedicated in-memory tap queue that owns queued taps and the single in-flight batch.
+- The queue caps each request at the existing 500-tap server limit, preserves taps arriving during an active request, and retains the same idempotency key until acknowledgement.
+- Acknowledgement checks the exact in-flight key, preventing a stale response from clearing a newer batch.
+- Tap receipts now pass the same wallet-shape validation used by wallet hydration before the client acknowledges the batch. A malformed receipt therefore leaves the batch available for a safe idempotent retry.
+- Added Vitest coverage for retry identity, taps arriving during a request, the 500-tap cap and stale acknowledgements.
+
+No gameplay values, reward calculations, server payloads, database objects, payment contracts or deployed services were changed. Verification remains pending because package installation and test/build execution are unavailable in this session.
