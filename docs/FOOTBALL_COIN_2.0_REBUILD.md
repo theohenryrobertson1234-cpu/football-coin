@@ -167,3 +167,12 @@ The startup retry now resets readiness while a new authentication/wallet attempt
 Automated checks do not replace live Telegram and payment-provider verification. Before public launch, use the Telegram Mini App preview with a real test account to confirm signed initData authentication, saved-session restoration, real wallet hydration, tap batching/retry and energy regeneration. Verify Telegram Stars and Paystack in their respective test flows, including server-confirmed booster fulfilment and the payment-return page. Also inspect tasks, missions, referrals and cashout status on a mobile Telegram WebView.
 
 No production deployment, Supabase mutation, database/RLS change, Edge Function change, or production payment has been performed by this rebuild work.
+
+
+## Runtime startup recovery and persistent diagnostics
+
+- Fixed a confirmed recovery gap: Supabase may reject an expired or rotated refresh token with HTTP 400. The prior policy only recognised HTTP 401 for message-based token/session rejection, which could leave a stale saved session blocking Telegram re-authentication.
+- The session policy now recognises explicit invalid, expired, missing, revoked, or already-used refresh-token/session errors on HTTP 400 or 401. Unrelated HTTP 400 errors, network failures, timeouts, RLS denials and server errors do not invalidate a saved session.
+- Added regression tests for Supabase refresh-token 400 responses and for unrelated 400 errors.
+- Moved the initialization diagnostics panel outside the route-keyed page container so it remains mounted and visible across Welcome, Home, Boosters, Tasks, Referrals and Profile navigation.
+- No Supabase schema, RLS, Edge Functions, RPC contracts, balances, payment flows, game rules or production data were changed. No Lovable action or deployment was performed.
