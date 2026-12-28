@@ -285,6 +285,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const retryAuth = useCallback(async () => {
     setAuthLoading(true);
+    setReady(false);
     setAuthError(null);
     setInitializationDiagnostics([]);
     setAuthenticated(false);
