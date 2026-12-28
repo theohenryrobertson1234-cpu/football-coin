@@ -21,7 +21,9 @@ export const Route = createFileRoute("/profile")({
 });
 
 function Profile() {
-  const { state, settings, setSettings, equipBallSkin, profile, playerData } = useGame();
+  const { state, settings, setSettings, equipBallSkin, profile, playerData, authenticated, authLoading, playerDataLoading } = useGame();
+  const profileLoading = authLoading || (authenticated && playerDataLoading);
+  const profileUnavailable = !authLoading && !authenticated;
   const currentProfile = { ...(playerData.profile ?? {}), ...(profile ?? {}) };
   const telegramUser = getTelegramWebApp()?.initDataUnsafe?.user;
   const telegramName = [telegramUser?.first_name, telegramUser?.last_name].filter(Boolean).join(" ").trim();
@@ -66,19 +68,19 @@ function Profile() {
           {lvl.level}
         </div>
         <div>
-          <p className="font-semibold">{playerName}</p>
+          <p className="font-semibold">{profileLoading ? "Loading player…" : profileUnavailable ? "Open in Telegram" : playerName}</p>
           <p className="mt-1 text-[10px] text-muted-foreground">
             Football Coin player
           </p>
           <p className="text-xs text-muted-foreground">
-            Level {lvl.level} · {lvl.rank}
+            {profileLoading ? "Loading your progression…" : profileUnavailable ? "Your player profile will appear here." : `Level ${lvl.level} · ${lvl.rank}`}
           </p>
         </div>
       </section>
       <section data-tour="profile-stats" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="gold-card rounded-xl p-3 text-center">
-            <p className="font-display text-lg font-semibold tabular-nums">{s.value}</p>
+            <p className="font-display text-lg font-semibold tabular-nums">{profileLoading ? "…" : profileUnavailable ? "—" : s.value}</p>
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{s.label}</p>
           </div>
         ))}
@@ -87,7 +89,11 @@ function Profile() {
         <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
           <Award className="size-4 text-primary" /> Achievements
         </h2>
-        <ul className="space-y-3">
+        {profileLoading ? (
+          <p role="status" className="text-xs text-muted-foreground">Loading your achievements…</p>
+        ) : profileUnavailable ? (
+          <p className="text-xs text-muted-foreground">Open Football Coin inside Telegram to load your player achievements.</p>
+        ) : <ul className="space-y-3">
           {achievements.map((achievement) => {
             const unlocked = achievement.progress >= achievement.target;
             const percent = (achievement.progress / achievement.target) * 100;
@@ -123,7 +129,7 @@ function Profile() {
               </li>
             );
           })}
-        </ul>
+        </ul>}
       </section>
 
       <section data-tour="profile-balls" className="surface rounded-2xl p-4">
@@ -133,10 +139,14 @@ function Profile() {
             <p className="text-xs text-muted-foreground">Equip an unlocked design.</p>
           </div>
           <span className="text-xs font-semibold text-primary">
-            {state.unlockedBallSkins.length} / {BALL_SKINS.length}
+            {profileLoading ? "…" : profileUnavailable ? "—" : `${state.unlockedBallSkins.length} / ${BALL_SKINS.length}`}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        {profileLoading ? (
+          <p role="status" className="text-xs text-muted-foreground">Loading your ball collection…</p>
+        ) : profileUnavailable ? (
+          <p className="text-xs text-muted-foreground">Open Football Coin inside Telegram to load your collection.</p>
+        ) : <div className="grid grid-cols-2 gap-2">
           {BALL_SKINS.map((skin) => {
             const unlocked = state.unlockedBallSkins.includes(skin.id);
             const equipped = state.equippedBallSkin === skin.id;
@@ -170,7 +180,7 @@ function Profile() {
               </div>
             );
           })}
-        </div>
+        </div>}
       </section>
       <Link
         to="/welcome"
