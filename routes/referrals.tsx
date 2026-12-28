@@ -26,6 +26,7 @@ function Referrals() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const statusRequestLock = useRef(false);
   const [notice, setNotice] = useState("");
   const [cashouts, setCashouts] = useState<Row[]>([]);
   const [checking, setChecking] = useState(false);
@@ -46,7 +47,8 @@ function Referrals() {
   );
 
   const refreshStatus = useCallback(async () => {
-    if (!authenticated) return;
+    if (!authenticated || statusRequestLock.current) return;
+    statusRequestLock.current = true;
     setChecking(true);
     try {
       const rows = await selectRows<Row>("referral_cashout_requests", {
@@ -58,6 +60,7 @@ function Referrals() {
     } catch {
       setStatusError(true);
     } finally {
+      statusRequestLock.current = false;
       setChecking(false);
     }
   }, [authenticated]);
