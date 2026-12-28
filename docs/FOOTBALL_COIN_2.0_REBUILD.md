@@ -88,3 +88,13 @@ No gameplay values, reward calculations, server payloads, database objects, paym
 - Existing energy reconciliation continues to use wall-clock timestamps and lifecycle events (focus, pageshow and visibility changes), rather than trusting interval callback counts.
 
 Automated tests have been added but still require execution in a Node environment with dependencies installed.
+
+
+## Route reliability update — tasks and boosters
+
+- Task catalogue, task claims and mission-claim history now load independently with settled results. A failure in the optional mission-claim history read no longer hides an otherwise available task catalogue or claim status.
+- The task page keeps displaying successfully loaded tasks when another read fails and shows its existing retry warning instead of presenting a misleading empty catalogue.
+- Booster checkout now displays a clear failure message when a secure checkout URL is missing/invalid or the checkout request fails; it does not report a failed checkout as a successful purchase.
+- Existing task claim, reward, manual-review, Telegram verification and payment server contracts remain unchanged.
+
+Verification remains pending: automated typecheck, tests and production build have not been run in this environment.
