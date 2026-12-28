@@ -11,6 +11,7 @@ import {
 } from "react";
 import { reportInitializationDiagnostic, subscribeInitializationDiagnostics, redactDiagnostic, type InitializationDiagnostic } from "./diagnostics";
 import { GAME_CONFIG } from "./config";
+import { startFootballCoin } from "./v2";
 import { regenerate } from "./logic";
 import {
   authenticateTelegram,
