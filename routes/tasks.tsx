@@ -45,16 +45,23 @@ function Tasks() {
     setLoading(true);
     setLoadError(false);
     try {
-      const [taskRows, claimRows, missionRows] = await Promise.all([
+      // Each read is independent: a temporary mission-claims failure must not hide
+      // the task catalogue or the player's task-claim status.
+      const results = await Promise.allSettled([
         selectRows<Row>("tasks", { active: "eq.true", order: "cadence.asc" }),
         selectRows<Row>("task_claims", { order: "created_at.desc", limit: "100" }),
         selectRows<Row>("player_mission_claims", { order: "claimed_at.desc", limit: "100" }),
       ]);
-      setTasks(taskRows.filter((task) => Number(task.reward_coins) > 0));
-      setClaims(claimRows);
-      setMissionClaimRows(missionRows);
-    } catch {
-      setLoadError(true);
+      const [taskResult, claimResult, missionResult] = results;
+      let failed = false;
+      if (taskResult.status === "fulfilled") {
+        setTasks(taskResult.value.filter((task) => Number(task.reward_coins) > 0));
+      } else failed = true;
+      if (claimResult.status === "fulfilled") setClaims(claimResult.value);
+      else failed = true;
+      if (missionResult.status === "fulfilled") setMissionClaimRows(missionResult.value);
+      else failed = true;
+      setLoadError(failed);
     } finally {
       setLoading(false);
     }
@@ -249,7 +256,7 @@ function Tasks() {
       </section>
       {notice && <p role="status" className="surface rounded-xl p-3 text-xs text-primary">{notice}</p>}
       {loadError && <p role="alert" className="surface rounded-xl p-3 text-xs text-destructive">We couldn’t load your challenges. Check your connection and tap Refresh tasks to try again.</p>}
-      {loading ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">Loading your challenges…</div> : loadError ? null : tasks.length === 0 ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">There are no active challenges right now. Please check again later.</div> : (
+      {loading ? <div className="surface rounded-xl p-4 text-xs text-muted-foreground">Loading your challenges…</div> : tasks.length === 0 ? loadError ? null : <div className="surface rounded-xl p-4 text-xs text-muted-foreground">There are no active challenges right now. Please check again later.</div> : (
         groups.map((group) => {
           const items = tasks.filter((task) => String(task.cadence ?? "once") === group.key);
           if (!items.length) return null;
