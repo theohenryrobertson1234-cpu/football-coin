@@ -178,7 +178,7 @@ function mapActivity(rows: Row[]): ActivityEntry[] {
       {
         id: String(pick(row, "id", "event_id", "ledger_entry_id") ?? index),
         title: String(pick(row, "title", "event_type", "type", "description") ?? "Game activity"),
-        detail: String(pick(row, "detail", "description", "source") ?? "Verified player activity"),
+        detail: String(pick(row, "detail", "description", "source_key", "source") ?? "Verified player activity"),
         amount: Math.abs(amount),
         currency: currency as ActivityEntry["currency"],
         createdAt: Number.isFinite(date) ? date : Date.now(),
