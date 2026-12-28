@@ -56,3 +56,14 @@ This audit is read-only. No schema, policies, RPCs, Edge Functions, wallet recor
 ## Screen/data integration update
 
 The manual player-data refresh path in `game/state.tsx` now calls the same v2 read-only player repository as startup. This removes the previous parallel list of table names and query rules, preventing startup and later refreshes from hydrating different datasets. Activity history now exposes a refresh action using that shared repository. Activity detail mapping reads the deployed `source_key` field. The existing root route, AppShell, five-tab navigation and visual shell remain canonical; no wholesale UI redesign has been introduced.
+
+
+## Gameplay-state hardening update
+
+- Mission refresh now preserves the last verified mission list if the missions RPC temporarily fails.
+- Manual player-data refresh updates missions through the shared player repository.
+- Manual refresh preserves last verified profile, inventory, active boosters, activity, daily stats, purchases, catalogue, benefits and referrals when an optional read fails; a successful empty activity read correctly clears the displayed history.
+- Activity row conversion has been extracted to `game/v2/activity-mapper.ts` and covered by focused Vitest cases for the deployed FC/XP/EP amount fields, source keys, generic currency rows, zero-value filtering and the 50-entry display limit.
+- The state provider now consumes the isolated activity mapper. Tap batching and server-authoritative reward contracts remain unchanged.
+
+Verification remains pending: this environment has not run npm install, typecheck, Vitest or the production build. No production deployment or Supabase mutation has been performed.
