@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 import { Building2, Check, Coins, RefreshCw, ShieldCheck, TrendingUp } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { pick, pickNumber, purchaseSquadUpgrade, type Row } from "@/game/backend";
