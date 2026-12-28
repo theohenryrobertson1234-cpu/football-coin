@@ -112,14 +112,16 @@ function HomeGame() {
             Club Assets · FC Balance
           </p>
           <p className="font-display text-gold mt-1 text-5xl font-bold tabular-nums">
-            {ready ? (
+            {ready && authenticated ? (
               fmt(state.fc)
+            ) : ready ? (
+              "—"
             ) : (
               <Loader2 className="mx-auto size-8 animate-spin text-primary" />
             )}
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            Your current Football Coin balance
+            {authenticated ? "Your current Football Coin balance" : ready ? "Sign in through Telegram to load your wallet" : "Loading your verified wallet"}
           </p>
         </section>
 
