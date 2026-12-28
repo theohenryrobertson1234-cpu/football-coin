@@ -364,65 +364,57 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
     setInitializationDiagnostics([]);
     setAuthenticated(false);
-
-    // Hard ceiling so the home screen never stays on "Getting your arena ready…" forever.
-    const AUTH_BUDGET_MS = 18000;
-    let budgetTimer: number | undefined;
-    const budget = new Promise<never>((_, reject) => {
-      budgetTimer = window.setTimeout(() => {
-        const failure = new BackendError(
-          "Sign-in took too long. Tap Retry, or reopen Football Coin from @FootballCoingamebot.",
-          408,
-          "auth_budget_timeout",
-        );
-        failure.operation = "Player authentication";
-        failure.kind = "Overall auth budget exceeded";
-        reject(failure);
-      }, AUTH_BUDGET_MS);
-    });
-
-    const run = async () => {
-      // 1) Try saved session. Any failure clears it and continues to Telegram.
-      if (hasBackendSession()) {
-        try {
-          const snapshot = await getWalletSnapshot();
-          applyWallet(snapshot);
-          setAuthenticated(true);
-          void refreshPlayerData();
-          void refreshMissions();
-          return;
-        } catch (error) {
-          reportInitializationDiagnostic(error, "Saved-session wallet load failed; trying Telegram sign-in");
-          clearBackendSession();
-        }
-      }
-
-      // 2) Fresh Telegram → Supabase exchange
-      const auth = await authenticateTelegram();
-      if (auth.profile && Object.keys(auth.profile).length) setProfile(auth.profile);
-      if (auth.wallet) {
-        applyWallet(auth.wallet);
-      } else {
-        const snapshot = await getWalletSnapshot();
-        applyWallet(snapshot);
-      }
-      setAuthenticated(true);
-      void refreshPlayerData();
-      void refreshMissions();
-    };
+    setPlayerDataLoading(true);
 
     try {
-      await Promise.race([run(), budget]);
+      const result = await startFootballCoin();
+      if (!result.ok) {
+        const diagnostic = reportInitializationDiagnostic(
+          Object.assign(new Error(result.failure.message), {
+            status: result.failure.status,
+            code: result.failure.code,
+            operation: result.stage === "authenticating" ? "Telegram authentication" : "Wallet hydration",
+          }),
+          "Football Coin 2.0 startup",
+        );
+        setAuthError(redactDiagnostic(diagnostic.message));
+        return;
+      }
+
+      applyWallet(result.wallet);
+      setProfile(result.profile);
+      setPlayerData({
+        profile: result.player.profile,
+        inventory: result.player.inventory,
+        activeBoosters: result.player.activeBoosters,
+        activity: result.player.activity,
+        dailyStats: result.player.dailyStats,
+        purchases: result.player.purchases,
+        boosterCatalog: result.player.boosterCatalog,
+        boosterBenefits: result.player.boosterBenefits,
+        squadCatalog: [],
+        squadUpgrades: [],
+        referrals: result.player.referrals,
+      });
+      setPlayerDataErrors(result.player.failedReads);
+      setMissions(result.player.missions as Mission[]);
+      setAuthenticated(true);
+
+      result.player.failedReads.forEach((table) => {
+        reportInitializationDiagnostic(
+          new Error(`Optional player data could not be loaded: ${table}`),
+          `Optional player-data read: ${table}`,
+        );
+      });
     } catch (error) {
-      const diagnostic = reportInitializationDiagnostic(error, "Player authentication");
-      setAuthenticated(false);
+      const diagnostic = reportInitializationDiagnostic(error, "Football Coin 2.0 startup");
       setAuthError(redactDiagnostic(diagnostic.message));
     } finally {
-      if (budgetTimer !== undefined) window.clearTimeout(budgetTimer);
+      setPlayerDataLoading(false);
       setAuthLoading(false);
       setReady(true);
     }
-  }, [applyWallet, refreshPlayerData, refreshMissions]);
+  }, [applyWallet]);
 
   // Public booster catalogue is safe to load before sign-in; RLS exposes only active,
   // configured catalogue rows. This keeps the shop populated while Telegram auth starts.
