@@ -12,6 +12,7 @@ import {
 import { reportInitializationDiagnostic, subscribeInitializationDiagnostics, redactDiagnostic, type InitializationDiagnostic } from "./diagnostics";
 import { GAME_CONFIG } from "./config";
 import { startFootballCoin } from "./v2";
+import { loadPlayerSnapshot } from "./v2/player-repository";
 import { regenerate } from "./logic";
 import {
   claimAutoMining as claimAutoMiningRequest,
@@ -22,7 +23,6 @@ import {
   newIdempotencyKey,
   pick,
   pickNumber,
-  selectRows,
   selectPublicRows,
   syncTaps,
   type Row,
@@ -259,102 +259,60 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const refreshPlayerData = useCallback(async () => {
     setPlayerDataLoading(true);
-    const names = [
-      "profiles",
-      "user_booster_inventory",
-      "user_boosters",
-      "player_activity_events",
-      "player_game_stats",
-      "purchases",
-      "booster_catalog",
-      "booster_benefits",
-      "squad_upgrade_catalog",
-      "user_squad_upgrades",
-      "referrals",
-    ] as const;
-    const results = await Promise.allSettled(
-      names.map((name) =>
-        selectRows(
-          name,
-          name === "player_activity_events"
-            ? { order: "created_at.desc", limit: "50" }
-            : { limit: "100" },
-        ),
-      ),
-    );
-    const next = { ...emptyPlayerData };
-    results.forEach((result, index) => {
-      if (result.status !== "fulfilled") {
-        reportInitializationDiagnostic(result.reason, `Player-data loading: ${names[index]}`);
-        return;
-      }
-      const rows = result.value;
-      switch (names[index]) {
-        case "profiles":
-          next.profile = rows[0] ?? null;
-          break;
-        case "user_booster_inventory":
-          next.inventory = rows;
-          break;
-        case "user_boosters":
-          next.activeBoosters = rows;
-          break;
-        case "player_activity_events":
-          next.activity = rows;
-          break;
-        case "player_game_stats":
-          next.dailyStats = rows;
-          break;
-        case "purchases":
-          next.purchases = rows;
-          break;
-        case "booster_catalog":
-          next.boosterCatalog = rows;
-          break;
-        case "booster_benefits":
-          next.boosterBenefits = rows;
-          break;
-        case "squad_upgrade_catalog":
-          next.squadCatalog = rows;
-          break;
-        case "user_squad_upgrades":
-          next.squadUpgrades = rows;
-          break;
-        case "referrals":
-          next.referrals = rows;
-          break;
-      }
-    });
-    setPlayerDataErrors(names.filter((_, index) => results[index]?.status === "rejected"));
-    setPlayerDataLoading(false);
-    setPlayerData((current) => ({
-      ...next,
-      // Keep the public catalogue if an authenticated refresh is temporarily unavailable.
-      boosterCatalog: next.boosterCatalog.length ? next.boosterCatalog : current.boosterCatalog,
-      boosterBenefits: next.boosterBenefits.length ? next.boosterBenefits : current.boosterBenefits,
-    }));
-    if (next.profile) setProfile(next.profile);
-    if (next.dailyStats.length) {
-      const stats = next.dailyStats[0] ?? {};
-      const totalTaps = pickNumber(stats, "daily_taps", "total_taps", "tap_count", "totalTapCount", "taps");
+    try {
+      // Startup and manual refresh now share one read-only repository, so the
+      // screen cannot drift into a second set of table names or query rules.
+      const snapshot = await loadPlayerSnapshot();
+      const next: PlayerData = {
+        profile: snapshot.profile,
+        inventory: snapshot.inventory,
+        activeBoosters: snapshot.activeBoosters,
+        activity: snapshot.activity,
+        dailyStats: snapshot.dailyStats,
+        purchases: snapshot.purchases,
+        boosterCatalog: snapshot.boosterCatalog,
+        boosterBenefits: snapshot.boosterBenefits,
+        squadCatalog: [],
+        squadUpgrades: [],
+        referrals: snapshot.referrals,
+      };
+      setPlayerDataErrors(snapshot.failedReads);
+      setPlayerData(current => ({
+        ...next,
+        // Retain the last known public catalogue during a temporary read failure.
+        boosterCatalog: next.boosterCatalog.length ? next.boosterCatalog : current.boosterCatalog,
+        boosterBenefits: next.boosterBenefits.length ? next.boosterBenefits : current.boosterBenefits,
+      }));
+      if (snapshot.profile) setProfile(snapshot.profile);
+
+      const stats = snapshot.dailyStats[0] ?? {};
+      const totalTaps = pickNumber(snapshot.profile, "total_taps") ??
+        pickNumber(stats, "daily_taps", "total_taps", "tap_count", "totalTapCount", "taps");
       const currentStreak = pickNumber(stats, "current_streak", "streak_current");
       const bestStreak = pickNumber(stats, "best_streak", "streak_best");
       const lastActive = pick(stats, "last_active_day_key", "last_active_date");
-      if (totalTaps !== undefined || currentStreak !== undefined || bestStreak !== undefined) {
-        setState((current) => ({
-          ...current,
-          ...(totalTaps !== undefined ? { taps: totalTaps } : {}),
-          dailyStreak: {
-            current: currentStreak ?? current.dailyStreak.current,
-            best: bestStreak ?? current.dailyStreak.best,
-            lastActiveDayKey:
-              typeof lastActive === "string" ? lastActive : current.dailyStreak.lastActiveDayKey,
-          },
-        }));
-      }
-    }
-    if (next.activity.length) {
-      setState((current) => ({ ...current, activityLog: mapActivity(next.activity) }));
+      setState(current => ({
+        ...current,
+        ...(totalTaps !== undefined ? { taps: totalTaps } : {}),
+        dailyStreak: {
+          current: currentStreak ?? current.dailyStreak.current,
+          best: bestStreak ?? current.dailyStreak.best,
+          lastActiveDayKey: typeof lastActive === "string"
+            ? lastActive
+            : current.dailyStreak.lastActiveDayKey,
+        },
+        ...(snapshot.activity.length
+          ? { activityLog: mapActivity(snapshot.activity) }
+          : {}),
+      }));
+      snapshot.failedReads.forEach(table => {
+        reportInitializationDiagnostic(
+          new Error(`Optional player data could not be loaded: ${table}`),
+          `Optional player-data read: ${table}`,
+        );
+      });
+    } finally {
+      setPlayerDataLoading(false);
     }
   }, []);
 
