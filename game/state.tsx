@@ -13,6 +13,7 @@ import { reportInitializationDiagnostic, subscribeInitializationDiagnostics, red
 import { GAME_CONFIG } from "./config";
 import { startFootballCoin } from "./v2";
 import { loadPlayerSnapshot } from "./v2/player-repository";
+import { mapActivity, type ActivityEntry } from "./v2/activity-mapper";
 import { regenerate } from "./logic";
 import {
   claimAutoMining as claimAutoMiningRequest,
@@ -32,14 +33,7 @@ import {
 export type Balances = { fc: number; xp: number; ep: number };
 export type Settings = { sound: boolean; reducedMotion: boolean };
 export type Mission = { missionId: string; title: string; description?: string; progress: number; target: number; rewardEp: number; rewardXp: number; claimed: boolean };
-export type ActivityEntry = {
-  id: string;
-  title: string;
-  detail: string;
-  amount: number;
-  currency: "FC" | "XP" | "EP";
-  createdAt: number;
-};
+
 export type GameState = Balances & {
   energy: number;
   energyMax: number;
@@ -162,30 +156,6 @@ function mapWallet(snapshot: WalletSnapshot): Partial<GameState> {
   };
 }
 
-function mapActivity(rows: Row[]): ActivityEntry[] {
-  return rows.slice(0, 50).flatMap((row, index) => {
-    const fcAmount = pickNumber(row, "amount_fc", "fc_amount");
-    const xpAmount = pickNumber(row, "amount_xp", "xp_amount");
-    const epAmount = pickNumber(row, "amount_ep", "ep_amount");
-    const genericAmount = pickNumber(row, "amount", "delta");
-    const rawCurrency = String(pick(row, "currency", "asset", "balance_type") ?? "").toUpperCase();
-    const currency = xpAmount || rawCurrency.includes("XP") ? "XP" : epAmount || rawCurrency.includes("EP") ? "EP" : "FC";
-    const amount = currency === "XP" ? xpAmount ?? genericAmount : currency === "EP" ? epAmount ?? genericAmount : fcAmount ?? genericAmount;
-    if (amount === undefined || amount === 0) return [];
-    const created = pick(row, "created_at", "createdAt", "occurred_at");
-    const date = created ? new Date(String(created)).getTime() : Date.now();
-    return [
-      {
-        id: String(pick(row, "id", "event_id", "ledger_entry_id") ?? index),
-        title: String(pick(row, "title", "event_type", "type", "description") ?? "Game activity"),
-        detail: String(pick(row, "detail", "description", "source_key", "source") ?? "Verified player activity"),
-        amount: Math.abs(amount),
-        currency: currency as ActivityEntry["currency"],
-        createdAt: Number.isFinite(date) ? date : Date.now(),
-      },
-    ];
-  });
-}
 
 const GameContext = createContext<Ctx | null>(null);
 type FootballCtx = { tap: () => boolean; settings: Settings; equippedBallSkin: string };
