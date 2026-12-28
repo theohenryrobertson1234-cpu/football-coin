@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Activity, Coins, History, Sparkles, Zap } from "lucide-react";
+import { Activity, Coins, History, RefreshCw, Zap } from "lucide-react";
 import { PageTitle } from "@/components/game/ui";
 import { fmt, useGame } from "@/game/state";
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/activity")({
 });
 
 function ActivityHistory() {
-  const { state } = useGame();
+  const { state, refreshPlayerData, playerDataLoading } = useGame();
   const entries = state.activityLog;
 
   return (
@@ -62,9 +62,13 @@ function ActivityHistory() {
         </div>
       </section>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-bold uppercase tracking-wider">Latest entries</h3>
-        <span className="text-[10px] text-muted-foreground">Newest first</span>
+        <button type="button" onClick={() => void refreshPlayerData()} disabled={playerDataLoading}
+          className="surface inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-[10px] font-semibold text-muted-foreground disabled:opacity-50">
+          <RefreshCw className={playerDataLoading ? "size-3 animate-spin" : "size-3"} />
+          {playerDataLoading ? "Refreshing..." : "Refresh"}
+        </button>
       </div>
 
       {entries.length ? (
