@@ -24,7 +24,7 @@ describe("gateway diagnostic boundaries", () => {
       init.signal?.addEventListener("abort", () => reject(new DOMException("The operation was aborted.", "AbortError")));
     })));
     const backend = await gateway();
-    const check = expect(backend.authenticateTelegram()).rejects.toMatchObject({ name: "AbortError", message: "The operation was aborted.", status: 0, kind: "Request timed out after 12 seconds" });
+    const check = expect(backend.authenticateTelegram()).rejects.toMatchObject({ name: "BackendError", message: "Request did not complete within 12 seconds.", status: 408, code: "request_timeout", kind: "Request timed out after 12 seconds", operation: "Telegram authentication exchange" });
     await vi.advanceTimersByTimeAsync(12001);
     await check;
   });
