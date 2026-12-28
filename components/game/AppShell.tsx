@@ -62,11 +62,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       onClickCapture={handleUiSound}
     >
       {!isIntro && <StadiumBackdrop videoEnabled={pathname === "/"} />}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] mx-auto w-full max-w-md px-4 pt-[max(env(safe-area-inset-top),0.5rem)]">
-        <div className="pointer-events-auto">
-          <InitializationDiagnostics />
+      {isIntro && (
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] mx-auto w-full max-w-md px-4 pt-[max(env(safe-area-inset-top),0.5rem)]">
+          <div className="pointer-events-auto">
+            <InitializationDiagnostics />
+          </div>
         </div>
-      </div>
+      )}
       <main
         key={pathname}
         className={`relative z-10 min-w-0 flex-1 px-4 ${isIntro ? "pb-5 pt-[max(env(safe-area-inset-top),1rem)]" : "pb-28 pt-[max(env(safe-area-inset-top),0.75rem)]"} ${isIntro ? "" : "animate-page-in"}`}
